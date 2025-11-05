@@ -63,6 +63,10 @@ Open the `server` and `client` in separate VSCode workspaces or open the combine
 ### Purpose
 
 2-5 sentences describing what the system does
+Scenik is an interactive map with social media aspects centered around exploring others and documenting your own outdoor experiences.
+Users create posts, visible for everyone else, in which they describe a route or a point of interest on the map. The length of routes
+along with other standardized, required information will be included in each post to allow users to filter out the posts they are
+interested in seeing so that they can find new places around them to explore.
 
 ### Pages
 
