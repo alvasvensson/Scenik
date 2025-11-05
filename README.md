@@ -69,8 +69,10 @@ interested in seeing so that they can find new places around them to explore.
 
 ### Pages
 
-* Home: 1-3 sentences describing what the page displays and what a user can do
-* Shopping cart: ...
+* Home: The home page displays the main map with dots representing posts made by users. Users can search routes and posts made along the route will be highlighted. Posts can be made from the home page, and there will be a main menu to access other pages. 
+* My Profile: This page displays the user's profile and all relevant information. The user can edit the information on this page and adjust options/settings. This page will include a menu to navigate to other pages.
+* Discovery: This page lists posts that users can browse, filter through, sort, upvote and comment on. This page will include a menu to navigate to other pages.
+
 
 ### Entity-Relationship (ER) Diagram
 
