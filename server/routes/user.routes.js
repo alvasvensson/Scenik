@@ -1,5 +1,10 @@
-import express from 'express';
-import { createUser, updateName, changePassword, authenticateUser } from '../controllers/user.controller.js';
+const express = require('express');
+const {
+  createUser,
+  updateName,
+  changePassword,
+  authenticateUser
+} = require('../controllers/user.controller');
 
 const router = express.Router();
 
@@ -15,4 +20,4 @@ router.patch('/:userId/password', changePassword);
 // Authenticate user (login)
 router.post('/login', authenticateUser);
 
-export default router;
+module.exports = router;
