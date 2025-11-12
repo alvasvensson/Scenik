@@ -5,10 +5,14 @@ var path = require('path');
 var cors = require('cors');
 var history = require('connect-history-api-fallback');
 
+// Route variables
+var userRoutes = require('./routes/user.routes.js');
 var postRoutes = require('./routes/postRoutes');
+
 // Variables
 var mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/animalDevelopmentDB';
 var port = process.env.PORT || 3000;
+
 
 // Connect to MongoDB
 mongoose.connect(mongoURI).catch(function(err) {
@@ -16,7 +20,7 @@ mongoose.connect(mongoURI).catch(function(err) {
     console.error(err.stack);
     process.exit(1);
 }).then(function() {
-    console.log(`Connected to MongoDB with URI: ${mongoURI}`); // mistake when forward porting
+    console.log(`Connected to MongoDB with URI: ${mongoURI}`); // mistake when forward portinge
 });
 
 // Create Express app
@@ -35,6 +39,8 @@ app.get('/api', function(req, res) {
     res.json({'message': 'Welcome to your DIT342 backend ExpressJS project!'});
 });
 
+// Mount routes
+app.use('/api/users', userRoutes);
 app.use('/api', postRoutes);
 
 // Catch all non-error handler for api (i.e., 404 Not Found)
@@ -66,6 +72,7 @@ app.use(function(err, req, res, next) {
     res.status(err.status || 500);
     res.json(err_res);
 });
+
 
 app.listen(port, function(err) {
     if (err) throw err;
