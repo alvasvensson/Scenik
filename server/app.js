@@ -5,7 +5,6 @@ var path = require('path');
 var cors = require('cors');
 var history = require('connect-history-api-fallback');
 
-<<<<<<< server/app.js
 // Route variables
 var userRoutes = require('./routes/user.routes.js');
 var postRoutes = require('./routes/postRoutes');
@@ -40,7 +39,6 @@ app.get('/api', function(req, res) {
     res.json({'message': 'Welcome to your DIT342 backend ExpressJS project!'});
 });
 
-<<<<<<< server/app.js
 // Mount routes
 app.use('/api/users', userRoutes);
 app.use('/api', postRoutes);
