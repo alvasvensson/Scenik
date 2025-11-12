@@ -1,5 +1,5 @@
 const { run } = require('newman');
-const Post = require('../models/Post');
+const Post = require('../models/posts');
 
 //Create a new post
 exports.createPost = async (req, res) => {
