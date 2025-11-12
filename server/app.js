@@ -5,8 +5,10 @@ var path = require('path');
 var cors = require('cors');
 var history = require('connect-history-api-fallback');
 
+<<<<<<< server/app.js
 // Route variables
 var userRoutes = require('./routes/user.routes.js');
+var postRoutes = require('./routes/postRoutes');
 
 // Variables
 var mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/animalDevelopmentDB';
@@ -38,8 +40,10 @@ app.get('/api', function(req, res) {
     res.json({'message': 'Welcome to your DIT342 backend ExpressJS project!'});
 });
 
+<<<<<<< server/app.js
 // Mount routes
 app.use('/api/users', userRoutes);
+app.use('/api', postRoutes);
 
 // Catch all non-error handler for api (i.e., 404 Not Found)
 app.use('/api/*', function (req, res) {
