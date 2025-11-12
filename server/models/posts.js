@@ -1,0 +1,29 @@
+const mongoose = require("mongoose");
+
+const Schema = mongoose.Schema;
+
+const PostSchema = new Schema({
+    title: { type: String, required: true },
+    description: { type: String, required: true},
+    location:{
+        type: {
+            type: String,
+            enum: ["Point"],
+            default: "Point"
+        },
+        coordinates: { 
+            type: [Number], //longitude, latitude
+            required: true
+        } 
+    },
+    images: [{ type: String, required: false }],
+    liked_by: [{type: String}]
+    },
+    { timestamps: true } 
+);
+
+PostSchema.virtual("likes").get(function() {
+    return this.liked_by ? this.liked_by.length : 0; // returns number of likes 
+})
+
+module.exports = mongoose.model("Post", PostSchema);
