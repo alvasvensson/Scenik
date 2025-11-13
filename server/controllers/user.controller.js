@@ -3,25 +3,42 @@ const { hashPassword, verifyPassword } = require('../authentication/authenticati
 
 exports.createUser = async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const { username, display_name, password } = req.body;
     const hashed = await hashPassword(password);
-    const user = await User.create({ username, email, password: hashed });
-    res.status(201).json({ id: user._id, username: user.username, email: user.email });
+    const user = await User.create({ username, display_name, password: hashed });
+    res.status(201).json({
+      id: user._id,
+      username: user.username,
+      display_name: user.display_name
+    });
+  } catch (error) {
+    // Handle duplicate username errors
+    if (error.code === 11000 && error.keyPattern.username) {
+      return res.status(400).json({ error: 'Username already exists' });
+    }
+    res.status(400).json({ error: error.message });
+  }
+};
+
+
+exports.updateName = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { display_name } = req.body;
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { display_name },
+      { new: true } // return updated document
+    );
+    res.json({
+      id: user._id,
+      display_name: user.display_name
+    });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
 };
 
-exports.updateName = async (req, res) => {
-  try {
-    const { userId } = req.params;
-    const { username } = req.body;
-    const user = await User.findByIdAndUpdate(userId, { username }, { new: true });
-    res.json({ id: user._id, username: user.username });
-  } catch (error) {
-    res.status(400).json({ error: error.message });
-  }
-};
 
 exports.changePassword = async (req, res) => {
   try {
