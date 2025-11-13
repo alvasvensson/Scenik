@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const Schema = mongoose.Schema;
 
-const PostsSchema = new Schema({
+const PostSchema = new Schema({
     title: { type: String, required: true },
     description: { type: String, required: true},
     location:{
@@ -23,8 +23,8 @@ const PostsSchema = new Schema({
     { timestamps: true } 
 );
 
-PostsSchema.virtual("likes").get(function() {
+PostSchema.virtual("likes").get(function() {
     return this.liked_by ? this.liked_by.length : 0; // returns number of likes 
 })
 
-module.exports = mongoose.model("Posts", PostsSchema);
+module.exports = mongoose.model("Post", PostSchema);
