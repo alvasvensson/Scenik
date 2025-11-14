@@ -18,7 +18,7 @@ const PostSchema = new Schema({
     },
     images: [{ type: String, required: false }],
     made_by: { type: String, required: true },
-    liked_by: [{type: String}]
+    liked_by: {type: [String], required: true, default:[]}
     },
     { timestamps: true } 
 );

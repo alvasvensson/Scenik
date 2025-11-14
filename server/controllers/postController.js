@@ -4,8 +4,8 @@ const Post = require('../models/posts');
 //Create a new post
 exports.createPost = async (req, res) => {
     try {
-        const {title, description, location, images, made_by, liked_by} = req.body;
-        const post = new Post({title, description, location, images, made_by, liked_by});
+        const {title, description, location, images, made_by} = req.body;
+        const post = new Post({title, description, location, images, made_by});
         await post.save();
         res.status(201).json(post);
     } catch (err) {
