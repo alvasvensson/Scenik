@@ -41,7 +41,7 @@ app.get('/api', function(req, res) {
 
 // Mount routes
 app.use('/api/users', userRoutes);
-app.use('/api', postRoutes);
+app.use('/api/posts', postRoutes);
 
 // Catch all non-error handler for api (i.e., 404 Not Found)
 app.use('/api/*', function (req, res) {

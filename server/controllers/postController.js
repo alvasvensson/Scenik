@@ -75,7 +75,7 @@ exports.deleteAllPosts = async (req, res) => {
 
 //like post
 exports.likePost = async (req, res) => {
-    const { id } = req.params.id;
+    const id = req.params.id;
     const userId = req.body.userId;  // the user liking the post
 
     try {
