@@ -18,7 +18,7 @@ const PostSchema = new Schema({
     },
     images: [{ type: String, required: false }],
     made_by: { type: String, required: true },
-    liked_by: {type: [String], required: true, default:[]}
+    liked_by: { type: [{type:mongoose.Schema.Types.ObjectId, ref: 'users'}], required: true, default:[]}
     },
     { timestamps: true } 
 );
