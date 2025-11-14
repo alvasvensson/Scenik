@@ -75,11 +75,11 @@ exports.deleteAllPosts = async (req, res) => {
 
 //like post
 exports.likePost = async (req, res) => {
-    const { post_id } = req.params;
-    const userId = req.body.user;  // the user liking the post
+    const { id } = req.params.id;
+    const userId = req.body.userId;  // the user liking the post
 
     try {
-        const post = await Post.findById(post_id);
+        const post = await Post.findById(id);
         if (!post) return res.status(404).json({ message: "Post not found" });
         // prevent duplicate likes
         if (post.liked_by.includes(userId)) {
@@ -100,7 +100,8 @@ exports.likePost = async (req, res) => {
 exports.addComment = async (req, res) => {
     try {
         const { text, user } = req.body;
-        const comment = new Comment({ text, user });
+        const postId = req.params.postId;
+        const comment = new Comment({ text, user, post: postId});
         await comment.save();
         const post = await Post.findById(req.params.id);
         if (!post) return res.status(404).json({ message: 'Post not found' });
