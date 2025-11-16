@@ -17,11 +17,26 @@ exports.createPost = async (req, res) => {
 //get all posts
 exports.getAllPosts = async (req, res) => {
     try {
-        const posts = await Post.find()
+
+        //query to filter and sort, exclude extra fields in filtering 
+        const queryObj = {...req.query};
+        const excluded = ["sort","page"];
+        excluded.forEach(field => delete queryObj[field]);
+
+        let query = Post.find(queryObj)//filters by query 
             .populate('made_by', 'username')
             .populate('comments')
             .populate('images');
+
+        //sorting
+        if(req.query.sort){
+            query = query.sort(req.query.sort);
+        }
+
+        const posts = await query;
+
         res.json(posts);
+
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
