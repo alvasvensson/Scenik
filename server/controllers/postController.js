@@ -100,8 +100,7 @@ exports.likePost = async (req, res) => {
 exports.addComment = async (req, res) => {
     try {
         const { text, user } = req.body;
-        const postId = req.params.id;
-        const post = await Post.findById(postId);
+        const post = await Post.findById(req.params.id);
         if (!post) return res.status(404).json({ message: 'Post not found' });
         const comment = new Comment({ text, user, post: postId });
         await comment.save();
@@ -115,7 +114,7 @@ exports.addComment = async (req, res) => {
 //get comments on a post
 exports.getComments = async (req, res) => {
     try {
-        const post = req.params.id;
+        const post = await Post.findById(req.params.id);
         if (!post) return res.status(404).json({ message: 'Post not found' });
         const comments = await Comment.find({ post: post._id }).populate('user', 'username');
         res.json(comments);
@@ -173,7 +172,6 @@ exports.deleteAllComments = async (req, res) => {
 
         const results = await Comment.deleteMany({ post: post._id });
 
-        post.comments = [];
         await post.save();
 
         res.json({ message: "All comments removed from post", deletedCount: results.deletedCount });
