@@ -8,6 +8,7 @@ var history = require('connect-history-api-fallback');
 // Route variables
 var userRoutes = require('./routes/user.routes.js');
 var postRoutes = require('./routes/postRoutes');
+var adminRoutes = require('./routes/admin.routes');
 
 // Variables
 var mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/animalDevelopmentDB';
@@ -42,6 +43,7 @@ app.get('/api', function(req, res) {
 // Mount routes
 app.use('/api/users', userRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Catch all non-error handler for api (i.e., 404 Not Found)
 app.use('/api/*', function (req, res) {
