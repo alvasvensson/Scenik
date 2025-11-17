@@ -9,7 +9,9 @@ router.get('/:id', postController.getPostById);
 router.put('/:id', postController.updatePost);        
 router.patch('/:id', postController.updatePost);      
 router.delete('/:id', postController.deletePost);     
-router.delete('/', postController.deleteAllPosts);     
+router.delete('/', postController.deleteAllPosts); 
+//get posts by tag:
+router.get('/tag/:tagId', postController.getPostsByTag);
 
 //like a post
 router.post('/:id/liked_by', postController.likePost);    

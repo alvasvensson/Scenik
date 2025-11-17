@@ -18,7 +18,8 @@ const PostSchema = new Schema({
     },
     images: [{ type: String, required: false }],
     made_by: { type:mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    liked_by: { type: [{type:mongoose.Schema.Types.ObjectId, ref: 'User'}], required: true, default:[]}
+    liked_by: { type: [{type:mongoose.Schema.Types.ObjectId, ref: 'User'}], required: true, default:[]},
+    tags: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Tag' }]
     },
     { timestamps: true } 
 );

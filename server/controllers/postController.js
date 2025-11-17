@@ -73,6 +73,19 @@ exports.deleteAllPosts = async (req, res) => {
     }
 }
 
+//get posts by tag
+exports.getPostsByTag = async (req, res) => {
+    try {
+        const tagId = req.params.tagId;
+        const posts = await Post.find({ tags: tagId })
+            .populate('made_by', 'username')
+            .populate('images');
+        res.json(posts);
+    }catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+}
+
 //like post
 exports.likePost = async (req, res) => {
     const id = req.params.id;
