@@ -76,6 +76,22 @@ Posts will include relevant information of the point allowing users to interact 
 
 ![ER Diagram](./images/ERdiagram.png)
 
+## Advanced Feature Proposal 
+
+Description: We propose adding an interactive map to our application that displays the location of each post and allows users to browse posts on the map. 
+
+How feature will be implemented in **backend**: 
+- API endpoints to: 
+  - Get posts in a certain area/radius
+  - Get full post when user clicks on map marker
+- Store coordinates of each post
+
+How feature will be implemented in **frontend**: 
+- Use Leaflet library to display map
+- Fetch and display markers to be visible on map (using coordinates)
+- Display post details when user clicks on marker
+
+
 ## Teaser (MS3)
 
 ![Teaser](./images/teaser.png)
