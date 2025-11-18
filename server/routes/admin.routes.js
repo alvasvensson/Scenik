@@ -1,13 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/admin.controller');
-const { requireAuth, requireAdmin } = require('../auth/auth.middleware');
+const { requireAuth, requireAdmin } = require('../authentication/auth.middleware');
 
 /**
  * All admin routes are protected:
  * - requireAuth checks JWT and sets req.user
  * - requireAdmin ensures the user has admin privileges
  */
+
 router.use(requireAuth);
 router.use(requireAdmin);
 
@@ -16,12 +17,12 @@ router.delete('/posts/:postId', adminController.deletePostByAdmin);
 router.delete('/posts', adminController.deleteAllPostsByAdmin);           
 
 // Comments
-//router.delete('/posts/:postId/comments', adminController.deleteAllCommentsOnPost); 
-//router.delete('/comments/:commentId', adminController.deleteCommentByAdmin); 
+router.delete('/posts/:postId/comments', adminController.deleteAllCommentsOnPost); 
+router.delete('/comments/:commentId', adminController.deleteCommentByAdmin); 
 
 // User management by admin
 router.patch('/users/:userId/name', adminController.adminUpdateUserName); 
 router.patch('/users/:userId/password', adminController.adminChangeUserPassword); 
-router.patch('/users/:userId/admin', adminController.adminSetAdmin); 
+router.patch('/users/:userId/admin', adminController.setAdmin); 
 
 module.exports = router;
