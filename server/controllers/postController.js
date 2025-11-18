@@ -20,17 +20,33 @@ exports.getAllPosts = async (req, res) => {
 
         //query to filter and sort, exclude extra fields in filtering 
         const queryObj = {...req.query};
-        const excluded = ["sort","page"];
+        const excluded = ["sort","page", "limit"];
         excluded.forEach(field => delete queryObj[field]);
 
         let query = Post.find(queryObj)//filters by query 
             .populate('made_by', 'username')
-            .populate('comments')
             .populate('images');
 
         //sorting
         if(req.query.sort){
             query = query.sort(req.query.sort);
+        }else{ //default sort is by newest post
+            query = query.sort('-createdAt'); 
+        }
+
+        //pagination
+        const page = req.query.page*1 || 1;
+        const limit = req.query.limit*1 || 10;
+        //calculate which posts to show (skip) on the page
+        const skip = (page - 1) * limit;
+        query = query.skip(skip).limit(limit);
+
+        //shows error if no more posts to show on page
+        if(req.query.page){
+            const postCount = await Post.countDocuments();
+            if(skip >= postCount){
+                throw new Error("Page not found");
+            }
         }
 
         const posts = await query;
