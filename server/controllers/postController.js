@@ -102,7 +102,7 @@ exports.addComment = async (req, res) => {
         const { text, user } = req.body;
         const post = await Post.findById(req.params.id);
         if (!post) return res.status(404).json({ message: 'Post not found' });
-        const comment = new Comment({ text, user, post: postId });
+        const comment = new Comment({ text, user, post: post._id });
         await comment.save();
 
         res.status(201).json(comment);
@@ -126,7 +126,7 @@ exports.getComments = async (req, res) => {
 //get specific comment on a post
 exports.getCommentById = async (req, res) => {
     try {
-        const comment = await Comment.findById(req.params.comment_id);
+        const comment = await Comment.findById(req.params.commentId);
         if (!comment) return res.status(404).json({ message: "Comment not found" });
 
         res.json(comment);
@@ -139,7 +139,7 @@ exports.getCommentById = async (req, res) => {
 exports.updateComment = async (req, res) => {
     try {
         const comment = await Comment.findByIdAndUpdate(
-            req.params.comment_id,
+            req.params.commentId,
             req.body,
             { new: true, runValidators: true }
         );
@@ -155,7 +155,7 @@ exports.updateComment = async (req, res) => {
 //delete specific comment
 exports.deleteComment = async (req, res) => {
     try {
-        const comment = await Comment.findByIdAndDelete(req.params.comment_id);
+        const comment = await Comment.findByIdAndDelete(req.params.commentId);
         if (!comment) return res.status(404).json({ message: "Comment not found" });
 
         res.json({ message: "Comment deleted" });
