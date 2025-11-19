@@ -117,10 +117,11 @@ exports.likePost = async (req, res) => {
             return res.status(400).json({ message: "User already liked this post" });
         }
         post.liked_by.push(userId);
+        post.likes = post.liked_by.length;
         await post.save();
         res.json({
             message: "Post liked",
-            likes: post.liked_by.length
+            likes: post.likes
         });
     } catch (err) {
         res.status(500).json({ message: err.message });
