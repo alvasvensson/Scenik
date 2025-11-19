@@ -4,10 +4,41 @@ var morgan = require('morgan');
 var path = require('path');
 var cors = require('cors');
 var history = require('connect-history-api-fallback');
+require("dotenv").config();
+
+
+// This makes sure there is an admin and creates one if none exist. This should only run on server start.
+async function ensureAdminExists() {
+    const User = require('./models/user'); 
+    const { hashPassword } = require('./authentication/authentication-helper');
+
+    const admin = await User.findOne({ isAdmin: true });
+    if (admin) {
+        console.log("Admin already exists");
+        return;
+    }
+
+    const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
+    const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin";
+    const ADMIN_DISPLAY = process.env.ADMIN_DISPLAY_NAME || "Admin";
+
+    const hashed = await hashPassword(ADMIN_PASSWORD);
+
+    const newAdmin = await User.create({
+        username: ADMIN_USERNAME,
+        password: hashed,
+        display_name: ADMIN_DISPLAY,
+        isAdmin: true
+    });
+
+    console.log("Created default admin:", newAdmin.username);
+}
+
 
 // Route variables
 var userRoutes = require('./routes/user.routes.js');
 var postRoutes = require('./routes/postRoutes');
+var adminRoutes = require('./routes/admin.routes');
 
 // Variables
 var mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/animalDevelopmentDB';
@@ -19,9 +50,11 @@ mongoose.connect(mongoURI).catch(function(err) {
     console.error(`Failed to connect to MongoDB with URI: ${mongoURI}`);
     console.error(err.stack);
     process.exit(1);
-}).then(function() {
-    console.log(`Connected to MongoDB with URI: ${mongoURI}`); // mistake when forward portinge
+}).then(async function() {
+    console.log(`Connected to MongoDB with URI: ${mongoURI}`);
+    await ensureAdminExists();
 });
+
 
 // Create Express app
 var app = express();
@@ -42,6 +75,7 @@ app.get('/api', function(req, res) {
 // Mount routes
 app.use('/api/users', userRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Catch all non-error handler for api (i.e., 404 Not Found)
 app.use('/api/*', function (req, res) {
