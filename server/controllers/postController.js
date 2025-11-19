@@ -54,7 +54,18 @@ exports.getPostById = async (req, res) => {
 //update post
 exports.updatePost = async (req, res) => {
     try {
-        const post = await Post.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+        const allowedUpdates = ['title', 'description', 'location', 'images'];
+        const filteredUpdates = {};
+        for (let key of allowedUpdates) {
+            if (req.body[key] !== undefined) {
+                filteredUpdates[key] = req.body[key];
+            }
+        }
+        const post = await Post.findByIdAndUpdate(
+            req.params.id,
+            filteredUpdates,
+            { new: true, runValidators: true }
+        );
         if (!post) return res.status(404).json({ message: 'Post not found' });
         res.json(post);
     } catch (err) {
@@ -139,9 +150,16 @@ exports.getCommentById = async (req, res) => {
 //update comment
 exports.updateComment = async (req, res) => {
     try {
+        allowedUpdates = ['text'];
+        filteredUpdates = {};
+        for (let key of allowedUpdates) {
+            if (req.body[key] !== undefined) {
+                filteredUpdates[key] = req.body[key];
+            }
+        }    
         const comment = await Comment.findByIdAndUpdate(
             req.params.commentId,
-            req.body,
+            filteredUpdates,
             { new: true, runValidators: true }
         );
 
@@ -172,8 +190,6 @@ exports.deleteAllComments = async (req, res) => {
         if (!post) return res.status(404).json({ message: "Post not found" });
 
         const results = await Comment.deleteMany({ post: post._id });
-
-        await post.save();
 
         res.json({ message: "All comments removed from post", deletedCount: results.deletedCount });
     } catch (err) {
