@@ -19,9 +19,14 @@ exports.getAllPosts = async (req, res) => {
     try {
         const posts = await Post.find()
             .populate('made_by', 'username')
-            .populate('comments')
-            .populate('images');
-        res.json(posts);
+
+        const comments = await Comment.find()
+            .populate('user', 'username');
+        const postsWithComments = posts.map(post => ({
+            ...post.toObject(),
+            comments: comments.filter(c => c.post.equals(post._id))
+        }));
+        res.json(postsWithComments);
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -32,10 +37,15 @@ exports.getPostById = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id)
             .populate('made_by', 'username')
-            .populate('comments')
-            .populate('images');
         if (!post) return res.status(404).json({ message: 'Post not found' });
-        res.json(post);
+
+        const comments = await Comment.find({ post: post._id })
+            .populate('user', 'username');
+
+        res.json({
+            ...post.toObject(),
+            comments
+        });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -57,17 +67,8 @@ exports.deletePost = async (req, res) => {
     try {
         const post = await Post.findByIdAndDelete(req.params.id);
         if (!post) return res.status(404).json({ message: 'Post not found' });
+        await Comment.deleteMany({ post: post._id });
         res.json({ message: 'Post deleted successfully' });
-    } catch (err) {
-        res.status(500).json({ message: err.message });
-    }
-}
-
-//delete all posts
-exports.deleteAllPosts = async (req, res) => {
-    try {
-        await Post.deleteMany({});
-        res.json({ message: 'All posts deleted successfully' });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }

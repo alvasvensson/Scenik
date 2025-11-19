@@ -8,8 +8,7 @@ router.get('/', postController.getAllPosts);
 router.get('/:id', postController.getPostById);       
 router.put('/:id', postController.updatePost);        
 router.patch('/:id', postController.updatePost);      
-router.delete('/:id', postController.deletePost);     
-router.delete('/', postController.deleteAllPosts);     
+router.delete('/:id', postController.deletePost);    
 
 //like a post
 router.post('/:id/liked_by', postController.likePost);    
