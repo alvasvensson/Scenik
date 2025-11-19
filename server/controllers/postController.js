@@ -194,10 +194,6 @@ exports.deleteAllComments = async (req, res) => {
 
         const results = await Comment.deleteMany({ post: post._id });
 
-        // Clear the comments array in the post document
-        post.comments = [];
-        await post.save();
-
         res.json({
             message: "All comments removed from post",
             deletedCount: results.deletedCount

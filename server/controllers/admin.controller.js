@@ -38,9 +38,7 @@ exports.deleteAllCommentsOnPost = async (req, res) => {
     const post = await Post.findById(postId);
     if (!post) return res.status(404).json({ message: 'Post not found' });
 
-    await Comment.deleteMany({ _id: { $in: post.comments } });
-    post.comments = [];
-    await post.save();
+    await Comment.deleteMany({ post: postId });
 
     res.json({ message: 'All comments removed from post (admin)' });
   } catch (err) {
@@ -53,11 +51,6 @@ exports.deleteCommentByAdmin = async (req, res) => {
     const commentId = req.params.commentId;
     const comment = await Comment.findByIdAndDelete(commentId);
     if (!comment) return res.status(404).json({ message: 'Comment not found' });
-
-    // Remove reference from post if any
-    if (comment.post) {
-      await Post.findByIdAndUpdate(comment.post, { $pull: { comments: commentId } });
-    }
 
     res.json({ message: 'Comment deleted (admin)' });
   } catch (err) {
