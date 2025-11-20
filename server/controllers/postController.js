@@ -4,8 +4,8 @@ const Comment = require('../models/comment');
 // Create a new post
 exports.createPost = async (req, res) => {
     try {
-        const { title, description, location, images, made_by } = req.body;
-        const post = new Post({ title, description, location, images, made_by });
+        const { title, description, location, images} = req.body;
+        const post = new Post({ title, description, location, images, made_by : req.user.id });
         await post.save();
         res.status(201).json(post);
     } catch (err) {
@@ -50,7 +50,13 @@ exports.getAllPosts = async (req, res) => {
 
         const posts = await query;
 
-        res.json(posts);
+        const comments = await Comment.find()
+            .populate('user', 'username');
+        const postsWithComments = posts.map(post => ({
+            ...post.toObject(),
+            comments: comments.filter(c => c.post.equals(post._id))
+        }));
+        res.json(postsWithComments);
 
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -59,14 +65,19 @@ exports.getAllPosts = async (req, res) => {
 
 // Get single post by ID
 exports.getPostById = async (req, res) => {
+    console.log("GET POST BY ID → req.params:", req.params);
     try {
         const post = await Post.findById(req.params.id)
             .populate('made_by', 'username')
-            .populate('comments')
-            .populate('images');
-
         if (!post) return res.status(404).json({ message: 'Post not found' });
-        res.json(post);
+
+        const comments = await Comment.find({ post: post._id })
+            .populate('user', 'username');
+
+        res.json({
+            ...post.toObject(),
+            comments
+        });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -75,14 +86,27 @@ exports.getPostById = async (req, res) => {
 // Update post
 exports.updatePost = async (req, res) => {
     try {
-        const post = await Post.findByIdAndUpdate(
+        const post = await Post.findById(req.params.id);
+        if (!post) return res.status(404).json({ message: 'Post not found' });
+
+        if (post.made_by.toString() !== req.user.id && !req.user.isAdmin) {
+            return res.status(403).json({ message: "Not allowed to edit this post" });
+        }
+
+        const allowedUpdates = ['title', 'description', 'location', 'images'];
+        const filteredUpdates = {};
+        for (let key of allowedUpdates) {
+            if (req.body[key] !== undefined) {
+                filteredUpdates[key] = req.body[key];
+            }
+        }
+
+        const updated = await Post.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            filteredUpdates,
             { new: true, runValidators: true }
         );
-
-        if (!post) return res.status(404).json({ message: 'Post not found' });
-        res.json(post);
+        res.json(updated);
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -91,39 +115,30 @@ exports.updatePost = async (req, res) => {
 // Delete post
 exports.deletePost = async (req, res) => {
     try {
-        const post = await Post.findByIdAndDelete(req.params.id);
+        const post = await Post.findById(req.params.id);
         if (!post) return res.status(404).json({ message: 'Post not found' });
+        if (post.made_by.toString() !== req.user.id && !req.user.isAdmin) {
+            return res.status(403).json({ message: "Not allowed to delete this post" });
+        }
 
+        await Post.findByIdAndDelete(req.params.id);
+        await Comment.deleteMany({ post: post._id });
         res.json({ message: 'Post deleted successfully' });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-};
-
-// Delete ALL posts
-exports.deleteAllPosts = async (req, res) => {
-    try {
-        await Post.deleteMany({});
-        res.json({ message: 'All posts deleted successfully' });
-    } catch (err) {
-        res.status(500).json({ message: err.message });
-    }
-};
+}
 
 // Like post
 exports.likePost = async (req, res) => {
-    const id = req.params.id;
-    const userId = req.body.userId;
-
     try {
-        const post = await Post.findById(id);
+        const post = await Post.findById(req.params.id);
         if (!post) return res.status(404).json({ message: "Post not found" });
-
-        if (post.liked_by.includes(userId)) {
+        if (post.liked_by.includes(req.user.id)) {
             return res.status(400).json({ message: "User already liked this post" });
         }
 
-        post.liked_by.push(userId);
+        post.liked_by.push(req.user.id);
         post.likes = post.liked_by.length;
         await post.save();
 
@@ -143,12 +158,9 @@ exports.addComment = async (req, res) => {
         const post = await Post.findById(req.params.id);
 
         if (!post) return res.status(404).json({ message: 'Post not found' });
-
-        const comment = new Comment({ text, user, post: post._id });
+        const comment = new Comment({ text, user: req.user.id, post: post._id });
         await comment.save();
 
-        // Add comment reference to post
-        post.comments.push(comment._id);
         await post.save();
 
         res.status(201).json(comment);
@@ -176,9 +188,7 @@ exports.getComments = async (req, res) => {
 exports.getCommentById = async (req, res) => {
     try {
         const comment = await Comment.findById(req.params.commentId);
-
-        if (!comment)
-            return res.status(404).json({ message: "Comment not found" });
+        if (!comment) return res.status(404).json({ message: "Comment not found" });
 
         res.json(comment);
     } catch (err) {
@@ -189,14 +199,15 @@ exports.getCommentById = async (req, res) => {
 // Update comment
 exports.updateComment = async (req, res) => {
     try {
-        const comment = await Comment.findByIdAndUpdate(
-            req.params.commentId,
-            req.body,
-            { new: true, runValidators: true }
-        );
+        const comment = await Comment.findById(req.params.commentId);
+        if (!comment) return res.status(404).json({ message: "Comment not found" });
 
-        if (!comment)
-            return res.status(404).json({ message: "Comment not found" });
+        if (comment.user.toString() !== req.user.id && !req.user.isAdmin) {
+            return res.status(403).json({ message: "Not allowed to edit this comment" });
+        }
+
+        comment.text = req.body.text;
+        await comment.save();
 
         res.json(comment);
     } catch (err) {
@@ -207,33 +218,20 @@ exports.updateComment = async (req, res) => {
 // Delete comment
 exports.deleteComment = async (req, res) => {
     try {
-        const comment = await Comment.findByIdAndDelete(req.params.commentId);
-        if (!comment)
-            return res.status(404).json({ message: "Comment not found" });
+        const comment = await Comment.findById(req.params.commentId);
+        if (!comment) return res.status(404).json({ message: "Comment not found" });
+        
+        if (comment.user.toString() !== req.user.id && !req.user.isAdmin) {
+            return res.status(403).json({ message: "Not allowed to delete this comment" });
+        }
 
+        await Comment.findByIdAndDelete(req.params.commentId);
+        
         res.json({ message: "Comment deleted" });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-};
-
-// Delete ALL comments on a post
-exports.deleteAllComments = async (req, res) => {
-    try {
-        const post = await Post.findById(req.params.id);
-        if (!post)
-            return res.status(404).json({ message: "Post not found" });
-
-        const results = await Comment.deleteMany({ post: post._id });
-
-        res.json({
-            message: "All comments removed from post",
-            deletedCount: results.deletedCount
-        });
-    } catch (err) {
-        res.status(500).json({ message: err.message });
-    }
-};
+}
 
 // Add image to post
 exports.addImage = async (req, res) => {
@@ -241,8 +239,11 @@ exports.addImage = async (req, res) => {
         const { url } = req.body;
         const post = await Post.findById(req.params.post_id);
 
-        if (!post)
-            return res.status(404).json({ message: "Post not found" });
+        if (!post) return res.status(404).json({ message: "Post not found" });
+
+        if (post.made_by.toString() !== req.user.id && !req.user.isAdmin) {
+            return res.status(403).json({ message: "Not allowed to add an image to this post" });
+        }
 
         post.images.push(url);
         await post.save();
