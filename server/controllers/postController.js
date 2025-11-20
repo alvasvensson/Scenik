@@ -33,6 +33,7 @@ exports.getAllPosts = async (req, res) => {
 
 // Get single post by ID
 exports.getPostById = async (req, res) => {
+    console.log("GET POST BY ID → req.params:", req.params);
     try {
         const post = await Post.findById(req.params.id)
             .populate('made_by', 'username')
@@ -126,8 +127,6 @@ exports.addComment = async (req, res) => {
         const comment = new Comment({ text, user: req.user.id, post: post._id });
         await comment.save();
 
-        // Add comment reference to post
-        post.comments.push(comment._id);
         await post.save();
 
         res.status(201).json(comment);
