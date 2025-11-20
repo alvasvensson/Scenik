@@ -50,7 +50,13 @@ exports.getAllPosts = async (req, res) => {
 
         const posts = await query;
 
-        res.json(posts);
+        const comments = await Comment.find()
+            .populate('user', 'username');
+        const postsWithComments = posts.map(post => ({
+            ...post.toObject(),
+            comments: comments.filter(c => c.post.equals(post._id))
+        }));
+        res.json(postsWithComments);
 
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -132,7 +138,7 @@ exports.likePost = async (req, res) => {
             return res.status(400).json({ message: "User already liked this post" });
         }
 
-        post.liked_by.push(userId);
+        post.liked_by.push(req.user.id);
         post.likes = post.liked_by.length;
         await post.save();
 
