@@ -1,7 +1,7 @@
 const Post = require('../models/post');
 const Comment = require('../models/comment');
 
-//Create a new post
+// Create a new post
 exports.createPost = async (req, res) => {
     try {
         const { title, description, location, images} = req.body;
@@ -11,9 +11,9 @@ exports.createPost = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};
 
-//get all posts
+// Get all posts
 exports.getAllPosts = async (req, res) => {
     try {
         const posts = await Post.find()
@@ -29,9 +29,9 @@ exports.getAllPosts = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};
 
-//get single post by post id
+// Get single post by ID
 exports.getPostById = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id)
@@ -48,9 +48,9 @@ exports.getPostById = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};
 
-//update post
+// Update post
 exports.updatePost = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id);
@@ -77,9 +77,9 @@ exports.updatePost = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};
 
-//delete post
+// Delete post
 exports.deletePost = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id);
@@ -96,7 +96,7 @@ exports.deletePost = async (req, res) => {
     }
 }
 
-//like post
+// Like post
 exports.likePost = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id);
@@ -106,6 +106,7 @@ exports.likePost = async (req, res) => {
         }
         post.liked_by.push(req.user.id);
         await post.save();
+
         res.json({
             message: "Post liked",
             likes: post.liked_by.length
@@ -113,36 +114,44 @@ exports.likePost = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};
 
-//add comment to post
+// Add comment
 exports.addComment = async (req, res) => {
     try {
         const { text, user } = req.body;
         const post = await Post.findById(req.params.id);
+
         if (!post) return res.status(404).json({ message: 'Post not found' });
         const comment = new Comment({ text, user: req.user.id, post: post._id });
         await comment.save();
+
+        // Add comment reference to post
+        post.comments.push(comment._id);
+        await post.save();
 
         res.status(201).json(comment);
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};
 
-//get comments on a post
+// Get comments from a post
 exports.getComments = async (req, res) => {
     try {
         const post = await Post.findById(req.params.id);
         if (!post) return res.status(404).json({ message: 'Post not found' });
-        const comments = await Comment.find({ post: post._id }).populate('user', 'username');
+
+        const comments = await Comment.find({ post: post._id })
+            .populate('user', 'username');
+
         res.json(comments);
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};
 
-//get specific comment on a post
+// Get specific comment
 exports.getCommentById = async (req, res) => {
     try {
         const comment = await Comment.findById(req.params.commentId);
@@ -152,9 +161,9 @@ exports.getCommentById = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};
 
-//update comment
+// Update comment
 exports.updateComment = async (req, res) => {
     try {
         const comment = await Comment.findById(req.params.commentId);
@@ -171,9 +180,9 @@ exports.updateComment = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};
 
-//delete specific comment
+// Delete comment
 exports.deleteComment = async (req, res) => {
     try {
         const comment = await Comment.findById(req.params.commentId);
@@ -191,7 +200,7 @@ exports.deleteComment = async (req, res) => {
     }
 }
 
-//add image to post
+// Add image to post
 exports.addImage = async (req, res) => {
     try {
         const { url } = req.body;
@@ -206,8 +215,11 @@ exports.addImage = async (req, res) => {
         post.images.push(url);
         await post.save();
 
-        res.status(201).json({ message: "Image added", images: post.images });
+        res.status(201).json({
+            message: "Image added",
+            images: post.images
+        });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
-}
+};

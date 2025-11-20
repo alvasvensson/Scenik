@@ -1,5 +1,5 @@
 const User = require('../models/user');
-const { hashPassword, verifyPassword } = require('../authentication/authentication-helper');
+const { hashPassword, verifyPassword, generateToken } = require('../authentication/authentication-helper');
 
 exports.createUser = async (req, res) => {
   try {
@@ -13,7 +13,7 @@ exports.createUser = async (req, res) => {
     });
   } catch (error) {
     // Handle duplicate username errors
-    if (error.code === 11000 && error.keyPattern.username) {
+    if (error.code === 11000 && error.keyPattern && error.keyPattern.username) {
       return res.status(400).json({ error: 'Username already exists' });
     }
     res.status(400).json({ error: error.message });
@@ -67,7 +67,10 @@ exports.authenticateUser = async (req, res) => {
     const isValid = await verifyPassword(password, user.password);
     if (!isValid) return res.status(401).json({ error: 'Invalid password' });
 
-    res.json({ message: 'Authentication successful', userId: user._id });
+    // Generate JWT token
+    const token = generateToken(user);
+
+    res.json({ message: 'Authentication successful', userId: user._id, token, isAdmin: !!user.isAdmin });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
