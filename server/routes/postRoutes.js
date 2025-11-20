@@ -18,8 +18,7 @@ router.post('/:id/comments', postController.addComment);
 router.get('/:id/comments', postController.getComments);                  
 router.get('/:id/comments/:commentId', postController.getCommentById);    
 router.patch('/:id/comments/:commentId', postController.updateComment);   
-router.delete('/:id/comments/:commentId', postController.deleteComment);  
-router.delete('/:id/comments', postController.deleteAllComments);         
+router.delete('/:id/comments/:commentId', postController.deleteComment);           
 
 //images
 router.post('/:post_id/images', postController.addImage);   
