@@ -16,16 +16,42 @@ exports.createPost = async (req, res) => {
 // Get all posts
 exports.getAllPosts = async (req, res) => {
     try {
-        const posts = await Post.find()
-            .populate('made_by', 'username')
 
-        const comments = await Comment.find()
-            .populate('user', 'username');
-        const postsWithComments = posts.map(post => ({
-            ...post.toObject(),
-            comments: comments.filter(c => c.post.equals(post._id))
-        }));
-        res.json(postsWithComments);
+        //query to filter and sort, exclude extra fields in filtering 
+        const queryObj = {...req.query};
+        const excluded = ["sort","page", "limit"];
+        excluded.forEach(field => delete queryObj[field]);
+
+        let query = Post.find(queryObj)//filters by query 
+            .populate('made_by', 'username')
+            .populate('images');
+
+        //sorting
+        if(req.query.sort){
+            query = query.sort(req.query.sort);
+        }else{ //default sort is by newest post
+            query = query.sort('-createdAt'); 
+        }
+
+        //pagination
+        const page = req.query.page*1 || 1;
+        const limit = req.query.limit*1 || 10;
+        //calculate which posts to show (skip) on the page
+        const skip = (page - 1) * limit;
+        query = query.skip(skip).limit(limit);
+
+        //shows error if no more posts to show on page
+        if(req.query.page){
+            const postCount = await Post.countDocuments();
+            if(skip >= postCount){
+                throw new Error("Page not found");
+            }
+        }
+
+        const posts = await query;
+
+        res.json(posts);
+
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -105,12 +131,14 @@ exports.likePost = async (req, res) => {
         if (post.liked_by.includes(req.user.id)) {
             return res.status(400).json({ message: "User already liked this post" });
         }
-        post.liked_by.push(req.user.id);
+
+        post.liked_by.push(userId);
+        post.likes = post.liked_by.length;
         await post.save();
 
         res.json({
             message: "Post liked",
-            likes: post.liked_by.length
+            likes: post.likes
         });
     } catch (err) {
         res.status(500).json({ message: err.message });
