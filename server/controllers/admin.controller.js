@@ -1,6 +1,7 @@
 const Post = require('../models/post');
 const Comment = require('../models/comment');
 const User = require('../models/user');
+const Tag = require('../models/tag');
 const { hashPassword } = require('../authentication/authentication-helper');
 
 
@@ -56,9 +57,39 @@ exports.deleteCommentByAdmin = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
-}; 
+};
 
+exports.adminCreateTag = async (req, res) => {
+  try {
+    var { name, description } = req.body;
+    name = name.trim().toLowerCase();
+    const existingTag = await Tag.findOne({ name });
+    if (existingTag) {
+      return res.status(400).json({ message: 'Tag with this name already exists' });
+    }
+    const tag = new Tag({ name, description });
+    await tag.save();
+    res.status(201).json(tag);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
 
+exports.adminDeleteTag = async (req, res) => {
+  try {
+    const tagId = req.params.tagId;
+    const tag = await Tag.findById(tagId);
+    if (!tag) return res.status(404).json({ message: 'Tag not found' });
+    await Tag.findByIdAndDelete(req.params.tagId);
+    await Post.updateMany(
+      { tags: tagId },
+      { $pull: { tags: tagId } }
+    );
+    res.json({ message: 'Tag deleted (admin)' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
 
 // Admin can update any user's display_name
 

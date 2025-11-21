@@ -20,6 +20,10 @@ router.delete('/posts', adminController.deleteAllPostsByAdmin);
 router.delete('/posts/:postId/comments', adminController.deleteAllCommentsOnPost); 
 router.delete('/comments/:commentId', adminController.deleteCommentByAdmin); 
 
+//Tags
+router.post('/tags', adminController.adminCreateTag);
+router.delete('/tags/:tagId', adminController.adminDeleteTag);
+
 // User management by admin
 router.patch('/users/:userId/name', adminController.adminUpdateUserName); 
 router.patch('/users/:userId/password', adminController.adminChangeUserPassword); 
