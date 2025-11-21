@@ -43,8 +43,8 @@ exports.getAllPosts = async (req, res) => {
         //shows error if no more posts to show on page
         if (req.query.page) {
             const postCount = await Post.countDocuments();
-            if (skip >= postCount) {
-                throw new Error("Page not found");
+            if (skip >= postCount && postCount !== 0) {
+                return res.status(404).json({ message: "Page not found" });
             }
         }
 
