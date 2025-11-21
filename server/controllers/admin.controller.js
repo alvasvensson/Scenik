@@ -57,27 +57,28 @@ exports.deleteCommentByAdmin = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
-}; 
+};
 
 exports.adminCreateTag = async (req, res) => {
   try {
-    const {name , description} = req.body;
+    var { name, description } = req.body;
     name = name.trim().toLowerCase();
-    const existingTag = await Tag.findOne({name});
+    const existingTag = await Tag.findOne({ name });
     if (existingTag) {
       return res.status(400).json({ message: 'Tag with this name already exists' });
     }
-    const tag = new Tag({name, description});
+    const tag = new Tag({ name, description });
     await tag.save();
     res.status(201).json(tag);
-  }catch (err) {
+  } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
 exports.adminDeleteTag = async (req, res) => {
   try {
-    const tag = await Tag.findById(req.params.tagId);
+    const tagId = req.params.tagId;
+    const tag = await Tag.findById(tagId);
     if (!tag) return res.status(404).json({ message: 'Tag not found' });
     await Tag.findByIdAndDelete(req.params.tagId);
     await Post.updateMany(
