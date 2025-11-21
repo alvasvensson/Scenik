@@ -6,7 +6,6 @@ const { requireAuth } = require('../authentication/auth.middleware');
 //posts
 router.get('/', postController.getAllPosts);          
 router.get('/:id', postController.getPostById); 
-router.get('/tag/:tagId', postController.getPostsByTag);
 
 //comments
 router.get('/:id/comments', postController.getComments);  

@@ -4,8 +4,8 @@ const Comment = require('../models/comment');
 // Create a new post
 exports.createPost = async (req, res) => {
     try {
-        const { title, description, location, images} = req.body;
-        const post = new Post({ title, description, location, images, made_by : req.user.id });
+        const { title, description, location, images, tags } = req.body;
+        const post = new Post({ title, description, location, images, tags, made_by: req.user.id });
         await post.save();
         res.status(201).json(post);
     } catch (err) {
@@ -18,8 +18,8 @@ exports.getAllPosts = async (req, res) => {
     try {
 
         //query to filter and sort, exclude extra fields in filtering 
-        const queryObj = {...req.query};
-        const excluded = ["sort","page", "limit"];
+        const queryObj = { ...req.query };
+        const excluded = ["sort", "page", "limit"];
         excluded.forEach(field => delete queryObj[field]);
 
         let query = Post.find(queryObj)//filters by query 
@@ -27,23 +27,23 @@ exports.getAllPosts = async (req, res) => {
             .populate('images');
 
         //sorting
-        if(req.query.sort){
+        if (req.query.sort) {
             query = query.sort(req.query.sort);
-        }else{ //default sort is by newest post
-            query = query.sort('-createdAt'); 
+        } else { //default sort is by newest post
+            query = query.sort('-createdAt');
         }
 
         //pagination
-        const page = req.query.page*1 || 1;
-        const limit = req.query.limit*1 || 10;
+        const page = req.query.page * 1 || 1;
+        const limit = req.query.limit * 1 || 10;
         //calculate which posts to show (skip) on the page
         const skip = (page - 1) * limit;
         query = query.skip(skip).limit(limit);
 
         //shows error if no more posts to show on page
-        if(req.query.page){
+        if (req.query.page) {
             const postCount = await Post.countDocuments();
-            if(skip >= postCount){
+            if (skip >= postCount) {
                 throw new Error("Page not found");
             }
         }
@@ -220,13 +220,13 @@ exports.deleteComment = async (req, res) => {
     try {
         const comment = await Comment.findById(req.params.commentId);
         if (!comment) return res.status(404).json({ message: "Comment not found" });
-        
+
         if (comment.user.toString() !== req.user.id && !req.user.isAdmin) {
             return res.status(403).json({ message: "Not allowed to delete this comment" });
         }
 
         await Comment.findByIdAndDelete(req.params.commentId);
-        
+
         res.json({ message: "Comment deleted" });
     } catch (err) {
         res.status(500).json({ message: err.message });
