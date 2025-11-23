@@ -24,9 +24,12 @@ exports.getAllTags = async (req, res) => {
 //get individual tag
 exports.getTag = async (req, res) => {
     try {
-        const tag = await Tag.findById(req.params.id)
-        if (!tag) return res.status(404).json({ message: 'Tag not found' });
+        const tag = await Tag.findById(req.params.id);
+        if (!tag) {
+            return res.status(404).json({ message: 'Tag not found' });
+        }
+        return res.json(tag);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return res.status(500).json({ message: err.message });
     }
 };

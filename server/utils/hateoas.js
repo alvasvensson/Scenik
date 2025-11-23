@@ -6,7 +6,6 @@ function buildTagHateoas(tag){
         description: tag.description,
         _links:{
             self: { href: `/api/tags/${tag._id}` },
-            posts: { href: `/api/tags/${tag._id}/posts` },
             collection: { href: `/api/tags` },
         }
     };
