@@ -5,6 +5,17 @@ const Comment = require('../models/comment');
 exports.createPost = async (req, res) => {
     try {
         const { title, description, location, images, tags } = req.body;
+
+        if (!title) {
+            return res.status(400).json({ message: "Title is required" });
+        }
+        if (!description) {
+            return res.status(400).json({ message: "Description is required" });
+        }
+        if (!location) {
+            return res.status(400).json({ message: "Location is required" });
+        }
+
         const post = new Post({ title, description, location, images, tags, made_by: req.user.id });
         await post.save();
         res.status(201).json(post);
@@ -95,10 +106,16 @@ exports.updatePost = async (req, res) => {
 
         const allowedUpdates = ['title', 'description', 'location', 'images'];
         const filteredUpdates = {};
+        let hasUpdates = false;
         for (let key of allowedUpdates) {
             if (req.body[key] !== undefined) {
                 filteredUpdates[key] = req.body[key];
+                hasUpdates = true;
             }
+        }
+
+        if (!hasUpdates) {
+            return res.status(400).json({ message: "No valid fields to update" });
         }
 
         const updated = await Post.findByIdAndUpdate(
@@ -154,7 +171,10 @@ exports.likePost = async (req, res) => {
 // Add comment
 exports.addComment = async (req, res) => {
     try {
-        const { text, user } = req.body;
+        const text = req.body;
+        if (!text) {
+            return res.status(400).json({ message: "Comment text is required" });
+        }
         const post = await Post.findById(req.params.id);
 
         if (!post) return res.status(404).json({ message: 'Post not found' });
@@ -237,8 +257,11 @@ exports.deleteComment = async (req, res) => {
 exports.addImage = async (req, res) => {
     try {
         const { url } = req.body;
-        const post = await Post.findById(req.params.post_id);
+        if (!url) {
+            return res.status(400).json({ message: "Image URL is required" });
+        }
 
+        const post = await Post.findById(req.params.post_id);
         if (!post) return res.status(404).json({ message: "Post not found" });
 
         if (post.made_by.toString() !== req.user.id && !req.user.isAdmin) {
