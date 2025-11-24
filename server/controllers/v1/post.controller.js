@@ -1,5 +1,5 @@
-const Post = require('../models/post');
-const Comment = require('../models/comment');
+const Post = require('../../models/post');
+const Comment = require('../../models/comment');
 const mongoose = require('mongoose');
 
 // Create a new post

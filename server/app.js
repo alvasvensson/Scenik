@@ -36,10 +36,10 @@ async function ensureAdminExists() {
 
 
 // Route variables
-var userRoutes = require('./routes/user.routes.js');
-var postRoutes = require('./routes/post.routes');
-var tagRoutes = require('./routes/tag.routes.js');
-var adminRoutes = require('./routes/admin.routes');
+var userRoutes = require('./routes/v1/user.routes.js');
+var postRoutes = require('./routes/v1/post.routes.js');
+var tagRoutes = require('./routes/v1/tag.routes.js');
+var adminRoutes = require('./routes/v1/admin.routes.js');
 
 // Variables
 var mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/animalDevelopmentDB';
@@ -74,10 +74,10 @@ app.get('/api', function (req, res) {
 });
 
 // Mount routes
-app.use('/api/users', userRoutes);
-app.use('/api/posts', postRoutes);
-app.use('/api/tags', tagRoutes);
-app.use('/api/admin', adminRoutes);
+app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/posts', postRoutes);
+app.use('/api/v1/tags', tagRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 // Catch all non-error handler for api (i.e., 404 Not Found)
 app.use('/api/*', function (req, res) {

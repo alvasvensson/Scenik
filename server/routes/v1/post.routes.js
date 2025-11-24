@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const postController = require('../controllers/post.controller');
-const { requireAuth } = require('../authentication/auth.middleware');
+const postController = require('../../controllers/v1/post.controller');
+const { requireAuth } = require('../../authentication/auth.middleware');
 
 //posts
 router.get('/', postController.getAllPosts);          

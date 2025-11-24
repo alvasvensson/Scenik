@@ -1,5 +1,5 @@
-const Tag = require('../models/tag');
-const { buildTagHateoas } = require("../utils/hateoas");
+const Tag = require('../../models/tag');
+const { buildTagHateoas } = require("../../utils/hateoas");
 
 //get all tags
 exports.getAllTags = async (req, res) => {

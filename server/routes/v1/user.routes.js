@@ -4,7 +4,7 @@ const {
   updateName,
   changePassword,
   authenticateUser
-} = require('../controllers/user.controller');
+} = require('../../controllers/v1/user.controller');
 
 const router = express.Router();
 

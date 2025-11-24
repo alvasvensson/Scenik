@@ -58,12 +58,13 @@
 							"raw": "{\n  \"username\": \"testuser\",\n  \"display_name\": \"tester\",\n  \"password\": \"mypassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/users",
+							"raw": "{{host}}/api/v1/users",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users"
 							]
 						}
@@ -116,12 +117,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/users",
+							"raw": "{{host}}/api/v1/users",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users"
 							]
 						}
@@ -174,12 +176,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/users",
+							"raw": "{{host}}/api/v1/users",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users"
 							]
 						}
@@ -219,12 +222,13 @@
 							"raw": "{\n  \"username\": \"othertestuser\",\n  \"display_name\": \"othertester\",\n  \"password\": \"mypassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/users",
+							"raw": "{{host}}/api/v1/users",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users"
 							]
 						}
@@ -276,12 +280,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/users/login",
+							"raw": "{{host}}/api/v1/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"login"
 							]
@@ -338,12 +343,13 @@
 							"raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"mypassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/users/login",
+							"raw": "{{host}}/api/v1/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"login"
 							]
@@ -384,12 +390,13 @@
 							"raw": "{\n  \"username\": \"othertestuser\",\n  \"password\": \"mypassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/users/login",
+							"raw": "{{host}}/api/v1/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"login"
 							]
@@ -441,12 +448,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/users/{{userId}}/password",
+							"raw": "{{host}}/api/v1/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"{{userId}}",
 								"password"
@@ -499,12 +507,13 @@
 							"raw": "{\n  \"oldPassword\": \"mypassword123\",\n  \"newPassword\": \"newpassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/users/{{userId}}/password",
+							"raw": "{{host}}/api/v1/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"{{userId}}",
 								"password"
@@ -559,12 +568,13 @@
 							"raw": "{\n  \"display_name\": \"newDisplayName\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/users/{{userId}}/name",
+							"raw": "{{host}}/api/v1/users/{{userId}}/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"{{userId}}",
 								"name"
@@ -617,12 +627,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/users/000000000000000000000000/name",
+							"raw": "{{host}}/api/v1/users/000000000000000000000000/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"000000000000000000000000",
 								"name"
@@ -675,12 +686,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/users/{{userId}}/name",
+							"raw": "{{host}}/api/v1/users/{{userId}}/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"{{userId}}",
 								"name"
@@ -766,12 +778,13 @@
 							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]}\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts",
+							"raw": "{{host}}/api/v1/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts"
 							]
 						}
@@ -817,12 +830,13 @@
 							"raw": "{\"title\":\"Test\",\"description\":\"Desc\",\"location\":{\"type\":\"Point\",\"coordinates\":[1,2]}}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts",
+							"raw": "{{host}}/api/v1/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts"
 							]
 						}
@@ -879,12 +893,13 @@
 							"raw": "{\"title\":\"Test\",\"location\":{\"type\":\"Point\",\"coordinates\":[1,2]}}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts",
+							"raw": "{{host}}/api/v1/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts"
 							]
 						}
@@ -941,12 +956,13 @@
 							"raw": "{\r\n    \"title\":\"Test\",\r\n    \"description\": \"textextext\",\r\n    \"location\":{\r\n        \"type\":\"Point\",\r\n        \"coordinates\": \"\"\r\n    }\r\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts",
+							"raw": "{{host}}/api/v1/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts"
 							]
 						}
@@ -1002,12 +1018,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/posts",
+							"raw": "{{host}}/api/v1/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts"
 							]
 						}
@@ -1049,12 +1066,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/posts?page=2",
+							"raw": "{{host}}/api/v1/posts?page=2",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts"
 							],
 							"query": [
@@ -1125,12 +1143,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}"
 							]
@@ -1173,12 +1192,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/posts/invalid-id-123",
+							"raw": "{{host}}/api/v1/posts/invalid-id-123",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"invalid-id-123"
 							]
@@ -1248,12 +1268,13 @@
 							"raw": "{\n  \"title\":\"Updated Post Title\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}"
 							]
@@ -1323,12 +1344,13 @@
 							"raw": "{\n  \"title\":\"Updated Post Title\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}"
 							]
@@ -1384,12 +1406,13 @@
 							"raw": "{\"title\":\"Hacked Title\"}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}"
 							]
@@ -1438,12 +1461,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/liked_by",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/liked_by",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"liked_by"
@@ -1492,12 +1516,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/liked_by",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/liked_by",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"liked_by"
@@ -1546,12 +1571,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}"
 							]
@@ -1595,12 +1621,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}"
 							]
@@ -1643,12 +1670,13 @@
 							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]},\n  \"made_by\":\"{{userId}}\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts",
+							"raw": "{{host}}/api/v1/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts"
 							]
 						}
@@ -1720,12 +1748,13 @@
 							"raw": "{\n  \"text\":\"Nice comment!\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments"
@@ -1778,12 +1807,13 @@
 							"raw": "{\"text\":\"This should fail\"}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments"
@@ -1841,12 +1871,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -1891,12 +1922,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments/abc123invalid",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/abc123invalid",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -1963,12 +1995,13 @@
 							"raw": "{\n  \"text\":\"Updated comment text\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2026,12 +2059,13 @@
 							"raw": "{\"text\":\"You cannot edit this\"}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2089,12 +2123,13 @@
 							"raw": ""
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2144,12 +2179,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2195,12 +2231,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2247,12 +2284,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments"
@@ -2296,12 +2334,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/posts/000000000000000000000000/comments",
+							"raw": "{{host}}/api/v1/posts/000000000000000000000000/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"000000000000000000000000",
 								"comments"
@@ -2345,12 +2384,13 @@
 							"raw": "{\n  \"text\":\"Nice comment!\",\n  \"user\":\"{{userId}}\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"comments"
@@ -2416,12 +2456,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/images",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/images",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"images"
@@ -2478,12 +2519,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/images",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/images",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"images"
@@ -2540,12 +2582,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/posts/{{postId}}/images",
+							"raw": "{{host}}/api/v1/posts/{{postId}}/images",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"posts",
 								"{{postId}}",
 								"images"
@@ -2613,12 +2656,13 @@
 							"raw": "{\n  \"username\":\"admin\",\n  \"password\":\"admin\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/users/login",
+							"raw": "{{host}}/api/v1/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"login"
 							]
@@ -2666,12 +2710,13 @@
 							"raw": "{\n  \"username\":\"admin\",\n  \"password\":\"wrong\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/users/login",
+							"raw": "{{host}}/api/v1/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"users",
 								"login"
 							]
@@ -2719,12 +2764,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/admin/comments/000000000000000000000000",
+							"raw": "{{host}}/api/v1/admin/comments/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"comments",
 								"000000000000000000000000"
@@ -2771,12 +2817,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/admin/comments/{{commentId}}",
+							"raw": "{{host}}/api/v1/admin/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"comments",
 								"{{commentId}}"
@@ -2825,12 +2872,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/admin/posts/000000000000000000000000/comments",
+							"raw": "{{host}}/api/v1/admin/posts/000000000000000000000000/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"posts",
 								"000000000000000000000000",
@@ -2877,12 +2925,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/admin/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v1/admin/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"posts",
 								"{{postId}}",
@@ -2932,12 +2981,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/admin/posts/000000000000000000000000",
+							"raw": "{{host}}/api/v1/admin/posts/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"posts",
 								"000000000000000000000000"
@@ -2982,12 +3032,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/admin/posts/{{postId}}",
+							"raw": "{{host}}/api/v1/admin/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"posts",
 								"{{postId}}"
@@ -3031,12 +3082,13 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/admin/posts",
+							"raw": "{{host}}/api/v1/admin/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"posts"
 							]
@@ -3081,12 +3133,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/admin/posts",
+							"raw": "{{host}}/api/v1/admin/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"posts"
 							]
@@ -3143,12 +3196,13 @@
 							"raw": "{\n  \"display_name\": \"Updated Name\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/users/{{userId}}/name",
+							"raw": "{{host}}/api/v1/admin/users/{{userId}}/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"users",
 								"{{userId}}",
@@ -3207,12 +3261,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/users/000000000000000000000000/name",
+							"raw": "{{host}}/api/v1/admin/users/000000000000000000000000/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"users",
 								"000000000000000000000000",
@@ -3268,12 +3323,13 @@
 							"raw": "{\n  \"newPassword\": \"newPassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/users/{{userId}}/password",
+							"raw": "{{host}}/api/v1/admin/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"users",
 								"{{userId}}",
@@ -3332,12 +3388,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/users/{{userId}}/password",
+							"raw": "{{host}}/api/v1/admin/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"users",
 								"{{userId}}",
@@ -3396,12 +3453,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/users/000000000000000000000000/admin",
+							"raw": "{{host}}/api/v1/admin/users/000000000000000000000000/admin",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"users",
 								"000000000000000000000000",
@@ -3460,12 +3518,13 @@
 							"raw": "{\n  \"makeAdmin\": true\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/users/{{userId}}/admin",
+							"raw": "{{host}}/api/v1/admin/users/{{userId}}/admin",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"users",
 								"{{userId}}",
@@ -3547,12 +3606,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/tags",
+							"raw": "{{host}}/api/v1/admin/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"tags"
 							]
@@ -3609,12 +3669,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/tags",
+							"raw": "{{host}}/api/v1/admin/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"tags"
 							]
@@ -3671,12 +3732,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/tags",
+							"raw": "{{host}}/api/v1/admin/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"tags"
 							]
@@ -3724,12 +3786,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/admin/tags/000000000000000000000000",
+							"raw": "{{host}}/api/v1/admin/tags/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"tags",
 								"000000000000000000000000"
@@ -3775,12 +3838,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/admin/tags/{{tagId}}",
+							"raw": "{{host}}/api/v1/admin/tags/{{tagId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"tags",
 								"{{tagId}}"
@@ -3861,12 +3925,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/admin/tags",
+							"raw": "{{host}}/api/v1/admin/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
+								"v1",
 								"admin",
 								"tags"
 							]
@@ -3926,12 +3991,13 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "{{host}}/api/tags",
+					"raw": "{{host}}/api/v1/tags",
 					"host": [
 						"{{host}}"
 					],
 					"path": [
 						"api",
+						"v1",
 						"tags"
 					]
 				}

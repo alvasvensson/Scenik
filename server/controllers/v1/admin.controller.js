@@ -1,9 +1,9 @@
-const Post = require('../models/post');
-const Comment = require('../models/comment');
-const User = require('../models/user');
-const Tag = require('../models/tag');
-const { hashPassword } = require('../authentication/authentication-helper');
-const { buildTagHateoas } = require('../utils/hateoas');
+const Post = require('../../models/post');
+const Comment = require('../../models/comment');
+const User = require('../../models/user');
+const Tag = require('../../models/tag');
+const { hashPassword } = require('../../authentication/authentication-helper');
+const { buildTagHateoas } = require('../../utils/hateoas');
 
 
 

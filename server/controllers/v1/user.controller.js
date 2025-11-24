@@ -1,5 +1,5 @@
-const User = require('../models/user');
-const { hashPassword, verifyPassword, generateToken } = require('../authentication/authentication-helper');
+const User = require('../../models/user');
+const { hashPassword, verifyPassword, generateToken } = require('../../authentication/authentication-helper');
 
 exports.createUser = async (req, res) => {
   try {
