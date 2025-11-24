@@ -1,5 +1,5 @@
-const Post = require('../models/post');
-const Comment = require('../models/comment');
+const Post = require('../../models/post');
+const Comment = require('../../models/comment');
 const mongoose = require('mongoose');
 
 // Create a new post
@@ -16,6 +16,15 @@ exports.createPost = async (req, res) => {
         if (!location) {
             return res.status(400).json({ message: "Location is required" });
         }
+        if (
+            !location.coordinates ||
+            !Array.isArray(location.coordinates) ||
+            location.coordinates.length !== 2 ||
+            !location.coordinates.every(coord => typeof coord === "number")
+            ) {
+            return res.status(400).json({ message: "Invalid location format" });
+        }
+
 
         const post = new Post({ title, description, location, images, tags, made_by: req.user.id });
         await post.save();
@@ -55,8 +64,8 @@ exports.getAllPosts = async (req, res) => {
         //shows error if no more posts to show on page
         if (req.query.page) {
             const postCount = await Post.countDocuments();
-            if (skip >= postCount) {
-                throw new Error("Page not found");
+            if (skip >= postCount && postCount !== 0) {
+                return res.status(404).json({ message: "Page not found" });
             }
         }
 
@@ -171,7 +180,7 @@ exports.likePost = async (req, res) => {
 // Add comment
 exports.addComment = async (req, res) => {
     try {
-        const text = req.body;
+        const text = req.body.text;
         if (!text) {
             return res.status(400).json({ message: "Comment text is required" });
         }

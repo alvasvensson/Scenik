@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const adminController = require('../controllers/admin.controller');
-const { requireAuth, requireAdmin } = require('../authentication/auth.middleware');
+const adminController = require('../../controllers/v1/admin.controller');
+const { requireAuth, requireAdmin } = require('../../authentication/auth.middleware');
 
 /**
  * All admin routes are protected:

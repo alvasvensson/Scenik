@@ -1,9 +1,9 @@
-const Post = require('../models/post');
-const Comment = require('../models/comment');
-const User = require('../models/user');
-const Tag = require('../models/tag');
-const { hashPassword } = require('../authentication/authentication-helper');
-const { buildTagHateoas } = require('../utils/hateoas');
+const Post = require('../../models/post');
+const Comment = require('../../models/comment');
+const User = require('../../models/user');
+const Tag = require('../../models/tag');
+const { hashPassword } = require('../../authentication/authentication-helper');
+const { buildTagHateoas } = require('../../utils/hateoas');
 
 
 
@@ -97,7 +97,7 @@ exports.adminDeleteTag = async (req, res) => {
     });
   } catch (err) {
     res.status(400).json({
-      error: "Invalid tag ID",
+      message: "Invalid tag ID",
       _links: { collection: { href: "/api/tags" } }
     });
     res.status(500).json({ message: err.message });
