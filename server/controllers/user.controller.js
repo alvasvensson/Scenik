@@ -28,22 +28,31 @@ exports.updateName = async (req, res) => {
   try {
     const { userId } = req.params;
     const { display_name } = req.body;
+
     if (!display_name) {
       return res.status(400).json({ message: 'New display name is required' });
     }
-    const user = await User.findByIdAndUpdate(
+
+    const updatedUser = await User.findByIdAndUpdate(
       userId,
       { display_name },
-      { new: true } // return updated document
+      { new: true, runValidators: true }
     );
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
     res.json({
-      id: user._id,
-      display_name: user.display_name
+      id: updatedUser._id,
+      display_name: updatedUser.display_name
     });
+
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
+
 
 
 exports.changePassword = async (req, res) => {

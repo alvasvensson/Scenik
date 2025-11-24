@@ -19,10 +19,25 @@
 								"exec": [
 									"pm.test('Status 201',()=>{pm.response.to.have.status(201);});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"username\");",
+									"    pm.expect(body.username).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"id\");",
+									"    pm.expect(body.id).to.be.a(\"string\")",
+									"    pm.expect(body).to.have.property(\"display_name\");",
+									"    pm.expect(body.display_name).to.be.a(\"string\")",
+									"});",
+									"",
 									"const userData = pm.response.json();",
 									"pm.environment.set('userId', userData.id);",
 									"",
-									"pm.test('Response contains username',()=>{pm.expect(pm.response.json().username).to.exist;});"
+									"pm.test('Response contains correct username',()=>{pm.expect(pm.response.json().username).to.eql(\"testuser\");});"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -66,8 +81,20 @@
 									"    pm.response.to.have.status(400);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"",
 									"pm.test(\"Username taken response\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Username already exists\");",
+									"    pm.expect(pm.response.json().message).to.eql(\"Username already exists\");",
 									"});"
 								],
 								"type": "text/javascript",
@@ -82,6 +109,64 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\r\n  \"username\": \"testuser\",\r\n  \"display_name\": \"tester\",\r\n  \"password\": \"mypassword123\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/users",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create User (Bad: password missing)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"",
+									"pm.test(\"Password missing taken response\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql(\"Username, display name, and password are required\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"username\": \"testuser2\",\r\n  \"display_name\": \"tester\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -157,8 +242,19 @@
 									"    pm.response.to.have.status(401);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Invalid password\");",
+									"    pm.expect(pm.response.json().message).to.eql(\"Invalid password\");",
 									"});"
 								],
 								"type": "text/javascript",
@@ -201,9 +297,27 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function() { pm.response.to.have.status(200); });",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"token\");",
+									"    pm.expect(body.token).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"userId\");",
+									"    pm.expect(body.userId).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"isAdmin\");",
+									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");",
+									"});",
+									"",
 									"const loginData = pm.response.json();",
 									"pm.environment.set('userToken', loginData.token);",
-									"pm.test('Response has token', function() { pm.expect(loginData).to.have.property('token'); });"
+									"",
+									"pm.test('Response has correct userId', function() { pm.expect(loginData.userId).to.eql(pm.environment.get(\"userId\")); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -245,8 +359,10 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function() { pm.response.to.have.status(200); });",
+									"",
 									"const loginDataOther = pm.response.json();",
 									"pm.environment.set('userTokenOther', loginDataOther.token);",
+									"",
 									"pm.test('Response has token', function() { pm.expect(loginDataOther).to.have.property('token'); });"
 								],
 								"type": "text/javascript",
@@ -292,8 +408,18 @@
 									"    pm.response.to.have.status(401);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().error).to.eql(\"Old password incorrect\");",
+									"    pm.expect(pm.response.json().message).to.eql(\"Old password incorrect\");",
 									"});"
 								],
 								"type": "text/javascript",
@@ -337,9 +463,22 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
-									"pm.test('Response has message', function(){ pm.expect(pm.response.json()).to.have.property('message'); });"
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test(\"Response is correct\", function () {pm.expect(pm.response.json().message).to.eql(\"Password updated successfully\")})"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -382,9 +521,24 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"display_name\");",
+									"    pm.expect(body.display_name).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"id\");",
+									"    pm.expect(body.id).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test('Display name updated', function(){ pm.expect(pm.response.json().display_name).to.eql('newDisplayName'); });"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -426,15 +580,27 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Status code is 400 or 404\", function () {",
-									"    pm.expect([400,404]).to.include(pm.response.code);",
+									"pm.test(\"Status code is 404\", function () {",
+									"    pm.expect(pm.response.code).to.eql(404);",
+									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
 									"});",
 									"",
 									"pm.test(\"Error message exists\", function () {",
-									"    pm.expect(pm.response.json().error).to.exist;",
+									"    pm.expect(pm.response.json().message).to.eql(\"User not found\");",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -464,6 +630,64 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Change User Display Name (Bad: display_name missing)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.expect(pm.response.code).to.eql(400);",
+									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test(\"Display name required response\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql(\"New display name is required\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/users/{{userId}}/name",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"{{userId}}",
+								"name"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		},
@@ -478,9 +702,46 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 201', function(){ pm.response.to.have.status(201); });",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"title\");",
+									"    pm.expect(body.title).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"description\");",
+									"    pm.expect(body.description).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"location\");",
+									"    pm.expect(body.location).to.have.property(\"coordinates\");",
+									"    pm.expect(body.location.coordinates).to.have.length(2);",
+									"    pm.expect(body.location).to.have.property(\"type\");",
+									"    pm.expect(body.location.type).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"images\");",
+									"    pm.expect(body.images).to.be.an(\"array\");",
+									"    pm.expect(body).to.have.property(\"made_by\");",
+									"    pm.expect(body.made_by).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"liked_by\");",
+									"    pm.expect(body.liked_by).to.be.an(\"array\");",
+									"    pm.expect(body).to.have.property(\"likes\");",
+									"    pm.expect(body.likes).to.be.a(\"number\");",
+									"    pm.expect(body).to.have.property(\"tags\");",
+									"    pm.expect(body.tags).to.be.an(\"array\");",
+									"    pm.expect(body).to.have.property(\"_id\");",
+									"    pm.expect(body._id).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"createdAt\");",
+									"    pm.expect(body.createdAt).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"updatedAt\");",
+									"    pm.expect(body.updatedAt).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"__v\");",
+									"    pm.expect(body.__v).to.be.a(\"number\");",
+									"});",
+									"",
 									"const postData = pm.response.json();",
 									"pm.environment.set('postId', postData._id);",
-									"pm.test('Response has title', function(){ pm.expect(postData).to.have.property('title'); });"
+									"",
+									"pm.test('Response has title', function(){ pm.expect(postData.title).to.eql('Test Post'); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -502,7 +763,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]},\n  \"made_by\":\"{{userId}}\"\n}"
+							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]}\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/posts",
@@ -527,6 +788,17 @@
 									"pm.test('Unauthorized 401', function(){",
 									"    pm.expect(pm.response.code).to.eql(401);",
 									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test('Token missing reponse', function(){",
 									"    pm.expect(pm.response.json()).to.have.property('message', 'Authorization token missing');",
 									"});"
@@ -558,6 +830,130 @@
 					"response": []
 				},
 				{
+					"name": "Create Post (Bad: missing required field)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Unauthorized 400', function(){",
+									"    pm.expect(pm.response.code).to.eql(400);",
+									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test('Description missing response', function(){",
+									"    pm.expect(pm.response.json()).to.have.property('message', 'Description is required');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"Test\",\"location\":{\"type\":\"Point\",\"coordinates\":[1,2]}}"
+						},
+						"url": {
+							"raw": "{{host}}/api/posts",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"posts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Post (Bad: invalid location format)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Unauthorized 400', function(){",
+									"    pm.expect(pm.response.code).to.eql(400);",
+									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test('Description missing response', function(){",
+									"    pm.expect(pm.response.json()).to.have.property('message', 'Invalid location format');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"title\":\"Test\",\r\n    \"description\": \"textextext\",\r\n    \"location\":{\r\n        \"type\":\"Point\",\r\n        \"coordinates\": \"\"\r\n    }\r\n}"
+						},
+						"url": {
+							"raw": "{{host}}/api/posts",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"posts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Get All Posts",
 					"event": [
 						{
@@ -565,9 +961,35 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
-									"pm.test('Response is array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.be.an('array');",
+									"    if (body.length > 0) {",
+									"        pm.expect(body[0]).to.have.property('_id');",
+									"        pm.expect(body[0]).to.have.property('title');",
+									"        pm.expect(body[0]).to.have.property('description');",
+									"        pm.expect(body[0]).to.have.property('location');",
+									"        pm.expect(body[0]).to.have.property('made_by');",
+									"        pm.expect(body[0]).to.have.property('liked_by');",
+									"        pm.expect(body[0]).to.have.property('likes');",
+									"        pm.expect(body[0]).to.have.property('tags');",
+									"        pm.expect(body[0]).to.have.property('createdAt');",
+									"        pm.expect(body[0]).to.have.property('updatedAt');",
+									"        pm.expect(body[0]).to.have.property('comments');",
+									"        pm.expect(body[0].location).to.have.property('coordinates');",
+									"        pm.expect(body[0].location).to.have.property('type');",
+									"        pm.expect(body[0].made_by).to.have.property('_id');",
+									"    };",
+									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -602,7 +1024,18 @@
 									"pm.test('Status is 404', function(){",
 									"    pm.expect([404]).to.include(pm.response.code);",
 									"});",
-									"pm.test('Page not found reponse', function(){",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test('Page not found response', function(){",
 									"    pm.expect(pm.response.json()).to.have.property('message', 'Page not found');",
 									"});"
 								],
@@ -642,12 +1075,40 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
-									"pm.test(\"Response has made_by.username\", function () {",
-									"        const post = pm.response.json();",
 									"",
-									"        pm.expect(post).to.have.property(\"made_by\");",
-									"        pm.expect(post.made_by).to.have.property(\"username\");",
-									"    });"
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"_id\");",
+									"    pm.expect(body).to.have.property(\"title\");",
+									"    pm.expect(body).to.have.property(\"description\");",
+									"    pm.expect(body).to.have.property(\"made_by\");",
+									"    pm.expect(body).to.have.property(\"createdAt\");",
+									"    pm.expect(body).to.have.property(\"updatedAt\");",
+									"    pm.expect(body).to.have.property(\"comments\");",
+									"    pm.expect(body).to.have.property(\"likes\");",
+									"    pm.expect(body).to.have.property(\"liked_by\");",
+									"    pm.expect(body).to.have.property(\"tags\");",
+									"    pm.expect(body).to.have.property(\"images\");",
+									"    pm.expect(body).to.have.property(\"location\");",
+									"    pm.expect(body.location).to.have.property(\"coordinates\");",
+									"    pm.expect(body.location).to.have.property(\"type\");",
+									"    pm.expect(body.location.coordinates).to.have.lengthOf(2);",
+									"    pm.expect(body.location.type).to.equal(\"Point\");",
+									"    pm.expect(body.made_by).to.have.property(\"_id\");",
+									"    pm.expect(body.made_by).to.have.property(\"username\");",
+									"    pm.expect(body.comments).to.be.an(\"array\");",
+									"    pm.expect(body.likes).to.be.a(\"number\");",
+									"    pm.expect(body.liked_by).to.be.an(\"array\");",
+									"    pm.expect(body.tags).to.be.an(\"array\");",
+									"    pm.expect(body.images).to.be.an(\"array\");",
+									"    pm.expect(body.location.coordinates).to.be.an(\"array\");",
+									"});",
+									"",
+									"pm.test(\"Response has correct id\", function () { pm.expect(pm.response.json()._id).to.equal(pm.environment.get(\"postId\")); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -685,10 +1146,21 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 500 for invalid ObjectId', function(){",
-									"    pm.expect(pm.response.code).to.eql(500);",
+									"    pm.expect(pm.response.code).to.eql(400);",
 									"});",
-									"pm.test('Cast failure reponse', function(){",
-									"    pm.expect(pm.response.json()).to.have.property('message', 'Cast to ObjectId failed for value \\\"invalid-id-123\\\" (type string) at path \\\"_id\\\" for model \\\"Post\\\"');",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test('Invalid ID response', function(){",
+									"    pm.expect(pm.response.json()).to.have.property('message', 'Invalid ID format');",
 									"});"
 								],
 								"type": "text/javascript",
@@ -722,9 +1194,115 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"title\");",
+									"    pm.expect(body.title).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"description\");",
+									"    pm.expect(body.description).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"location\");",
+									"    pm.expect(body.location).to.have.property(\"coordinates\");",
+									"    pm.expect(body.location.coordinates).to.have.length(2);",
+									"    pm.expect(body.location).to.have.property(\"type\");",
+									"    pm.expect(body.location.type).to.eql('Point');",
+									"    pm.expect(body).to.have.property(\"made_by\");",
+									"    pm.expect(body.made_by).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"createdAt\");",
+									"    pm.expect(body.createdAt).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"updatedAt\");",
+									"    pm.expect(body.updatedAt).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"likes\");",
+									"    pm.expect(body.likes).to.be.a(\"number\");",
+									"    pm.expect(body).to.have.property(\"liked_by\");",
+									"    pm.expect(body.liked_by).to.be.an(\"array\");",
+									"    pm.expect(body).to.have.property(\"tags\");",
+									"});",
+									"",
 									"pm.test('Title updated', function(){ pm.expect(pm.response.json().title).to.eql('Updated Post Title'); });"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\":\"Updated Post Title\"\n}"
+						},
+						"url": {
+							"raw": "{{host}}/api/posts/{{postId}}",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"posts",
+								"{{postId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Post (Bad: No valid fields to update)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"title\");",
+									"    pm.expect(body.title).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"description\");",
+									"    pm.expect(body.description).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"location\");",
+									"    pm.expect(body.location).to.have.property(\"coordinates\");",
+									"    pm.expect(body.location.coordinates).to.have.length(2);",
+									"    pm.expect(body.location).to.have.property(\"type\");",
+									"    pm.expect(body.location.type).to.eql('Point');",
+									"    pm.expect(body).to.have.property(\"made_by\");",
+									"    pm.expect(body.made_by).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"createdAt\");",
+									"    pm.expect(body.createdAt).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"updatedAt\");",
+									"    pm.expect(body.updatedAt).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"likes\");",
+									"    pm.expect(body.likes).to.be.a(\"number\");",
+									"    pm.expect(body).to.have.property(\"liked_by\");",
+									"    pm.expect(body.liked_by).to.be.an(\"array\");",
+									"    pm.expect(body).to.have.property(\"tags\");",
+									"});",
+									"",
+									"pm.test('Title updated', function(){ pm.expect(pm.response.json().title).to.eql('Updated Post Title'); });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -768,6 +1346,17 @@
 									"pm.test('Status is 403 for unauthorized edit', function(){",
 									"    pm.expect(pm.response.code).to.eql(403);",
 									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test('Contains not allowed message', function(){",
 									"    pm.expect(pm.response.json()).to.have.property('message', 'Not allowed to edit this post');",
 									"});"
@@ -818,14 +1407,25 @@
 									"pm.test('Status 200 OK', function(){",
 									"    pm.response.to.have.status(200);",
 									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"likes\");",
+									"    pm.expect(body.likes).to.be.a(\"number\");",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"});",
+									"",
 									"pm.test('Liked message returned', function(){",
 									"    pm.expect(pm.response.json()).to.have.property('message', 'Post liked');",
-									"});",
-									"pm.test('Likes count exists', function(){",
-									"    pm.expect(pm.response.json()).to.have.property('likes');",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -862,11 +1462,24 @@
 									"pm.test('Should return 400 already liked', function(){",
 									"    pm.expect(pm.response.code).to.eql(400);",
 									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test('Message about already liked', function(){",
 									"    pm.expect(pm.response.json()).to.have.property('message', 'User already liked this post');",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -903,6 +1516,17 @@
 									"pm.test('Status 403 forbidden delete', function(){",
 									"    pm.expect(pm.response.code).to.eql(403);",
 									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test('Not allowed response', function(){",
 									"    pm.expect(pm.response.json().message).to.include('Not allowed');",
 									"});"
@@ -942,9 +1566,23 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 200 or 404', function(){ pm.expect(pm.response.code).to.be.oneOf([200,404]); });"
+									"pm.test('Status 200', function(){ pm.expect(pm.response.code).to.eql(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response message is correct\", function () { pm.expect(pm.response.json().message).to.equal(\"Post deleted successfully\"); });"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1030,9 +1668,34 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 201', function(){ pm.response.to.have.status(201); });",
+									"",
 									"const commentData = pm.response.json();",
 									"pm.environment.set('commentId', commentData._id);",
-									"pm.test('Comment has text', function(){ pm.expect(commentData).to.have.property('text'); });"
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"text\");",
+									"    pm.expect(body.text).to.be.a(\"string\");",
+									"",
+									"    pm.expect(body).to.have.property(\"createdAt\");",
+									"    pm.expect(body.createdAt).to.be.a(\"string\");",
+									"",
+									"",
+									"    pm.expect(body).to.have.property(\"_id\");",
+									"    pm.expect(body._id).to.be.a(\"string\");",
+									"",
+									"    pm.expect(body).to.have.property(\"user\");",
+									"    pm.expect(body.user).to.eql(pm.environment.get(\"userId\"));",
+									"",
+									"    pm.expect(body).to.have.property(\"post\");",
+									"    pm.expect(body.post).to.eql(pm.environment.get(\"postId\"));",
+									"});",
+									"",
+									"pm.test(\"Response has correct text\", function () { pm.expect(commentData.text).to.equal(\"Nice comment!\"); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -1054,7 +1717,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"text\":\"Nice comment!\",\n  \"user\":\"{{userId}}\"\n}"
+							"raw": "{\n  \"text\":\"Nice comment!\"\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/posts/{{postId}}/comments",
@@ -1081,6 +1744,17 @@
 									"pm.test('401 missing token', function(){",
 									"    pm.expect(pm.response.code).to.eql(401);",
 									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test('Token missing response', function(){",
 									"    pm.expect(pm.response.json().message).to.include('Authorization token missing');",
 									"});"
@@ -1125,9 +1799,36 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 200 or 404', function(){ pm.expect(pm.response.code).to.be.oneOf([200,404]); });"
+									"pm.test('Status 200', function(){ pm.expect(pm.response.code).to.eql(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"text\");\r",
+									"    pm.expect(body.text).to.be.a(\"string\");\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"createdAt\");\r",
+									"    pm.expect(body.createdAt).to.be.a(\"string\");\r",
+									"\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"_id\");\r",
+									"    pm.expect(body._id).to.be.a(\"string\");\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"user\");\r",
+									"    pm.expect(body.user).to.eql(pm.environment.get(\"userId\"));\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"post\");\r",
+									"    pm.expect(body.post).to.eql(pm.environment.get(\"postId\"));\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct user ID\", function () { pm.expect(pm.response.json().user).to.equal(pm.environment.get(\"userId\")); });"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1156,17 +1857,28 @@
 					"response": []
 				},
 				{
-					"name": "Get Comment by Id (Bad: malformed commentId)",
+					"name": "Get Comment by Id (Bad: invalid commentId)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 500 invalid commentId', function(){",
-									"    pm.expect(pm.response.code).to.eql(500);",
+									"pm.test('Status 400 invalid commentId', function(){",
+									"    pm.expect(pm.response.code).to.eql(400);",
 									"});",
-									"pm.test('Cast failure response', function(){",
-									"    pm.expect(pm.response.json().message).to.include('Cast to ObjectId failed for value \\\"abc123invalid\\\" (type string) at path \\\"_id\\\" for model \\\"Comment\\\"');",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test('Invalid commentId message in response', function () {",
+									"    pm.expect(pm.response.json().message).to.include('Invalid ID format');",
 									"});"
 								],
 								"type": "text/javascript",
@@ -1202,9 +1914,35 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"text\");",
+									"    pm.expect(body.text).to.be.a(\"string\");",
+									"",
+									"    pm.expect(body).to.have.property(\"createdAt\");",
+									"    pm.expect(body.createdAt).to.be.a(\"string\");",
+									"",
+									"",
+									"    pm.expect(body).to.have.property(\"_id\");",
+									"    pm.expect(body._id).to.be.a(\"string\");",
+									"",
+									"    pm.expect(body).to.have.property(\"user\");",
+									"    pm.expect(body.user).to.eql(pm.environment.get(\"userId\"));",
+									"",
+									"    pm.expect(body).to.have.property(\"post\");",
+									"    pm.expect(body.post).to.eql(pm.environment.get(\"postId\"));",
+									"});",
+									"",
 									"pm.test('Text updated', function(){ pm.expect(pm.response.json().text).to.eql('Updated comment text'); });"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1250,6 +1988,17 @@
 									"pm.test('403 forbidden edit', function(){",
 									"    pm.expect(pm.response.code).to.eql(403);",
 									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test('Not allowed response', function(){",
 									"    pm.expect(pm.response.json()).to.have.property('message', 'Not allowed to edit this comment');",
 									"});"
@@ -1293,6 +2042,69 @@
 					"response": []
 				},
 				{
+					"name": "Update Comment (Bad: missing text)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400', function(){",
+									"    pm.expect(pm.response.code).to.eql(400);",
+									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test('Text required response', function(){",
+									"    pm.expect(pm.response.json()).to.have.property('message', 'Comment text is required');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": ""
+						},
+						"url": {
+							"raw": "{{host}}/api/posts/{{postId}}/comments/{{commentId}}",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"posts",
+								"{{postId}}",
+								"comments",
+								"{{commentId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Delete Comment (Bad: unauthorized user)",
 					"event": [
 						{
@@ -1302,6 +2114,17 @@
 									"pm.test('403 forbidden delete', function(){",
 									"    pm.expect(pm.response.code).to.eql(403);",
 									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test('Not allowed response', function(){",
 									"    pm.expect(pm.response.json()).to.have.property('message', \"Not allowed to delete this comment\");",
 									"});"
@@ -1343,9 +2166,23 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 200 or 404', function(){ pm.expect(pm.response.code).to.be.oneOf([200,404]); });"
+									"pm.test('Status 200', function(){ pm.expect(pm.response.code).to.eql(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response message is 'Comment deleted'\", function () { pm.expect(pm.response.json().message).to.eql(\"Comment deleted\"); });"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1380,7 +2217,25 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 200 or 404', function(){ pm.expect(pm.response.code).to.be.oneOf([200,404]); });"
+									"pm.test('Status 200', function(){ pm.expect(pm.response.code).to.eql(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.be.a(\"array\");\r",
+									"\r",
+									"    body.forEach(function (comment) {\r",
+									"        pm.expect(comment).to.have.property(\"_id\");\r",
+									"        pm.expect(comment).to.have.property(\"post\");\r",
+									"        pm.expect(comment).to.have.property(\"user\");\r",
+									"        pm.expect(comment).to.have.property(\"text\");\r",
+									"        pm.expect(comment).to.have.property(\"createdAt\");\r",
+									"        pm.expect(comment).to.have.property(\"__v\");\r",
+									"    });\r",
+									"});"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -1416,11 +2271,24 @@
 									"pm.test('Status 404 for non-existing post', function(){",
 									"    pm.expect(pm.response.code).to.eql(404);",
 									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test('Response contains message', function(){",
 									"    pm.expect(pm.response.json()).to.have.property('message', 'Post not found');",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1494,18 +2362,237 @@
 			]
 		},
 		{
+			"name": "Images",
+			"item": [
+				{
+					"name": "Add Image",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 201\", function () {pm.expect(pm.response.code).to.eql(201)})\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"images\");\r",
+									"    pm.expect(body.images).to.be.a(\"array\");\r",
+									"    pm.expect(body.images[0]).to.eql(\"https://example.com/image.png\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Message exists\", function () {\r",
+									"    pm.expect(pm.response.json().message).to.eql(\"Image added\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"url\": \"https://example.com/image.png\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/posts/{{postId}}/images",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"posts",
+								"{{postId}}",
+								"images"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Image (Bad: missing url)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 400\", function () {pm.expect(pm.response.code).to.eql(400)})\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Message exists\", function () {\r",
+									"    pm.expect(pm.response.json().message).to.eql(\"Image URL is required\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/posts/{{postId}}/images",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"posts",
+								"{{postId}}",
+								"images"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Image (Bad: forbidden)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 403\", function () {pm.expect(pm.response.code).to.eql(403)})\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Message exists\", function () {\r",
+									"    pm.expect(pm.response.json().message).to.eql(\"Not allowed to add an image to this post\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userTokenOther}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"url\": \"https://example.com/image.png\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/posts/{{postId}}/images",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"posts",
+								"{{postId}}",
+								"images"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
 			"name": "Admin",
 			"item": [
 				{
-					"name": "Login Admin",
+					"name": "Login (Admin)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
+									"",
 									"const adminData = pm.response.json();",
-									"pm.environment.set('adminToken', adminData.token);"
+									"pm.environment.set('adminToken', adminData.token);",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"",
+									"    pm.expect(body).to.have.property(\"userId\");",
+									"    pm.expect(body.userId).to.be.a(\"string\");",
+									"",
+									"    pm.expect(body).to.have.property(\"isAdmin\");",
+									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");",
+									"});",
+									"",
+									"",
+									"pm.test(\"Response contains token\", function () { pm.expect(adminData).to.have.property(\"token\"); });",
+									"",
+									"pm.test(\"Response contains isAdmin\", function () { pm.expect(adminData).to.have.property(\"isAdmin\", true); });",
+									"",
+									"pm.test(\"Response contains message\", function () { pm.expect(adminData).to.have.property(\"message\", \"Authentication successful\"); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -1540,7 +2627,60 @@
 					"response": []
 				},
 				{
-					"name": "Delete Comment (Admin) (Bad: invalid commentId)",
+					"name": "Login (Admin) (Bad: invalid password)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 401', function(){ pm.response.to.have.status(401); });",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test(\"Response contains invalid password message\", function () { pm.expect(pm.response.json()).to.have.property(\"message\", \"Invalid password\"); });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\":\"admin\",\n  \"password\":\"wrong\"\n}"
+						},
+						"url": {
+							"raw": "{{host}}/api/users/login",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Comment by ID (Admin) (Bad: invalid commentId)",
 					"event": [
 						{
 							"listen": "test",
@@ -1550,11 +2690,23 @@
 									"    pm.response.to.have.status(404);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
 									"    pm.expect(pm.response.json().message).to.eql(\"Comment not found\");",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1583,6 +2735,32 @@
 				},
 				{
 					"name": "Delete Comment by ID (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.equal(200) })\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Message is 'Comment deleted (admin)'\", function () { pm.expect(pm.response.json().message).to.equal(\"Comment deleted (admin)\") });\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"method": "DELETE",
 						"header": [
@@ -1618,11 +2796,23 @@
 									"    pm.response.to.have.status(404);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
 									"    pm.expect(pm.response.json().message).to.eql(\"Post not found\");",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1652,6 +2842,31 @@
 				},
 				{
 					"name": "Delete ALL Comments on Post (Admin) Copy",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.eql(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Message is correct\", function () { pm.expect(pm.response.json().message).to.eql(\"All comments removed from post (admin)\"); });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"method": "DELETE",
 						"header": [
@@ -1688,11 +2903,23 @@
 									"    pm.response.to.have.status(404);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
 									"    pm.expect(pm.response.json().message).to.eql(\"Post not found\");",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1726,9 +2953,23 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 200 or 404', function(){ pm.expect(pm.response.code).to.be.oneOf([200,404]); });"
+									"pm.test('Status 200', function(){ pm.expect(pm.response.code).to.eql(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Message is correct\", function () { pm.expect(pm.response.json().message).to.eql(\"Post deleted successfully (admin)\"); });"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1766,11 +3007,23 @@
 									"    pm.response.to.have.status(401);",
 									"});",
 									"",
-									"pm.test(\"Response contains error message\", function () {",
-									"    pm.expect(pm.response.json().message).to.exist;",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test(\"Response contains correct error message\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql(\"Authorization token missing\");",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1793,6 +3046,31 @@
 				},
 				{
 					"name": "Delete ALL Posts (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.eql(200) });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response message is as expected\", function () { pm.expect(pm.response.json().message).to.equal(\"All posts (and comments) deleted successfully (admin)\"); });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"method": "DELETE",
 						"header": [
@@ -1818,6 +3096,34 @@
 				},
 				{
 					"name": "Update User Display_name (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200) });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"display_name\");\r",
+									"    pm.expect(body.display_name).to.be.a(\"string\");\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"id\");\r",
+									"    pm.expect(body.id).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"User name updated successfully\", function () { pm.expect(pm.response.json().display_name).to.equal(\"Updated Name\") });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"method": "PATCH",
 						"header": [
@@ -1863,11 +3169,23 @@
 									"    pm.response.to.have.status(404);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
 									"    pm.expect(pm.response.json().message).to.eql(\"User not found\");",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -1906,6 +3224,31 @@
 				},
 				{
 					"name": "Change User Password (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.eql(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Message is 'User password updated (admin)'\", function () { pm.expect(pm.response.json().message).to.eql(\"User password updated (admin)\"); });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"method": "PATCH",
 						"header": [
@@ -1922,7 +3265,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"password\": \"newPassword123\"\n}"
+							"raw": "{\n  \"newPassword\": \"newPassword123\"\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/admin/users/{{userId}}/password",
@@ -1951,11 +3294,23 @@
 									"    pm.response.to.have.status(400);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
 									"    pm.expect(pm.response.json().message).to.eql(\"newPassword required\");",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -2003,11 +3358,23 @@
 									"    pm.response.to.have.status(404);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
 									"    pm.expect(pm.response.json().message).to.eql(\"User not found\");",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -2046,6 +3413,34 @@
 				},
 				{
 					"name": "Promote User to Admin (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"id\");\r",
+									"    pm.expect(body.id).to.be.a(\"string\");\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"isAdmin\");\r",
+									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"User is now an admin\", function () { pm.expect(pm.response.json().isAdmin).to.be.true; });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
 					"request": {
 						"method": "PATCH",
 						"header": [
@@ -2062,7 +3457,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"isAdmin\": true\n}"
+							"raw": "{\n  \"makeAdmin\": true\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/admin/users/{{userId}}/admin",
@@ -2088,9 +3483,41 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 201', function(){ pm.response.to.have.status(201); });\r",
+									"\r",
 									"const tagData = pm.response.json();\r",
-									"pm.environment.set('tagId', tagData._id);\r",
-									"pm.test('Tag has name', function(){ pm.expect(tagData).to.have.property('name'); });"
+									"pm.environment.set('tagId', tagData.id);\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\")\r",
+									"    \r",
+									"    pm.expect(body).to.have.property(\"id\");\r",
+									"    pm.expect(body.id).to.be.a(\"string\")\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"name\");\r",
+									"    pm.expect(body.name).to.be.a(\"string\")\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"description\");\r",
+									"    pm.expect(body.description).to.be.a(\"string\")\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"_links\");\r",
+									"    pm.expect(body._links).to.have.property(\"self\");\r",
+									"    pm.expect(body._links.self).to.have.property(\"href\");\r",
+									"    pm.expect(body._links.self.href).to.be.a(\"string\")\r",
+									"    pm.expect(body._links.self.href).to.include(\"/api/tags/\");\r",
+									"\r",
+									"    pm.expect(body._links).to.have.property(\"collection\");\r",
+									"    pm.expect(body._links.collection).to.have.property(\"href\");\r",
+									"    pm.expect(body._links.collection.href).to.be.a(\"string\")\r",
+									"    pm.expect(body._links.collection.href).to.include(\"/api/tags\");\r",
+									"});\r",
+									"\r",
+									"pm.test('Tag has name', function(){ pm.expect(tagData.name).to.eql(\"hiddengems\"); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -2144,6 +3571,16 @@
 									"    pm.response.to.have.status(400);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
 									"    pm.expect(pm.response.json().message).to.eql(\"Tag with this name already exists\");",
 									"});"
@@ -2186,7 +3623,69 @@
 					"response": []
 				},
 				{
-					"name": "Admin Delete Tag – Tag Not Found (404)",
+					"name": "Create Tag (Admin) (Bad: missing discription)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
+									"pm.test(\"Response includes missing description message\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql(\"Name and description are required\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\":\"RevealedGems\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/admin/tags",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"admin",
+								"tags"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Tag (Admin) (Bad: invalid tagId)",
 					"event": [
 						{
 							"listen": "test",
@@ -2196,11 +3695,23 @@
 									"    pm.response.to.have.status(404);",
 									"});",
 									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"});",
+									"",
 									"pm.test(\"Message matches\", function () {",
 									"    pm.expect(pm.response.json().message).to.eql(\"Tag not found\");",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -2235,6 +3746,17 @@
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });;\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
 									"pm.test('Tag deleted response', function(){ pm.expect(pm.response.json()).to.have.property('message', \"Tag deleted (admin)\"); });"
 								],
 								"type": "text/javascript",
@@ -2266,8 +3788,155 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Create Tag (Admin) Copy",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201', function(){ pm.response.to.have.status(201); });\r",
+									"\r",
+									"const tagData = pm.response.json();\r",
+									"pm.environment.set('tagId', tagData.id);\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\")\r",
+									"    \r",
+									"    pm.expect(body).to.have.property(\"id\");\r",
+									"    pm.expect(body.id).to.be.a(\"string\")\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"name\");\r",
+									"    pm.expect(body.name).to.be.a(\"string\")\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"description\");\r",
+									"    pm.expect(body.description).to.be.a(\"string\")\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"_links\");\r",
+									"    pm.expect(body._links).to.have.property(\"self\");\r",
+									"    pm.expect(body._links.self).to.have.property(\"href\");\r",
+									"    pm.expect(body._links.self.href).to.be.a(\"string\")\r",
+									"    pm.expect(body._links.self.href).to.include(\"/api/tags/\");\r",
+									"\r",
+									"    pm.expect(body._links).to.have.property(\"collection\");\r",
+									"    pm.expect(body._links.collection).to.have.property(\"href\");\r",
+									"    pm.expect(body._links.collection.href).to.be.a(\"string\")\r",
+									"    pm.expect(body._links.collection.href).to.include(\"/api/tags\");\r",
+									"});\r",
+									"\r",
+									"pm.test('Tag has name', function(){ pm.expect(tagData.name).to.eql(\"hiddengems\"); });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{adminToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"name\":\"HiddenGems\",\r\n    \"description\": \"Share your favourite hidden gem\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/admin/tags",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"admin",
+								"tags"
+							]
+						}
+					},
+					"response": []
 				}
 			]
+		},
+		{
+			"name": "Get All Tags",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.equal(200); });\r",
+							"\r",
+							"pm.test(\"Response is valid JSON\", function () {\r",
+							"    pm.response.to.be.json;\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response has correct JSON structure\", function () {\r",
+							"    const body = pm.response.json();\r",
+							"    pm.expect(body).to.have.property(\"count\");\r",
+							"\r",
+							"    pm.expect(body).to.have.property(\"_links\");\r",
+							"    pm.expect(body._links).to.have.property(\"self\");\r",
+							"    pm.expect(body._links.self).to.have.property(\"href\");\r",
+							"\r",
+							"    pm.expect(body).to.have.property(\"_embedded\");\r",
+							"    pm.expect(body._embedded).to.have.property(\"tags\");\r",
+							"    pm.expect(body._embedded.tags).to.be.an(\"array\");\r",
+							"    pm.expect(body._embedded.tags).to.have.lengthOf(1);\r",
+							"\r",
+							"    const tag = body._embedded.tags[0];\r",
+							"    pm.expect(tag).to.have.property(\"id\");\r",
+							"    pm.expect(tag).to.have.property(\"name\");\r",
+							"    pm.expect(tag).to.have.property(\"description\");\r",
+							"\r",
+							"    pm.expect(tag).to.have.property(\"_links\");\r",
+							"    pm.expect(tag._links).to.have.property(\"self\");\r",
+							"    pm.expect(tag._links.self).to.have.property(\"href\");\r",
+							"    pm.expect(tag._links).to.have.property(\"collection\");\r",
+							"    pm.expect(tag._links.collection).to.have.property(\"href\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response contains a tag with the correct name\", function () {pm.expect(pm.response.json()._embedded.tags[0].name).to.equal(\"hiddengems\");});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{host}}/api/tags",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"api",
+						"tags"
+					]
+				}
+			},
+			"response": []
 		}
 	],
 	"variable": [
