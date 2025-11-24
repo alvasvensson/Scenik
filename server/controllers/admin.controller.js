@@ -97,7 +97,7 @@ exports.adminDeleteTag = async (req, res) => {
     });
   } catch (err) {
     res.status(400).json({
-      error: "Invalid tag ID",
+      message: "Invalid tag ID",
       _links: { collection: { href: "/api/tags" } }
     });
     res.status(500).json({ message: err.message });
