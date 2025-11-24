@@ -37,7 +37,7 @@ async function ensureAdminExists() {
 
 // Route variables
 var userRoutes = require('./routes/user.routes.js');
-var postRoutes = require('./routes/postRoutes');
+var postRoutes = require('./routes/post.routes');
 var tagRoutes = require('./routes/tag.routes.js');
 var adminRoutes = require('./routes/admin.routes');
 
