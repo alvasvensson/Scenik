@@ -1,15 +1,27 @@
 const Post = require('../models/post');
 const Comment = require('../models/comment');
+const mongoose = require('mongoose');
 
 // Create a new post
 exports.createPost = async (req, res) => {
     try {
         const { title, description, location, images, tags } = req.body;
+
+        if (!title) {
+            return res.status(400).json({ message: "Title is required" });
+        }
+        if (!description) {
+            return res.status(400).json({ message: "Description is required" });
+        }
+        if (!location) {
+            return res.status(400).json({ message: "Location is required" });
+        }
+
         const post = new Post({ title, description, location, images, tags, made_by: req.user.id });
         await post.save();
         res.status(201).json(post);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
 
@@ -59,13 +71,12 @@ exports.getAllPosts = async (req, res) => {
         res.json(postsWithComments);
 
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
 
 // Get single post by ID
 exports.getPostById = async (req, res) => {
-    console.log("GET POST BY ID → req.params:", req.params);
     try {
         const post = await Post.findById(req.params.id)
             .populate('made_by', 'username')
@@ -79,7 +90,7 @@ exports.getPostById = async (req, res) => {
             comments
         });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
 
@@ -95,10 +106,16 @@ exports.updatePost = async (req, res) => {
 
         const allowedUpdates = ['title', 'description', 'location', 'images'];
         const filteredUpdates = {};
+        let hasUpdates = false;
         for (let key of allowedUpdates) {
             if (req.body[key] !== undefined) {
                 filteredUpdates[key] = req.body[key];
+                hasUpdates = true;
             }
+        }
+
+        if (!hasUpdates) {
+            return res.status(400).json({ message: "No valid fields to update" });
         }
 
         const updated = await Post.findByIdAndUpdate(
@@ -108,7 +125,7 @@ exports.updatePost = async (req, res) => {
         );
         res.json(updated);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
 
@@ -125,7 +142,7 @@ exports.deletePost = async (req, res) => {
         await Comment.deleteMany({ post: post._id });
         res.json({ message: 'Post deleted successfully' });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 }
 
@@ -147,14 +164,17 @@ exports.likePost = async (req, res) => {
             likes: post.likes
         });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
 
 // Add comment
 exports.addComment = async (req, res) => {
     try {
-        const { text, user } = req.body;
+        const text = req.body;
+        if (!text) {
+            return res.status(400).json({ message: "Comment text is required" });
+        }
         const post = await Post.findById(req.params.id);
 
         if (!post) return res.status(404).json({ message: 'Post not found' });
@@ -165,7 +185,7 @@ exports.addComment = async (req, res) => {
 
         res.status(201).json(comment);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
 
@@ -180,7 +200,7 @@ exports.getComments = async (req, res) => {
 
         res.json(comments);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
 
@@ -192,7 +212,7 @@ exports.getCommentById = async (req, res) => {
 
         res.json(comment);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
 
@@ -206,12 +226,15 @@ exports.updateComment = async (req, res) => {
             return res.status(403).json({ message: "Not allowed to edit this comment" });
         }
 
+        if (!req.body.text) {
+            return res.status(400).json({ message: "Comment text is required" });
+        }
         comment.text = req.body.text;
         await comment.save();
 
         res.json(comment);
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
 
@@ -229,7 +252,7 @@ exports.deleteComment = async (req, res) => {
 
         res.json({ message: "Comment deleted" });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 }
 
@@ -237,8 +260,11 @@ exports.deleteComment = async (req, res) => {
 exports.addImage = async (req, res) => {
     try {
         const { url } = req.body;
-        const post = await Post.findById(req.params.post_id);
+        if (!url) {
+            return res.status(400).json({ message: "Image URL is required" });
+        }
 
+        const post = await Post.findById(req.params.post_id);
         if (!post) return res.status(404).json({ message: "Post not found" });
 
         if (post.made_by.toString() !== req.user.id && !req.user.isAdmin) {
@@ -253,6 +279,26 @@ exports.addImage = async (req, res) => {
             images: post.images
         });
     } catch (err) {
-        res.status(500).json({ message: err.message });
+        return handleControllerError(err, res);
     }
 };
+
+function isInvalidObjectId(error) {
+    return error instanceof mongoose.Error.CastError;
+}
+function handleControllerError(err, res) {
+    if (isInvalidObjectId(err)) {
+        return res.status(400).json({ message: "Invalid ID format" });
+    }
+
+    if (err.name === "ValidationError") {
+        return res.status(400).json({ message: err.message });
+    }
+
+    if (err.code === 11000) {
+        return res.status(400).json({ message: "Duplicate value not allowed" });
+    }
+
+    // Default fallback
+    return res.status(500).json({ message: "Server error", detail: err.message });
+}

@@ -4,6 +4,9 @@ const { hashPassword, verifyPassword, generateToken } = require('../authenticati
 exports.createUser = async (req, res) => {
   try {
     const { username, display_name, password } = req.body;
+    if (!username || !display_name || !password) {
+      return res.status(400).json({ error: 'Username, display name, and password are required' });
+    }
     const hashed = await hashPassword(password);
     const user = await User.create({ username, display_name, password: hashed });
     res.status(201).json({
@@ -25,6 +28,9 @@ exports.updateName = async (req, res) => {
   try {
     const { userId } = req.params;
     const { display_name } = req.body;
+    if (!display_name) {
+      return res.status(400).json({ error: 'New display name is required' });
+    }
     const user = await User.findByIdAndUpdate(
       userId,
       { display_name },
@@ -44,6 +50,9 @@ exports.changePassword = async (req, res) => {
   try {
     const { userId } = req.params;
     const { oldPassword, newPassword } = req.body;
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({ error: 'Old password and new password are required' });
+    }
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ error: 'User not found' });
 
@@ -61,6 +70,9 @@ exports.changePassword = async (req, res) => {
 exports.authenticateUser = async (req, res) => {
   try {
     const { username, password } = req.body;
+    if (!username || !password) {
+      return res.status(400).json({ error: 'Username and password are required' });
+    }
     const user = await User.findOne({ username });
     if (!user) return res.status(404).json({ error: 'User not found' });
 

@@ -63,6 +63,9 @@ exports.deleteCommentByAdmin = async (req, res) => {
 exports.adminCreateTag = async (req, res) => {
   try {
     var { name, description } = req.body;
+    if (!name || !description) {
+      return res.status(400).json({ message: 'Name and description are required' });
+    }
     name = name.trim().toLowerCase();
     const existingTag = await Tag.findOne({ name });
     if (existingTag) {
@@ -107,6 +110,7 @@ exports.adminUpdateUserName = async (req, res) => {
   try {
     const userId = req.params.userId;
     const { display_name } = req.body;
+    if (!display_name) return res.status(400).json({ message: 'New display name required' });
     const user = await User.findByIdAndUpdate(userId, { display_name }, { new: true });
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.json({ id: user._id, display_name: user.display_name });
@@ -143,6 +147,9 @@ exports.setAdmin = async (req, res) => {
   try {
     const userId = req.params.userId;
     const { makeAdmin } = req.body; // boolean
+    if (makeAdmin === undefined) {
+      return res.status(400).json({ message: "makeAdmin (boolean) is required" });
+    }
     const user = await User.findByIdAndUpdate(userId, { isAdmin: !!makeAdmin }, { new: true });
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.json({ id: user._id, isAdmin: user.isAdmin });
