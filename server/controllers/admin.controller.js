@@ -3,6 +3,7 @@ const Comment = require('../models/comment');
 const User = require('../models/user');
 const Tag = require('../models/tag');
 const { hashPassword } = require('../authentication/authentication-helper');
+const { buildTagHateoas } = require('../utils/hateoas');
 
 
 
@@ -62,6 +63,9 @@ exports.deleteCommentByAdmin = async (req, res) => {
 exports.adminCreateTag = async (req, res) => {
   try {
     var { name, description } = req.body;
+    if (!name || !description) {
+      return res.status(400).json({ message: 'Name and description are required' });
+    }
     name = name.trim().toLowerCase();
     const existingTag = await Tag.findOne({ name });
     if (existingTag) {
@@ -69,9 +73,9 @@ exports.adminCreateTag = async (req, res) => {
     }
     const tag = new Tag({ name, description });
     await tag.save();
-    res.status(201).json(tag);
+    res.status(201).json({message: "Tag created", ...buildTagHateoas(tag)});
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: err.message, _links: { collection: {href: "/api/tags" }}});
   }
 };
 
@@ -79,14 +83,23 @@ exports.adminDeleteTag = async (req, res) => {
   try {
     const tagId = req.params.tagId;
     const tag = await Tag.findById(tagId);
-    if (!tag) return res.status(404).json({ message: 'Tag not found' });
+    if (!tag) return res.status(404).json({ message: 'Tag not found', _links: { collection: {href: "/api/tags"}} });
     await Tag.findByIdAndDelete(req.params.tagId);
     await Post.updateMany(
       { tags: tagId },
       { $pull: { tags: tagId } }
     );
-    res.json({ message: 'Tag deleted (admin)' });
+    res.json({ message: 'Tag deleted (admin)', 
+      _links: {
+        collection: { href: "/api/tags" },
+        create: { href: "/api/tags", method: "POST" }
+      }  
+    });
   } catch (err) {
+    res.status(400).json({
+      error: "Invalid tag ID",
+      _links: { collection: { href: "/api/tags" } }
+    });
     res.status(500).json({ message: err.message });
   }
 };
@@ -97,6 +110,7 @@ exports.adminUpdateUserName = async (req, res) => {
   try {
     const userId = req.params.userId;
     const { display_name } = req.body;
+    if (!display_name) return res.status(400).json({ message: 'New display name required' });
     const user = await User.findByIdAndUpdate(userId, { display_name }, { new: true });
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.json({ id: user._id, display_name: user.display_name });
@@ -133,6 +147,9 @@ exports.setAdmin = async (req, res) => {
   try {
     const userId = req.params.userId;
     const { makeAdmin } = req.body; // boolean
+    if (makeAdmin === undefined) {
+      return res.status(400).json({ message: "makeAdmin (boolean) is required" });
+    }
     const user = await User.findByIdAndUpdate(userId, { isAdmin: !!makeAdmin }, { new: true });
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.json({ id: user._id, isAdmin: user.isAdmin });
