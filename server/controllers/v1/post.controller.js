@@ -73,37 +73,11 @@ exports.getAllPosts = async (req, res) => {
 
         const comments = await Comment.find()
             .populate('user', 'username');
-
-        // Build a GeoJSON FeatureCollection
-        const geojson = {
-            type: "FeatureCollection",
-            features: posts.map(post => {
-                const postComments = comments.filter(c => c.post.equals(post._id));
-
-                return {
-                    type: "Feature",
-                    geometry: {
-                        type: "Point",
-                        coordinates: post.location.coordinates // already [lng, lat]
-                    },
-                    properties: {
-                        id: post._id,
-                        title: post.title,
-                        description: post.description,
-                        made_by: post.made_by?.username,
-                        images: post.images,
-                        likes: post.likes,
-                        tags: post.tags,
-                        createdAt: post.createdAt,
-                        updatedAt: post.updatedAt,
-                        comments: postComments
-                    }
-                };
-            })
-        };
-
-        return res.json(geojson);
-
+        const postsWithComments = posts.map(post => ({
+            ...post.toObject(),
+            comments: comments.filter(c => c.post.equals(post._id))
+        }));
+        res.json(postsWithComments);
 
     } catch (err) {
         return handleControllerError(err, res);
@@ -120,28 +94,10 @@ exports.getPostById = async (req, res) => {
         const comments = await Comment.find({ post: post._id })
             .populate('user', 'username');
 
-        const feature = {
-            type: "Feature",
-            geometry: {
-                type: "Point",
-            coordinates: post.location.coordinates
-            },
-            properties: {
-                id: post._id,
-                title: post.title,
-                description: post.description,
-                made_by: post.made_by?.username,
-                images: post.images,
-                likes: post.likes,
-                tags: post.tags,
-                createdAt: post.createdAt,
-                updatedAt: post.updatedAt,
-                comments
-            }
-        };
-
-        return res.json(feature);
-
+        res.json({
+            ...post.toObject(),
+            comments
+        });
     } catch (err) {
         return handleControllerError(err, res);
     }
