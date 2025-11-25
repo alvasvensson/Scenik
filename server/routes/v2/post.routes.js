@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const postController = require('../../controllers/v1/post.controller');
+const postController = require('../../controllers/v2/post.controller');
 const { requireAuth } = require('../../authentication/auth.middleware');
 
 //posts

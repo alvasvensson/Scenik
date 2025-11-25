@@ -36,10 +36,17 @@ async function ensureAdminExists() {
 
 
 // Route variables
-var userRoutes = require('./routes/v1/user.routes.js');
-var postRoutes = require('./routes/v1/post.routes.js');
-var tagRoutes = require('./routes/v1/tag.routes.js');
-var adminRoutes = require('./routes/v1/admin.routes.js');
+    // V1
+var userRoutesV1 = require('./routes/v1/user.routes.js');
+var postRoutesV1 = require('./routes/v1/post.routes.js');
+var tagRoutesV1 = require('./routes/v1/tag.routes.js');
+var adminRoutesV1 = require('./routes/v1/admin.routes.js');
+
+    // V2
+var userRoutesV2 = require('./routes/v2/user.routes.js');
+var postRoutesV2 = require('./routes/v2/post.routes.js');
+var tagRoutesV2 = require('./routes/v2/tag.routes.js');
+var adminRoutesV2 = require('./routes/v2/admin.routes.js');
 
 // Variables
 var mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/animalDevelopmentDB';
@@ -74,10 +81,17 @@ app.get('/api', function (req, res) {
 });
 
 // Mount routes
-app.use('/api/v1/users', userRoutes);
-app.use('/api/v1/posts', postRoutes);
-app.use('/api/v1/tags', tagRoutes);
-app.use('/api/v1/admin', adminRoutes);
+    // V1
+app.use('/api/v1/users', userRoutesV1);
+app.use('/api/v1/posts', postRoutesV1);
+app.use('/api/v1/tags', tagRoutesV1);
+app.use('/api/v1/admin', adminRoutesV1);
+
+    // V2
+app.use('/api/v2/users', userRoutesV2);
+app.use('/api/v2/posts', postRoutesV2);
+app.use('/api/v2/tags', tagRoutesV2);
+app.use('/api/v2/admin', adminRoutesV2);
 
 // Catch all non-error handler for api (i.e., 404 Not Found)
 app.use('/api/*', function (req, res) {
