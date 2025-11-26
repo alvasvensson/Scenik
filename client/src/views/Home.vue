@@ -1,5 +1,8 @@
 <template>
   <div>
+    <div id="nav">
+    <router-link to="/login">Login</router-link>
+    </div>
     <b-container fluid>
       <h1 class="display-5 fw-bold">DIT342 Frontend</h1>
       <p class="fs-4">Welcome to your DIT342 Frontend Vue.js App</p>
@@ -37,6 +40,7 @@ export default {
 
 <style>
 .btn_message {
+  width: 15%;
   margin-bottom: 1em;
 }
 </style>
