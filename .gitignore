@@ -97,6 +97,10 @@ typings/
 # Optional eslint cache
 .eslintcache
 
+# Graphhopper cache and map files
+server/graphhopper/graph-cache
+*.osm.pbf
+
 # Optional REPL history
 .node_repl_history
 
