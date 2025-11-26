@@ -47,6 +47,8 @@ var userRoutesV2 = require('./routes/v2/user.routes.js');
 var postRoutesV2 = require('./routes/v2/post.routes.js');
 var tagRoutesV2 = require('./routes/v2/tag.routes.js');
 var adminRoutesV2 = require('./routes/v2/admin.routes.js');
+var routeRoutesV2 = require("./routes/v2/route.routes.js");
+
 
 // Variables
 var mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/animalDevelopmentDB';
@@ -92,6 +94,7 @@ app.use('/api/v2/users', userRoutesV2);
 app.use('/api/v2/posts', postRoutesV2);
 app.use('/api/v2/tags', tagRoutesV2);
 app.use('/api/v2/admin', adminRoutesV2);
+app.use("/api/v2/routes", routeRoutesV2)
 
 // Catch all non-error handler for api (i.e., 404 Not Found)
 app.use('/api/*', function (req, res) {
