@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "61ea6925-6598-4f52-bbf4-1eee40f8b4ab",
 		"name": "Scenik v2",
-		"description": "Notable changes from v1:\n\n- Change in Get All Posts response to fully support geoJSON",
+		"description": "Changes from v1:\n\n- Get All Posts and Get Post by Id now instead test for GeoJSON response instead of raw post object.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "49942506",
 		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942506-61ea6925-6598-4f52-bbf4-1eee40f8b4ab?action=share&source=collection_link&creator=49942506"
@@ -4057,6 +4057,151 @@
 								"api",
 								"v2",
 								"tags"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Routes",
+			"item": [
+				{
+					"name": "Get Route",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"\r",
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Top-level structure is correct\", function () {\r",
+									"    pm.expect(json).to.be.an(\"object\");\r",
+									"    pm.expect(json).to.have.property(\"paths\");\r",
+									"    pm.expect(json.paths).to.be.an(\"array\");\r",
+									"    pm.expect(json.paths.length).to.be.above(0);\r",
+									"});\r",
+									"\r",
+									"const path = json.paths[0];\r",
+									"\r",
+									"pm.test(\"Path contains basic route info\", function () {\r",
+									"    pm.expect(path).to.have.property(\"distance\");\r",
+									"    pm.expect(path.distance).to.be.a(\"number\");\r",
+									"\r",
+									"    pm.expect(path).to.have.property(\"time\");\r",
+									"    pm.expect(path.time).to.be.a(\"number\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Path contains geometry points\", function () {\r",
+									"    pm.expect(path).to.have.property(\"points\");\r",
+									"    pm.expect(path.points).to.be.an(\"object\");\r",
+									"    \r",
+									"    pm.expect(path.points).to.have.property(\"coordinates\");\r",
+									"    pm.expect(path.points.coordinates).to.be.an(\"array\");\r",
+									"    pm.expect(path.points.coordinates.length).to.be.above(1);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"profile\": \"foot\",\r\n  \"points\": [\r\n    { \"lat\": 57.7, \"lon\": 11.97 },\r\n    { \"lat\": 58.3, \"lon\": 13.0 },\r\n    { \"lat\": 59.33, \"lon\": 18.06 }\r\n  ]\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/routes",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"routes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Route (Bad: missing profile)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400', function(){\r",
+									"    pm.expect(pm.response.code).to.eql(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test('Missing profile response', function(){\r",
+									"    pm.expect(pm.response.json().message).to.include('Missing routing profile (foot, bike)');\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"points\": [\r\n    { \"lat\": 57.7, \"lon\": 11.97 },\r\n    { \"lat\": 58.3, \"lon\": 13.0 },\r\n    { \"lat\": 59.33, \"lon\": 18.06 }\r\n  ]\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/routes",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"routes"
 							]
 						}
 					},
