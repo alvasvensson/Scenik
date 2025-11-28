@@ -51,7 +51,9 @@
           {{ post.description }}
         </p>
         <p class="hashtags">
-          <span v-for="tag in post.tags" :key="tag">#{{ tag.name }}</span>
+          <span v-for="tag in post.tags" :key="tag"
+            >#{{ getTagName(tag) }}</span
+          >
         </p>
         <div class="post-footer">
           <span>❤️ {{ post.likes }}</span>
@@ -160,6 +162,10 @@ export default {
       }
       return null
     },
+    getTagName(id) {
+      const tag = this.availableTags.find((t) => t.id === id)
+      return tag ? tag.name : id
+    },
     async fetchPosts(params = {}) {
       try {
         const p = { ...params }
@@ -197,10 +203,14 @@ export default {
         } else {
           res = await getPosts(p)
         }
-        // if your getPosts helper returns axios response, adapt:
-        // this.posts = res.data
-        this.posts = Array.isArray(res.data) ? res.data : res // safe assignment
-        console.log('fetchPosts() -> got', this.posts.length, 'posts')
+
+        this.posts = res.data.features.map((f) => ({
+          ...f.properties,
+          location: {
+            type: f.geometry.type,
+            coordinates: f.geometry.coordinates
+          }
+        }))
       } catch (err) {
         console.error('fetchPosts error', err)
       }
@@ -262,7 +272,13 @@ export default {
     },
     async fetchInitialPosts() {
       const res = await getPosts() // default sorting from backend
-      this.posts = res.data
+      this.posts = res.data.features.map((f) => ({
+        ...f.properties,
+        location: {
+          type: f.geometry.type,
+          coordinates: f.geometry.coordinates
+        }
+      }))
     }
   }
 }

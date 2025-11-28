@@ -78,16 +78,45 @@ exports.getAllPosts = async (req, res) => {
 
         const comments = await Comment.find()
             .populate('user', 'username');
-        const postsWithComments = posts.map(post => ({
-            ...post.toObject(),
-            comments: comments.filter(c => c.post.equals(post._id))
-        }));
-        res.json(postsWithComments);
+        const geojson= makeGeojson(posts, comments);
+        res.json(geojson);
 
     } catch (err) {
         return handleControllerError(err, res);
     }
 };
+
+exports.getNearbyPosts = async (req, res) => {
+    try {
+        const { lat, lon, maxDistance = 5000 } = req.query; // meters
+
+        if (!lat || !lon) {
+            return res.status(400).json({ message: "lat and lon are required" });
+        }
+
+        const posts = await Post.find({
+            location: {
+                $near: {
+                    $geometry: { 
+                        type: "Point",
+                        coordinates: [parseFloat(lon), parseFloat(lat)] 
+                    },
+                    $maxDistance: parseInt(maxDistance)
+                }
+            }
+        })
+            .populate('made_by', 'username')
+            .populate('images');
+
+        const comments = await Comment.find()
+            .populate('user', 'username');
+
+        res.json(makeGeojson(posts, comments));
+    } catch (err) {
+        return handleControllerError(err, res);
+    }
+};
+
 
 // Get single post by ID
 exports.getPostById = async (req, res) => {
@@ -315,4 +344,35 @@ function handleControllerError(err, res) {
 
     // Default fallback
     return res.status(500).json({ message: "Server error", detail: err.message });
+}
+
+// Build a GeoJSON FeatureCollection
+function makeGeojson (posts, comments) {
+    const geojson = {
+        type: "FeatureCollection",
+        features: posts.map(post => {
+            const postComments = comments.filter(c => c.post.equals(post._id));
+
+            return {
+                type: "Feature",
+                geometry: {
+                    type: "Point",
+                    coordinates: post.location.coordinates // already [lon, lat]
+                },
+                properties: {
+                    id: post._id,
+                    title: post.title,
+                    description: post.description,
+                    made_by: post.made_by,
+                    images: post.images,
+                    likes: post.likes,
+                    tags: post.tags,
+                    createdAt: post.createdAt,
+                    updatedAt: post.updatedAt,
+                    comments: postComments
+                }
+            };
+        })
+    };
+    return geojson;
 }

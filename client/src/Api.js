@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const Api = axios.create({
-  baseURL: import.meta.env.VITE_API_ENDPOINT || 'http://localhost:3000/api/v1'
+  baseURL: import.meta.env.VITE_API_ENDPOINT || 'http://localhost:3000/api/v2'
 })
 
 export const getPosts = (params = {}) => Api.get('/posts', { params })
