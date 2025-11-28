@@ -1,0 +1,35 @@
+const express = require('express');
+const router = express.Router();
+const postController = require('../../controllers/v2/post.controller');
+const { requireAuth } = require('../../authentication/auth.middleware');
+
+//posts
+router.get('/', postController.getAllPosts);    
+router.get("/near", postController.getNearbyPosts);
+router.get('/:id', postController.getPostById); 
+
+//comments
+router.get('/:id/comments', postController.getComments);  
+router.get('/:id/comments/:commentId', postController.getCommentById);    
+
+router.use(requireAuth);
+
+
+//posts (requires auth)
+router.post('/', postController.createPost);                
+router.put('/:id', postController.updatePost);        
+router.patch('/:id', postController.updatePost);      
+router.delete('/:id', postController.deletePost);         
+
+//like a post (requires auth)
+router.post('/:id/liked_by', postController.likePost);    
+
+//comments (requires auth)
+router.post('/:id/comments', postController.addComment);                                  
+router.patch('/:id/comments/:commentId', postController.updateComment);   
+router.delete('/:id/comments/:commentId', postController.deleteComment);         
+
+//images (requires auth)
+router.post('/:post_id/images', postController.addImage);   
+
+module.exports = router;
