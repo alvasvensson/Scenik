@@ -21,7 +21,7 @@ exports.createPost = async (req, res) => {
             !Array.isArray(location.coordinates) ||
             location.coordinates.length !== 2 ||
             !location.coordinates.every(coord => typeof coord === "number")
-            ) {
+        ) {
             return res.status(400).json({ message: "Invalid location format" });
         }
 
@@ -43,9 +43,14 @@ exports.getAllPosts = async (req, res) => {
         const excluded = ["sort", "page", "limit"];
         excluded.forEach(field => delete queryObj[field]);
 
+        if (req.query.tags) {
+            queryObj.tags = { $in: [queryObj.tags] };
+        }
+
         let query = Post.find(queryObj)//filters by query 
             .populate('made_by', 'username')
-            .populate('images');
+            .populate('images')
+            .populate('tags');
 
         //sorting
         if (req.query.sort) {
