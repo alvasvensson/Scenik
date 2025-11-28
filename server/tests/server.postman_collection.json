@@ -1027,7 +1027,7 @@
 									"        // Type assertions",
 									"        pm.expect(props.title).to.be.a(\"string\");",
 									"        pm.expect(props.description).to.be.a(\"string\");",
-									"        pm.expect(props.made_by).to.be.a(\"string\");",
+									"        pm.expect(props.made_by).to.be.an(\"object\");",
 									"        pm.expect(props.images).to.be.an(\"array\");",
 									"        pm.expect(props.tags).to.be.an(\"array\");",
 									"        pm.expect(props.comments).to.be.an(\"array\");",
@@ -1110,6 +1110,173 @@
 								{
 									"key": "page",
 									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Nearby Posts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// --- Status Code ---\r",
+									"pm.test(\"Status is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is a valid GeoJSON FeatureCollection\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"\r",
+									"    pm.expect(body).to.be.an(\"object\");\r",
+									"    pm.expect(body).to.have.property(\"type\", \"FeatureCollection\");\r",
+									"    pm.expect(body).to.have.property(\"features\");\r",
+									"    pm.expect(body.features).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Feature structure is valid\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"\r",
+									"    if (body.features.length > 0) {\r",
+									"        const feature = body.features[0];\r",
+									"\r",
+									"        // Feature structure\r",
+									"        pm.expect(feature).to.have.property(\"type\", \"Feature\");\r",
+									"        pm.expect(feature).to.have.property(\"geometry\");\r",
+									"        pm.expect(feature.geometry).to.be.an(\"object\");\r",
+									"        pm.expect(feature.geometry).to.have.property(\"type\", \"Point\");\r",
+									"        pm.expect(feature.geometry).to.have.property(\"coordinates\");\r",
+									"        pm.expect(feature.geometry.coordinates).to.be.an(\"array\").with.lengthOf(2);\r",
+									"\r",
+									"        // Properties structure\r",
+									"        pm.expect(feature).to.have.property(\"properties\");\r",
+									"        const props = feature.properties;\r",
+									"\r",
+									"        pm.expect(props).to.have.property(\"id\");\r",
+									"        pm.expect(props).to.have.property(\"title\");\r",
+									"        pm.expect(props).to.have.property(\"description\");\r",
+									"        pm.expect(props).to.have.property(\"made_by\");\r",
+									"        pm.expect(props).to.have.property(\"images\");\r",
+									"        pm.expect(props).to.have.property(\"likes\");\r",
+									"        pm.expect(props).to.have.property(\"tags\");\r",
+									"        pm.expect(props).to.have.property(\"createdAt\");\r",
+									"        pm.expect(props).to.have.property(\"updatedAt\");\r",
+									"        pm.expect(props).to.have.property(\"comments\");\r",
+									"\r",
+									"        // Type assertions\r",
+									"        pm.expect(props.title).to.be.a(\"string\");\r",
+									"        pm.expect(props.description).to.be.a(\"string\");\r",
+									"        pm.expect(props.made_by).to.be.an(\"object\");\r",
+									"        pm.expect(props.images).to.be.an(\"array\");\r",
+									"        pm.expect(props.tags).to.be.an(\"array\");\r",
+									"        pm.expect(props.comments).to.be.an(\"array\");\r",
+									"    }\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\"lat\": 57.7, \"lon\": 11.97"
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/posts/near?lat=10&lon=10",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"posts",
+								"near"
+							],
+							"query": [
+								{
+									"key": "lat",
+									"value": "10"
+								},
+								{
+									"key": "lon",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Nearby Posts (Bad: missing lat)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400', function(){\r",
+									"    pm.expect(pm.response.code).to.eql(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test('Lat and lon required response', function(){\r",
+									"    pm.expect(pm.response.json()).to.have.property('message', 'lat and lon are required');\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\"lat\": 57.7, \"lon\": 11.97"
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/posts/near?lon=10",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"posts",
+								"near"
+							],
+							"query": [
+								{
+									"key": "lon",
+									"value": "10"
 								}
 							]
 						}
@@ -1219,7 +1386,7 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 500 for invalid ObjectId', function(){",
+									"pm.test('Status 400 for invalid ObjectId', function(){",
 									"    pm.expect(pm.response.code).to.eql(400);",
 									"});",
 									"",

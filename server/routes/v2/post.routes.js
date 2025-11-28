@@ -4,7 +4,8 @@ const postController = require('../../controllers/v2/post.controller');
 const { requireAuth } = require('../../authentication/auth.middleware');
 
 //posts
-router.get('/', postController.getAllPosts);          
+router.get('/', postController.getAllPosts);    
+router.get("/near", postController.getNearbyPosts);
 router.get('/:id', postController.getPostById); 
 
 //comments
