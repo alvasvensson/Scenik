@@ -25,4 +25,6 @@ const PostSchema = new Schema({
     { timestamps: true }
 );
 
+PostSchema.index({ location: "2dsphere" });
+
 module.exports = mongoose.model("Post", PostSchema);
