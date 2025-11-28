@@ -4293,7 +4293,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n  \"profile\": \"foot\",\r\n  \"points\": [\r\n    { \"lat\": 57.7, \"lon\": 11.97 },\r\n    { \"lat\": 58.3, \"lon\": 13.0 },\r\n    { \"lat\": 59.33, \"lon\": 18.06 }\r\n  ]\r\n}\r\n",
+							"raw": "{\r\n  \"profile\": \"foot\",\r\n  \"points\": [\r\n    { \"lat\": 57.714349, \"lon\": 11.944224},\r\n    { \"lat\": 57.716671, \"lon\": 11.936640},\r\n    { \"lat\": 57.713230, \"lon\": 11.936744}\r\n  ]\r\n}\r\n",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -4353,7 +4353,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n  \"points\": [\r\n    { \"lat\": 57.7, \"lon\": 11.97 },\r\n    { \"lat\": 58.3, \"lon\": 13.0 },\r\n    { \"lat\": 59.33, \"lon\": 18.06 }\r\n  ]\r\n}\r\n",
+							"raw": "{\r\n  \"points\": [\r\n    { \"lat\": 57.714349, \"lon\": 11.944224},\r\n    { \"lat\": 57.716671, \"lon\": 11.936640},\r\n    { \"lat\": 57.713230, \"lon\": 11.936744}\r\n  ]\r\n}\r\n",
 							"options": {
 								"raw": {
 									"language": "json"

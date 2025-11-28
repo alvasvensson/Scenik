@@ -99,6 +99,7 @@ typings/
 
 # Graphhopper cache and map files
 server/graphhopper/graph-cache
+server/graphhopper/graph-cache-test
 *.osm.pbf
 !test-map.osm.pbf
 

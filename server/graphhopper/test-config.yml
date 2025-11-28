@@ -1,5 +1,5 @@
 graphhopper:
-  datareader.file: ./tests/fixtures/test-map.osm.pbf
+  datareader.file: ./test-map.osm.pbf
   graph.location: ./graph-cache-test
 
   graph.encoded_values: foot_access, hike_rating, foot_priority, country, road_class, foot_road_access, mtb_rating, foot_average_speed, average_slope, bike_priority, bike_road_access, bike_access, bike_average_speed
