@@ -9,7 +9,6 @@ const routes = [
   { path: '/', name: 'home', component: Home },
   { path: '/login', name: 'login', component: Users },
   { path: '/register', name: 'register', component: NewUser },
-  { path: '/', name: 'home', component: Home },
   { path: '/discovery', name: 'discovery', component: Discovery }
 ]
 
