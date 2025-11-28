@@ -16,7 +16,7 @@
   "test": "cross-env-shell MONGODB_URI=mongodb://localhost:27017/serverTestDB \"npm run newman-server\"",
   "ci-test": "npm run newman-server",
   "newman-server": "npm run dropdb && run-p --race start-test-server graphhopper newman-wait",
-  "graphhopper": "cd graphhopper && java -jar graphhopper-web-11.0.jar server config.yml",
+  "graphhopper": "cd graphhopper && java -jar graphhopper-web-11.0.jar server test-config.yml",
   "newman-wait": "wait-on --resources-file ./tests/wait-resources.txt --timeout 120000 --interval 1000 && npm run newman",
   "newman": "newman run ./tests/server.postman_collection.json --env-var host=http://localhost:3001",
   "dropdb": "node ./tests/dropdb.js"

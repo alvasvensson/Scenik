@@ -29,6 +29,7 @@ test:
   variables:
     MONGODB_URI: "mongodb://mongo:27017/serverTestDB"
   script:
+    - apk add --no-cache openjdk21
     - cd server
     - npm run ci-test
 

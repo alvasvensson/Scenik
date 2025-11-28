@@ -100,6 +100,7 @@ typings/
 # Graphhopper cache and map files
 server/graphhopper/graph-cache
 *.osm.pbf
+!test-map.osm.pbf
 
 # Optional REPL history
 .node_repl_history
