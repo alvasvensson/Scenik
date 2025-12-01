@@ -1,14 +1,15 @@
 {
 	"info": {
-		"_postman_id": "a28d8e3b-eafa-4e1a-893e-d24513c24800",
-		"name": "Full Server API Collection",
+		"_postman_id": "61ea6925-6598-4f52-bbf4-1eee40f8b4ab",
+		"name": "Scenik v2",
+		"description": "Changes from v1:\n\n- Get All Posts and Get Post by Id now instead test for GeoJSON response instead of raw post object.\n    \n- Routing engine endpoint tests added.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "49942506",
-		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942506-a28d8e3b-eafa-4e1a-893e-d24513c24800?action=share&source=collection_link&creator=49942506"
+		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942506-61ea6925-6598-4f52-bbf4-1eee40f8b4ab?action=share&source=collection_link&creator=49942506"
 	},
 	"item": [
 		{
-			"name": "User",
+			"name": "Users",
 			"item": [
 				{
 					"name": "Create User",
@@ -58,13 +59,13 @@
 							"raw": "{\n  \"username\": \"testuser\",\n  \"display_name\": \"tester\",\n  \"password\": \"mypassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users",
+							"raw": "{{host}}/api/v2/users",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users"
 							]
 						}
@@ -117,13 +118,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users",
+							"raw": "{{host}}/api/v2/users",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users"
 							]
 						}
@@ -176,13 +177,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users",
+							"raw": "{{host}}/api/v2/users",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users"
 							]
 						}
@@ -222,13 +223,13 @@
 							"raw": "{\n  \"username\": \"othertestuser\",\n  \"display_name\": \"othertester\",\n  \"password\": \"mypassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users",
+							"raw": "{{host}}/api/v2/users",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users"
 							]
 						}
@@ -280,13 +281,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/login",
+							"raw": "{{host}}/api/v2/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"login"
 							]
@@ -343,13 +344,13 @@
 							"raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"mypassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/login",
+							"raw": "{{host}}/api/v2/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"login"
 							]
@@ -390,13 +391,13 @@
 							"raw": "{\n  \"username\": \"othertestuser\",\n  \"password\": \"mypassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/login",
+							"raw": "{{host}}/api/v2/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"login"
 							]
@@ -448,13 +449,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/{{userId}}/password",
+							"raw": "{{host}}/api/v2/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"{{userId}}",
 								"password"
@@ -507,13 +508,13 @@
 							"raw": "{\n  \"oldPassword\": \"mypassword123\",\n  \"newPassword\": \"newpassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/{{userId}}/password",
+							"raw": "{{host}}/api/v2/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"{{userId}}",
 								"password"
@@ -568,13 +569,13 @@
 							"raw": "{\n  \"display_name\": \"newDisplayName\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/{{userId}}/name",
+							"raw": "{{host}}/api/v2/users/{{userId}}/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"{{userId}}",
 								"name"
@@ -627,13 +628,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/000000000000000000000000/name",
+							"raw": "{{host}}/api/v2/users/000000000000000000000000/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"000000000000000000000000",
 								"name"
@@ -686,13 +687,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/{{userId}}/name",
+							"raw": "{{host}}/api/v2/users/{{userId}}/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"{{userId}}",
 								"name"
@@ -778,13 +779,13 @@
 							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]}\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts",
+							"raw": "{{host}}/api/v2/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts"
 							]
 						}
@@ -830,13 +831,13 @@
 							"raw": "{\"title\":\"Test\",\"description\":\"Desc\",\"location\":{\"type\":\"Point\",\"coordinates\":[1,2]}}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts",
+							"raw": "{{host}}/api/v2/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts"
 							]
 						}
@@ -893,13 +894,13 @@
 							"raw": "{\"title\":\"Test\",\"location\":{\"type\":\"Point\",\"coordinates\":[1,2]}}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts",
+							"raw": "{{host}}/api/v2/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts"
 							]
 						}
@@ -956,13 +957,13 @@
 							"raw": "{\r\n    \"title\":\"Test\",\r\n    \"description\": \"textextext\",\r\n    \"location\":{\r\n        \"type\":\"Point\",\r\n        \"coordinates\": \"\"\r\n    }\r\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts",
+							"raw": "{{host}}/api/v2/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts"
 							]
 						}
@@ -976,31 +977,61 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
+									"// --- Status Code ---",
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
 									"",
 									"pm.test(\"Response is valid JSON\", function () {",
 									"    pm.response.to.be.json;",
 									"});",
 									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
+									"pm.test(\"Response is a valid GeoJSON FeatureCollection\", function () {",
 									"    const body = pm.response.json();",
-									"    pm.expect(body).to.be.an('array');",
-									"    if (body.length > 0) {",
-									"        pm.expect(body[0]).to.have.property('_id');",
-									"        pm.expect(body[0]).to.have.property('title');",
-									"        pm.expect(body[0]).to.have.property('description');",
-									"        pm.expect(body[0]).to.have.property('location');",
-									"        pm.expect(body[0]).to.have.property('made_by');",
-									"        pm.expect(body[0]).to.have.property('liked_by');",
-									"        pm.expect(body[0]).to.have.property('likes');",
-									"        pm.expect(body[0]).to.have.property('tags');",
-									"        pm.expect(body[0]).to.have.property('createdAt');",
-									"        pm.expect(body[0]).to.have.property('updatedAt');",
-									"        pm.expect(body[0]).to.have.property('comments');",
-									"        pm.expect(body[0].location).to.have.property('coordinates');",
-									"        pm.expect(body[0].location).to.have.property('type');",
-									"        pm.expect(body[0].made_by).to.have.property('_id');",
-									"    };",
+									"",
+									"    pm.expect(body).to.be.an(\"object\");",
+									"    pm.expect(body).to.have.property(\"type\", \"FeatureCollection\");",
+									"    pm.expect(body).to.have.property(\"features\");",
+									"    pm.expect(body.features).to.be.an(\"array\");",
+									"});",
+									"",
+									"pm.test(\"Feature structure is valid\", function () {",
+									"    const body = pm.response.json();",
+									"",
+									"    if (body.features.length > 0) {",
+									"        const feature = body.features[0];",
+									"",
+									"        // Feature structure",
+									"        pm.expect(feature).to.have.property(\"type\", \"Feature\");",
+									"        pm.expect(feature).to.have.property(\"geometry\");",
+									"        pm.expect(feature.geometry).to.be.an(\"object\");",
+									"        pm.expect(feature.geometry).to.have.property(\"type\", \"Point\");",
+									"        pm.expect(feature.geometry).to.have.property(\"coordinates\");",
+									"        pm.expect(feature.geometry.coordinates).to.be.an(\"array\").with.lengthOf(2);",
+									"",
+									"        // Properties structure",
+									"        pm.expect(feature).to.have.property(\"properties\");",
+									"        const props = feature.properties;",
+									"",
+									"        pm.expect(props).to.have.property(\"id\");",
+									"        pm.expect(props).to.have.property(\"title\");",
+									"        pm.expect(props).to.have.property(\"description\");",
+									"        pm.expect(props).to.have.property(\"made_by\");",
+									"        pm.expect(props).to.have.property(\"images\");",
+									"        pm.expect(props).to.have.property(\"likes\");",
+									"        pm.expect(props).to.have.property(\"tags\");",
+									"        pm.expect(props).to.have.property(\"createdAt\");",
+									"        pm.expect(props).to.have.property(\"updatedAt\");",
+									"        pm.expect(props).to.have.property(\"comments\");",
+									"",
+									"        // Type assertions",
+									"        pm.expect(props.title).to.be.a(\"string\");",
+									"        pm.expect(props.description).to.be.a(\"string\");",
+									"        pm.expect(props.made_by).to.be.an(\"object\");",
+									"        pm.expect(props.images).to.be.an(\"array\");",
+									"        pm.expect(props.tags).to.be.an(\"array\");",
+									"        pm.expect(props.comments).to.be.an(\"array\");",
+									"    }",
 									"});"
 								],
 								"type": "text/javascript",
@@ -1018,13 +1049,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/posts",
+							"raw": "{{host}}/api/v2/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts"
 							]
 						}
@@ -1066,13 +1097,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/v1/posts?page=2",
+							"raw": "{{host}}/api/v2/posts?page=2",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts"
 							],
 							"query": [
@@ -1086,47 +1117,238 @@
 					"response": []
 				},
 				{
+					"name": "Get Nearby Posts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// --- Status Code ---\r",
+									"pm.test(\"Status is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is a valid GeoJSON FeatureCollection\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"\r",
+									"    pm.expect(body).to.be.an(\"object\");\r",
+									"    pm.expect(body).to.have.property(\"type\", \"FeatureCollection\");\r",
+									"    pm.expect(body).to.have.property(\"features\");\r",
+									"    pm.expect(body.features).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Feature structure is valid\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"\r",
+									"    if (body.features.length > 0) {\r",
+									"        const feature = body.features[0];\r",
+									"\r",
+									"        // Feature structure\r",
+									"        pm.expect(feature).to.have.property(\"type\", \"Feature\");\r",
+									"        pm.expect(feature).to.have.property(\"geometry\");\r",
+									"        pm.expect(feature.geometry).to.be.an(\"object\");\r",
+									"        pm.expect(feature.geometry).to.have.property(\"type\", \"Point\");\r",
+									"        pm.expect(feature.geometry).to.have.property(\"coordinates\");\r",
+									"        pm.expect(feature.geometry.coordinates).to.be.an(\"array\").with.lengthOf(2);\r",
+									"\r",
+									"        // Properties structure\r",
+									"        pm.expect(feature).to.have.property(\"properties\");\r",
+									"        const props = feature.properties;\r",
+									"\r",
+									"        pm.expect(props).to.have.property(\"id\");\r",
+									"        pm.expect(props).to.have.property(\"title\");\r",
+									"        pm.expect(props).to.have.property(\"description\");\r",
+									"        pm.expect(props).to.have.property(\"made_by\");\r",
+									"        pm.expect(props).to.have.property(\"images\");\r",
+									"        pm.expect(props).to.have.property(\"likes\");\r",
+									"        pm.expect(props).to.have.property(\"tags\");\r",
+									"        pm.expect(props).to.have.property(\"createdAt\");\r",
+									"        pm.expect(props).to.have.property(\"updatedAt\");\r",
+									"        pm.expect(props).to.have.property(\"comments\");\r",
+									"\r",
+									"        // Type assertions\r",
+									"        pm.expect(props.title).to.be.a(\"string\");\r",
+									"        pm.expect(props.description).to.be.a(\"string\");\r",
+									"        pm.expect(props.made_by).to.be.an(\"object\");\r",
+									"        pm.expect(props.images).to.be.an(\"array\");\r",
+									"        pm.expect(props.tags).to.be.an(\"array\");\r",
+									"        pm.expect(props.comments).to.be.an(\"array\");\r",
+									"    }\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\"lat\": 57.7, \"lon\": 11.97"
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/posts/near?lat=10&lon=10",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"posts",
+								"near"
+							],
+							"query": [
+								{
+									"key": "lat",
+									"value": "10"
+								},
+								{
+									"key": "lon",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Nearby Posts (Bad: missing lat)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400', function(){\r",
+									"    pm.expect(pm.response.code).to.eql(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test('Lat and lon required response', function(){\r",
+									"    pm.expect(pm.response.json()).to.have.property('message', 'lat and lon are required');\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\"lat\": 57.7, \"lon\": 11.97"
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/posts/near?lon=10",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"posts",
+								"near"
+							],
+							"query": [
+								{
+									"key": "lon",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Get Post by Id",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
 									"",
 									"pm.test(\"Response is valid JSON\", function () {",
 									"    pm.response.to.be.json;",
 									"});",
 									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
+									"pm.test(\"Response is a valid GeoJSON Feature\", function () {",
 									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"_id\");",
-									"    pm.expect(body).to.have.property(\"title\");",
-									"    pm.expect(body).to.have.property(\"description\");",
-									"    pm.expect(body).to.have.property(\"made_by\");",
-									"    pm.expect(body).to.have.property(\"createdAt\");",
-									"    pm.expect(body).to.have.property(\"updatedAt\");",
-									"    pm.expect(body).to.have.property(\"comments\");",
-									"    pm.expect(body).to.have.property(\"likes\");",
-									"    pm.expect(body).to.have.property(\"liked_by\");",
-									"    pm.expect(body).to.have.property(\"tags\");",
-									"    pm.expect(body).to.have.property(\"images\");",
-									"    pm.expect(body).to.have.property(\"location\");",
-									"    pm.expect(body.location).to.have.property(\"coordinates\");",
-									"    pm.expect(body.location).to.have.property(\"type\");",
-									"    pm.expect(body.location.coordinates).to.have.lengthOf(2);",
-									"    pm.expect(body.location.type).to.equal(\"Point\");",
-									"    pm.expect(body.made_by).to.have.property(\"_id\");",
-									"    pm.expect(body.made_by).to.have.property(\"username\");",
-									"    pm.expect(body.comments).to.be.an(\"array\");",
-									"    pm.expect(body.likes).to.be.a(\"number\");",
-									"    pm.expect(body.liked_by).to.be.an(\"array\");",
-									"    pm.expect(body.tags).to.be.an(\"array\");",
-									"    pm.expect(body.images).to.be.an(\"array\");",
-									"    pm.expect(body.location.coordinates).to.be.an(\"array\");",
+									"",
+									"    pm.expect(body).to.be.an(\"object\");",
+									"    pm.expect(body).to.have.property(\"type\", \"Feature\");",
+									"",
+									"    // Geometry",
+									"    pm.expect(body).to.have.property(\"geometry\");",
+									"    const geom = body.geometry;",
+									"",
+									"    pm.expect(geom).to.be.an(\"object\");",
+									"    pm.expect(geom).to.have.property(\"type\", \"Point\");",
+									"    pm.expect(geom).to.have.property(\"coordinates\");",
+									"    pm.expect(geom.coordinates).to.be.an(\"array\").with.lengthOf(2);",
+									"",
+									"    // Properties",
+									"    pm.expect(body).to.have.property(\"properties\");",
+									"    const props = body.properties;",
+									"",
+									"    pm.expect(props).to.have.property(\"id\");",
+									"    pm.expect(props).to.have.property(\"title\");",
+									"    pm.expect(props).to.have.property(\"description\");",
+									"    pm.expect(props).to.have.property(\"made_by\");",
+									"    pm.expect(props).to.have.property(\"images\");",
+									"    pm.expect(props).to.have.property(\"likes\");",
+									"    pm.expect(props).to.have.property(\"tags\");",
+									"    pm.expect(props).to.have.property(\"createdAt\");",
+									"    pm.expect(props).to.have.property(\"updatedAt\");",
+									"    pm.expect(props).to.have.property(\"comments\");",
+									"",
+									"    // Type assertions",
+									"    pm.expect(props.title).to.be.a(\"string\");",
+									"    pm.expect(props.description).to.be.a(\"string\");",
+									"    pm.expect(props.made_by).to.be.a(\"string\");",
+									"    pm.expect(props.images).to.be.an(\"array\");",
+									"    pm.expect(props.tags).to.be.an(\"array\");",
+									"    pm.expect(props.comments).to.be.an(\"array\");",
 									"});",
 									"",
-									"pm.test(\"Response has correct id\", function () { pm.expect(pm.response.json()._id).to.equal(pm.environment.get(\"postId\")); });"
+									"pm.test(\"Content matches the created test post (if this is that post)\", function () {",
+									"    const body = pm.response.json();",
+									"    const props = body.properties;",
+									"",
+									"    const coords = body.geometry.coordinates;",
+									"    if (coords[0] === 10 && coords[1] === 10) {",
+									"",
+									"        pm.expect(props.title).to.eql(\"Test Post\");",
+									"        pm.expect(props.description).to.eql(\"Test post description\");",
+									"    }",
+									"});",
+									""
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -1143,13 +1365,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}"
 							]
@@ -1164,7 +1386,7 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 500 for invalid ObjectId', function(){",
+									"pm.test('Status 400 for invalid ObjectId', function(){",
 									"    pm.expect(pm.response.code).to.eql(400);",
 									"});",
 									"",
@@ -1192,13 +1414,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/invalid-id-123",
+							"raw": "{{host}}/api/v2/posts/invalid-id-123",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"invalid-id-123"
 							]
@@ -1268,13 +1490,13 @@
 							"raw": "{\n  \"title\":\"Updated Post Title\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}"
 							]
@@ -1344,13 +1566,13 @@
 							"raw": "{\n  \"title\":\"Updated Post Title\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}"
 							]
@@ -1406,13 +1628,13 @@
 							"raw": "{\"title\":\"Hacked Title\"}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}"
 							]
@@ -1461,13 +1683,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/liked_by",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/liked_by",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"liked_by"
@@ -1516,13 +1738,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/liked_by",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/liked_by",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"liked_by"
@@ -1571,13 +1793,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}"
 							]
@@ -1621,13 +1843,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}"
 							]
@@ -1670,13 +1892,13 @@
 							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]},\n  \"made_by\":\"{{userId}}\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts",
+							"raw": "{{host}}/api/v2/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts"
 							]
 						}
@@ -1748,13 +1970,13 @@
 							"raw": "{\n  \"text\":\"Nice comment!\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments"
@@ -1807,13 +2029,13 @@
 							"raw": "{\"text\":\"This should fail\"}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments"
@@ -1871,13 +2093,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -1922,13 +2144,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/abc123invalid",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments/abc123invalid",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -1995,13 +2217,13 @@
 							"raw": "{\n  \"text\":\"Updated comment text\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2059,13 +2281,13 @@
 							"raw": "{\"text\":\"You cannot edit this\"}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2123,13 +2345,13 @@
 							"raw": ""
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2179,13 +2401,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2231,13 +2453,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments",
@@ -2284,13 +2506,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments"
@@ -2334,13 +2556,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/v1/posts/000000000000000000000000/comments",
+							"raw": "{{host}}/api/v2/posts/000000000000000000000000/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"000000000000000000000000",
 								"comments"
@@ -2384,13 +2606,13 @@
 							"raw": "{\n  \"text\":\"Nice comment!\",\n  \"user\":\"{{userId}}\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"comments"
@@ -2456,13 +2678,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/images",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/images",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"images"
@@ -2519,13 +2741,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/images",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/images",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"images"
@@ -2582,13 +2804,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/posts/{{postId}}/images",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/images",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"posts",
 								"{{postId}}",
 								"images"
@@ -2656,13 +2878,13 @@
 							"raw": "{\n  \"username\":\"admin\",\n  \"password\":\"admin\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/login",
+							"raw": "{{host}}/api/v2/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"login"
 							]
@@ -2710,13 +2932,13 @@
 							"raw": "{\n  \"username\":\"admin\",\n  \"password\":\"wrong\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/users/login",
+							"raw": "{{host}}/api/v2/users/login",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"users",
 								"login"
 							]
@@ -2764,13 +2986,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/comments/000000000000000000000000",
+							"raw": "{{host}}/api/v2/admin/comments/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"comments",
 								"000000000000000000000000"
@@ -2817,13 +3039,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/admin/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"comments",
 								"{{commentId}}"
@@ -2872,13 +3094,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/posts/000000000000000000000000/comments",
+							"raw": "{{host}}/api/v2/admin/posts/000000000000000000000000/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"posts",
 								"000000000000000000000000",
@@ -2925,13 +3147,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v2/admin/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"posts",
 								"{{postId}}",
@@ -2981,13 +3203,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/posts/000000000000000000000000",
+							"raw": "{{host}}/api/v2/admin/posts/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"posts",
 								"000000000000000000000000"
@@ -3032,13 +3254,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/admin/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"posts",
 								"{{postId}}"
@@ -3082,13 +3304,13 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/posts",
+							"raw": "{{host}}/api/v2/admin/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"posts"
 							]
@@ -3133,13 +3355,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/posts",
+							"raw": "{{host}}/api/v2/admin/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"posts"
 							]
@@ -3196,13 +3418,13 @@
 							"raw": "{\n  \"display_name\": \"Updated Name\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/users/{{userId}}/name",
+							"raw": "{{host}}/api/v2/admin/users/{{userId}}/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"users",
 								"{{userId}}",
@@ -3261,13 +3483,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/users/000000000000000000000000/name",
+							"raw": "{{host}}/api/v2/admin/users/000000000000000000000000/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"users",
 								"000000000000000000000000",
@@ -3323,13 +3545,13 @@
 							"raw": "{\n  \"newPassword\": \"newPassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/users/{{userId}}/password",
+							"raw": "{{host}}/api/v2/admin/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"users",
 								"{{userId}}",
@@ -3388,13 +3610,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/users/{{userId}}/password",
+							"raw": "{{host}}/api/v2/admin/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"users",
 								"{{userId}}",
@@ -3453,13 +3675,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/users/000000000000000000000000/admin",
+							"raw": "{{host}}/api/v2/admin/users/000000000000000000000000/admin",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"users",
 								"000000000000000000000000",
@@ -3518,13 +3740,13 @@
 							"raw": "{\n  \"makeAdmin\": true\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/users/{{userId}}/admin",
+							"raw": "{{host}}/api/v2/admin/users/{{userId}}/admin",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"users",
 								"{{userId}}",
@@ -3606,13 +3828,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/tags",
+							"raw": "{{host}}/api/v2/admin/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"tags"
 							]
@@ -3669,13 +3891,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/tags",
+							"raw": "{{host}}/api/v2/admin/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"tags"
 							]
@@ -3732,13 +3954,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/tags",
+							"raw": "{{host}}/api/v2/admin/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"tags"
 							]
@@ -3786,13 +4008,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/tags/000000000000000000000000",
+							"raw": "{{host}}/api/v2/admin/tags/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"tags",
 								"000000000000000000000000"
@@ -3838,13 +4060,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v1/admin/tags/{{tagId}}",
+							"raw": "{{host}}/api/v2/admin/tags/{{tagId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"tags",
 								"{{tagId}}"
@@ -3925,13 +4147,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v1/admin/tags",
+							"raw": "{{host}}/api/v2/admin/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
-								"v1",
+								"v2",
 								"admin",
 								"tags"
 							]
@@ -3942,67 +4164,217 @@
 			]
 		},
 		{
-			"name": "Get All Tags",
-			"event": [
+			"name": "Tags",
+			"item": [
 				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.equal(200); });\r",
-							"\r",
-							"pm.test(\"Response is valid JSON\", function () {\r",
-							"    pm.response.to.be.json;\r",
-							"});\r",
-							"\r",
-							"pm.test(\"Response has correct JSON structure\", function () {\r",
-							"    const body = pm.response.json();\r",
-							"    pm.expect(body).to.have.property(\"count\");\r",
-							"\r",
-							"    pm.expect(body).to.have.property(\"_links\");\r",
-							"    pm.expect(body._links).to.have.property(\"self\");\r",
-							"    pm.expect(body._links.self).to.have.property(\"href\");\r",
-							"\r",
-							"    pm.expect(body).to.have.property(\"_embedded\");\r",
-							"    pm.expect(body._embedded).to.have.property(\"tags\");\r",
-							"    pm.expect(body._embedded.tags).to.be.an(\"array\");\r",
-							"    pm.expect(body._embedded.tags).to.have.lengthOf(1);\r",
-							"\r",
-							"    const tag = body._embedded.tags[0];\r",
-							"    pm.expect(tag).to.have.property(\"id\");\r",
-							"    pm.expect(tag).to.have.property(\"name\");\r",
-							"    pm.expect(tag).to.have.property(\"description\");\r",
-							"\r",
-							"    pm.expect(tag).to.have.property(\"_links\");\r",
-							"    pm.expect(tag._links).to.have.property(\"self\");\r",
-							"    pm.expect(tag._links.self).to.have.property(\"href\");\r",
-							"    pm.expect(tag._links).to.have.property(\"collection\");\r",
-							"    pm.expect(tag._links.collection).to.have.property(\"href\");\r",
-							"});\r",
-							"\r",
-							"pm.test(\"Response contains a tag with the correct name\", function () {pm.expect(pm.response.json()._embedded.tags[0].name).to.equal(\"hiddengems\");});"
-						],
-						"type": "text/javascript",
-						"packages": {},
-						"requests": {}
-					}
-				}
-			],
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "{{host}}/api/v1/tags",
-					"host": [
-						"{{host}}"
+					"name": "Get All Tags",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.equal(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"count\");\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"_links\");\r",
+									"    pm.expect(body._links).to.have.property(\"self\");\r",
+									"    pm.expect(body._links.self).to.have.property(\"href\");\r",
+									"\r",
+									"    pm.expect(body).to.have.property(\"_embedded\");\r",
+									"    pm.expect(body._embedded).to.have.property(\"tags\");\r",
+									"    pm.expect(body._embedded.tags).to.be.an(\"array\");\r",
+									"    pm.expect(body._embedded.tags).to.have.lengthOf(1);\r",
+									"\r",
+									"    const tag = body._embedded.tags[0];\r",
+									"    pm.expect(tag).to.have.property(\"id\");\r",
+									"    pm.expect(tag).to.have.property(\"name\");\r",
+									"    pm.expect(tag).to.have.property(\"description\");\r",
+									"\r",
+									"    pm.expect(tag).to.have.property(\"_links\");\r",
+									"    pm.expect(tag._links).to.have.property(\"self\");\r",
+									"    pm.expect(tag._links.self).to.have.property(\"href\");\r",
+									"    pm.expect(tag._links).to.have.property(\"collection\");\r",
+									"    pm.expect(tag._links.collection).to.have.property(\"href\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response contains a tag with the correct name\", function () {pm.expect(pm.response.json()._embedded.tags[0].name).to.equal(\"hiddengems\");});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
 					],
-					"path": [
-						"api",
-						"v1",
-						"tags"
-					]
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{host}}/api/v2/tags",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"tags"
+							]
+						}
+					},
+					"response": []
 				}
-			},
-			"response": []
+			]
+		},
+		{
+			"name": "Routes",
+			"item": [
+				{
+					"name": "Get Route",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"\r",
+									"const json = pm.response.json();\r",
+									"\r",
+									"pm.test(\"Top-level structure is correct\", function () {\r",
+									"    pm.expect(json).to.be.an(\"object\");\r",
+									"    pm.expect(json).to.have.property(\"paths\");\r",
+									"    pm.expect(json.paths).to.be.an(\"array\");\r",
+									"    pm.expect(json.paths.length).to.be.above(0);\r",
+									"});\r",
+									"\r",
+									"const path = json.paths[0];\r",
+									"\r",
+									"pm.test(\"Path contains basic route info\", function () {\r",
+									"    pm.expect(path).to.have.property(\"distance\");\r",
+									"    pm.expect(path.distance).to.be.a(\"number\");\r",
+									"\r",
+									"    pm.expect(path).to.have.property(\"time\");\r",
+									"    pm.expect(path.time).to.be.a(\"number\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Path contains geometry points\", function () {\r",
+									"    pm.expect(path).to.have.property(\"points\");\r",
+									"    pm.expect(path.points).to.be.an(\"object\");\r",
+									"    \r",
+									"    pm.expect(path.points).to.have.property(\"coordinates\");\r",
+									"    pm.expect(path.points.coordinates).to.be.an(\"array\");\r",
+									"    pm.expect(path.points.coordinates.length).to.be.above(1);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"profile\": \"foot\",\r\n  \"points\": [\r\n    { \"lat\": 57.714349, \"lon\": 11.944224},\r\n    { \"lat\": 57.716671, \"lon\": 11.936640},\r\n    { \"lat\": 57.713230, \"lon\": 11.936744}\r\n  ]\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/routes",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"routes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Route (Bad: missing profile)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400', function(){\r",
+									"    pm.expect(pm.response.code).to.eql(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test('Missing profile response', function(){\r",
+									"    pm.expect(pm.response.json().message).to.include('Missing routing profile (foot, bike)');\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"points\": [\r\n    { \"lat\": 57.714349, \"lon\": 11.944224},\r\n    { \"lat\": 57.716671, \"lon\": 11.936640},\r\n    { \"lat\": 57.713230, \"lon\": 11.936744}\r\n  ]\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/routes",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"routes"
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"variable": [
