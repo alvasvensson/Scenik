@@ -35,7 +35,7 @@ export default {
   },
   methods: {
     async authencateUser() {
-      await Api.post('/v1/users/login', {
+      await Api.post('/v2/users/login', {
         username: this.username,
         password: this.password
       }).then(response => {

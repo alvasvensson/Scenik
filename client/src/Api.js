@@ -1,8 +1,14 @@
 import axios from 'axios'
 
 export const Api = axios.create({
-  baseURL: import.meta.env.VITE_API_ENDPOINT || 'http://localhost:3000/Api'
+  baseURL: import.meta.env.VITE_API_ENDPOINT || 'http://localhost:3000/api/v2'
 })
+
+export const getPosts = (params = {}) => Api.get('/posts', { params })
+
+export const getAllTags = () => Api.get('/tags')
+
+export const getNearbyPosts = (params = {}) => Api.get('/posts/near', { params })
 
 // add access token
 Api.interceptors.request.use(config => {
