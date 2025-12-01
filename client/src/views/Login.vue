@@ -38,11 +38,15 @@ export default {
       await Api.post('/v1/users/login', {
         username: this.username,
         password: this.password
-      }).then(response => { /* TO DO: implement session so user is stored  */
+      }).then(response => {
         console.log('User logged in ', response.status)
         if (response.status === 200) {
           this.errorMessage = ''
-          this.$router.push('/')
+          localStorage.setItem('token', response.data.token)
+
+          localStorage.setItem('userId', response.data.userId)
+          localStorage.setItem('isAdmin', response.data.isAdmin)
+          window.location = '/'
         }
       }).catch(error => {
         this.errorMessage = error.response?.data?.message + '. Please try again.' || 'Login failed. Please try again.'
