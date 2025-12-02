@@ -17,4 +17,14 @@ const router = createRouter({
   routes
 })
 
+// to protect routes that should only be accesible to logged in users
+router.beforeEach((to, from, next) => {
+  const loggedIn = !!localStorage.getItem('access_token')
+  if (to.meta.requiresAuth && !loggedIn) {
+    next('/login')
+  } else {
+    next()
+  }
+})
+
 export default router
