@@ -38,7 +38,7 @@ export default {
   },
   methods: {
     async createUser() {
-      await Api.post('/v2/users', {
+      await Api.post('/users', {
         username: this.username,
         display_name: this.display_name,
         password: this.password
