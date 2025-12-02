@@ -1,24 +1,30 @@
 <template>
-    <div class="page">
-        <div id="nav">
-        <router-link to="/">Home</router-link>
-        </div>
-        <h1 class="page-title">SCENIK</h1>
-        <div class="login-card">
-        <div>
-            <h2>LOGIN</h2>
-            <label>Username</label>
-            <input v-model="username" type="text"/>
-            <label>Password</label>
-            <input v-model="password" type="password" placeholder="Enter password"/>
-        </div>
-        <div class="login-button">
-            <button @click="authencateUser">LOG IN</button>
-            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-            <p class="register-text">New User? <a href="/register">Register here</a></p>
-        </div>
-        </div>
+  <div class="page">
+    <div id="nav">
+      <router-link to="/">Home</router-link>
     </div>
+    <h1 class="page-title">SCENIK</h1>
+    <div class="login-card">
+      <div>
+        <h2>LOGIN</h2>
+        <label>Username</label>
+        <input v-model="username" type="text" />
+        <label>Password</label>
+        <input
+          v-model="password"
+          type="password"
+          placeholder="Enter password"
+        />
+      </div>
+      <div class="login-button">
+        <button @click="authencateUser">LOG IN</button>
+        <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+        <p class="register-text">
+          New User? <a href="/register">Register here</a>
+        </p>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -35,43 +41,44 @@ export default {
   },
   methods: {
     async authencateUser() {
-      await Api.post('/v2/users/login', {
+      await Api.post('/users/login', {
         username: this.username,
         password: this.password
-      }).then(response => {
-        console.log('User logged in ', response.status)
-        if (response.status === 200) {
-          this.errorMessage = ''
-          localStorage.setItem('token', response.data.token)
-
-          localStorage.setItem('userId', response.data.userId)
-          localStorage.setItem('isAdmin', response.data.isAdmin)
-          window.location = '/'
-        }
-      }).catch(error => {
-        this.errorMessage = error.response?.data?.message + '. Please try again.' || 'Login failed. Please try again.'
-        console.log('Error', error)
       })
+        .then((response) => {
+          console.log('User logged in ', response.status)
+          if (response.status === 200) {
+            this.errorMessage = ''
+            localStorage.setItem('token', response.data.token)
+            localStorage.setItem('userId', response.data.userId)
+            window.location = '/'
+          }
+        })
+        .catch((error) => {
+          this.errorMessage =
+            error.response?.data?.message + '. Please try again.' ||
+            'Login failed. Please try again.'
+          console.log('Error', error)
+        })
     }
   }
 }
 </script>
 
 <style>
-
 .page {
-    background-color: #c7d8ff;
-    width:100%;
-    height: 100vh;
-    padding-top: 60px;
-    text-align: center;
+  background-color: #c7d8ff;
+  width: 100%;
+  height: 100vh;
+  padding-top: 60px;
+  text-align: center;
 }
 
 .page-title {
   text-align: center;
   margin-bottom: 20px;
   font-size: 64px;
-  font-family: "Franklin Gothic Medium", Arial, sans-serif;
+  font-family: 'Franklin Gothic Medium', Arial, sans-serif;
   color: black;
 }
 
@@ -81,12 +88,12 @@ export default {
   padding: 50px;
   border-radius: 20px;
   border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   margin: 10px auto;
 }
 
 h1 {
-  font-family: "Franklin Gothic Medium", Arial, sans-serif;
+  font-family: 'Franklin Gothic Medium', Arial, sans-serif;
   margin-bottom: 20px;
 }
 
@@ -106,7 +113,7 @@ input {
 }
 
 .login-button {
-    margin-top: 15px;
+  margin-top: 15px;
 }
 
 button {
@@ -143,5 +150,4 @@ button:hover {
   color: red;
   margin-top: 10px;
 }
-
 </style>

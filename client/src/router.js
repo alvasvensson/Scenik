@@ -21,7 +21,7 @@ const router = createRouter({
 
 // to protect routes that should only be accesible to logged in users
 router.beforeEach((to, from, next) => {
-  const loggedIn = !!localStorage.getItem('access_token')
+  const loggedIn = !!localStorage.getItem('token')
   if (to.meta.requiresAuth && !loggedIn) {
     next('/login')
   } else {

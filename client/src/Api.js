@@ -4,21 +4,20 @@ export const Api = axios.create({
   baseURL: import.meta.env.VITE_API_ENDPOINT || 'http://localhost:3000/api/v2'
 })
 
+// add access token
+Api.interceptors.request.use(config => {
+  const token = localStorage.getItem('token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
 export const getPosts = (params = {}) => Api.get('/posts', { params })
 
 export const getAllTags = () => Api.get('/tags')
 
 export const getNearbyPosts = (params = {}) => Api.get('/posts/near', { params })
 
-// add access token
-Api.interceptors.request.use(config => {
-  const token = localStorage.getItem('access_token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-})
+export const sendPost = (data) => Api.post('/posts', data)
 
 export default Api
-
-export const sendPost = (data) => Api.post('/posts', data)
