@@ -9,3 +9,5 @@ export const getPosts = (params = {}) => Api.get('/posts', { params })
 export const getAllTags = () => Api.get('/tags')
 
 export const getNearbyPosts = (params = {}) => Api.get('/posts/near', { params })
+
+export const sendPost = (data) => Api.post('/posts', data)

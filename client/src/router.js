@@ -4,12 +4,14 @@ import Home from './views/Home.vue'
 import Users from './views/Login.vue'
 import NewUser from './views/Register.vue'
 import Discovery from './views/Discovery.vue'
+import PostCreation from './views/PostCreation.vue'
 
 const routes = [
   { path: '/', name: 'home', component: Home },
   { path: '/login', name: 'login', component: Users },
   { path: '/register', name: 'register', component: NewUser },
-  { path: '/discovery', name: 'discovery', component: Discovery }
+  { path: '/discovery', name: 'discovery', component: Discovery },
+  { path: '/create-post', name: 'post-creation', component: PostCreation }
 ]
 
 const router = createRouter({
