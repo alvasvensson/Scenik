@@ -1,8 +1,5 @@
 <template>
     <div class="page">
-        <div id="nav">
-        <router-link to="/">Home</router-link>
-        </div>
         <h1 class="page-title">SCENIK</h1>
         <div class="login-card">
         <div>
@@ -35,7 +32,7 @@ export default {
   },
   methods: {
     async authencateUser() {
-      await Api.post('/v2/users/login', {
+      await Api.post('/users/login', {
         username: this.username,
         password: this.password
       }).then(response => {
@@ -46,7 +43,7 @@ export default {
 
           localStorage.setItem('userId', response.data.userId)
           localStorage.setItem('isAdmin', response.data.isAdmin)
-          window.location = '/'
+          window.location = '/discovery'
         }
       }).catch(error => {
         this.errorMessage = error.response?.data?.message + '. Please try again.' || 'Login failed. Please try again.'
