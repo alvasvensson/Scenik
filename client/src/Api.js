@@ -10,9 +10,13 @@ export const getAllTags = () => Api.get('/tags')
 
 export const getNearbyPosts = (params = {}) => Api.get('/posts/near', { params })
 
+export const addComment = (postId, text) => Api.post(`/posts/${postId}/comments`, { text })
+
+export const getPostById = (postId) => Api.get(`/posts/${postId}`)
+
 // add access token
 Api.interceptors.request.use(config => {
-  const token = localStorage.getItem('access_token')
+  const token = localStorage.getItem('token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
