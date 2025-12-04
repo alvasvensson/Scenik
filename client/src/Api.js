@@ -24,5 +24,4 @@ export const getPostById = (postId) => Api.get(`/posts/${postId}`)
 
 export const sendPost = (data) => Api.post('/posts', data)
 
-
 export default Api
