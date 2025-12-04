@@ -32,7 +32,9 @@
         :key="post.id"
         :post="post"
         :available-tags="availableTags"
+        :user-id="userId"
         @click="openPost(post)"
+        @edit-post="(post) => $router.push(`/edit-post/${post.id}`)"
       />
     </div>
 
@@ -89,7 +91,7 @@ export default {
       isLoadingLocation: false,
       searchQuery: '',
       showAddCommentModal: false,
-      currentUserId: localStorage.getItem('userId') || null
+      userId: localStorage.getItem('userId')
     }
   },
 

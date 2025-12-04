@@ -3,6 +3,12 @@
     <div class="post-header">
       <h3>{{ post.title }}</h3>
       <p class="username">@{{ post.made_by.username }}</p>
+      <button
+        v-if="userId && post.made_by?._id === userId"
+        @click.stop="$emit('edit-post', post)"
+      >
+        Edit
+      </button>
     </div>
 
     <div class="images"></div>
@@ -39,7 +45,8 @@ export default {
   name: 'PostCard',
   props: {
     post: { type: Object, required: true },
-    availableTags: { type: Array, default: () => [] }
+    availableTags: { type: Array, default: () => [] },
+    userId: { type: String, default: null }
   },
   computed: {
     likedIconClass() {
