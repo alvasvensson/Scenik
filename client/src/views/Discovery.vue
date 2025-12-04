@@ -38,8 +38,16 @@
         @click="openPost(post)"
       >
         <div class="post-header">
-          <h3>{{ post.title }}</h3>
-          <p class="username">@{{ post.made_by.username }}</p>
+          <div>
+            <h3>{{ post.title }}</h3>
+            <p class="username">@{{ post.made_by?.username }}</p>
+          </div>
+          <button
+            v-if="userId && post.made_by?._id === userId"
+            @click.stop="editPost(post)"
+          >
+            Edit
+          </button>
         </div>
         <div class="images"></div>
 
@@ -65,8 +73,7 @@
       <div class="modal-container">
         <div class="modal-gallery">
           <h2>{{ selectedPost.title }}</h2>
-          <p class="user">@{{ selectedPost.made_by.username }}</p>
-
+          <p class="username">@{{ post.made_by.username }}</p>
           <div class="gallery-image">
             <img :src="selectedPost.images[galleryIndex]" alt="post image" />
             <button class="arrow left" @click="prevImage">←</button>
@@ -132,7 +139,8 @@ export default {
       userLongitude: null,
       userLatitude: null,
       locationErrorMessage: null,
-      isLoadingLocation: false
+      isLoadingLocation: false,
+      userId: localStorage.getItem('userId')
     }
   },
 
@@ -250,6 +258,10 @@ export default {
         this.errorMessage = 'Geolocation is not supported by your browser.'
       }
     },
+    editPost(post) {
+      console.log('EDIT PAGE ID:', this.$route.params.id)
+      this.$router.push(`/edit-post/${post.id}`)
+    },
     openPost(post) {
       this.selectedPost = post
       this.galleryIndex = 0
@@ -337,6 +349,8 @@ export default {
 }
 
 .post-header h3 {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   font-size: 20px;
   text-align: left;

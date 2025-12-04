@@ -20,4 +20,8 @@ export const getNearbyPosts = (params = {}) => Api.get('/posts/near', { params }
 
 export const sendPost = (data) => Api.post('/posts', data)
 
+export const getPostById = (id) => Api.get(`/posts/${id}`)
+
+export const updatePost = (id, data) => Api.patch(`/posts/${id}`, data)
+
 export default Api
