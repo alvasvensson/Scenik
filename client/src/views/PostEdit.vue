@@ -2,8 +2,11 @@
   <div class="edit-post-page">
     <div v-if="isLoading" class="loading">Loading...</div>
     <div v-else>
+      <p>Title</p>
       <input v-model="title" type="text" />
+      <p>Description</p>
       <textarea v-model="description"></textarea>
+      <p>Location (Longitude, Latitude)</p>
       <div class="coords">
         <input v-model="longitude" type="text" />
         <input v-model="latitude" type="text" />
@@ -16,6 +19,7 @@
         </button>
       </div>
 
+      <p>Tags</p>
       <Multiselect
         v-model="selectedTags"
         :options="
@@ -161,8 +165,10 @@ export default {
 .edit-post-page {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 1rem;
-  margin: auto;
+  margin-left: 10rem;
+  margin-right: 10rem;
   padding: 1rem;
 }
 
@@ -170,5 +176,11 @@ export default {
   display: flex;
   justify-content: flex-end;
   gap: 1rem;
+  margin-top: 1rem;
+}
+
+p {
+  margin-top: 1rem;
+  margin-bottom: 0rem;
 }
 </style>
