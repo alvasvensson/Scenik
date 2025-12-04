@@ -36,13 +36,13 @@ async function ensureAdminExists() {
 
 
 // Route variables
-    // V1
+// V1
 var userRoutesV1 = require('./routes/v1/user.routes.js');
 var postRoutesV1 = require('./routes/v1/post.routes.js');
 var tagRoutesV1 = require('./routes/v1/tag.routes.js');
 var adminRoutesV1 = require('./routes/v1/admin.routes.js');
 
-    // V2
+// V2
 var userRoutesV2 = require('./routes/v2/user.routes.js');
 var postRoutesV2 = require('./routes/v2/post.routes.js');
 var tagRoutesV2 = require('./routes/v2/tag.routes.js');
@@ -83,13 +83,13 @@ app.get('/api', function (req, res) {
 });
 
 // Mount routes
-    // V1
+// V1
 app.use('/api/v1/users', userRoutesV1);
 app.use('/api/v1/posts', postRoutesV1);
 app.use('/api/v1/tags', tagRoutesV1);
 app.use('/api/v1/admin', adminRoutesV1);
 
-    // V2
+// V2
 app.use('/api/v2/users', userRoutesV2);
 app.use('/api/v2/posts', postRoutesV2);
 app.use('/api/v2/tags', tagRoutesV2);

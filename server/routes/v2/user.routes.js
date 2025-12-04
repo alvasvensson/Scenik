@@ -4,7 +4,8 @@ const {
   updateName,
   changePassword,
   authenticateUser,
-  getUserById
+  getUserById,
+  deleteUser
 } = require('../../controllers/v2/user.controller');
 const { requireAuth } = require('../../authentication/auth.middleware');
 
@@ -27,5 +28,8 @@ router.patch('/:userId/name', updateName);
 
 // Change password (requires auth)
 router.patch('/:userId/password', changePassword);
+
+// Delete account
+router.delete('/:userId', deleteUser);
 
 module.exports = router;

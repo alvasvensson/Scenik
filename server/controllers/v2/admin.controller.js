@@ -73,9 +73,9 @@ exports.adminCreateTag = async (req, res) => {
     }
     const tag = new Tag({ name, description });
     await tag.save();
-    res.status(201).json({message: "Tag created", ...buildTagHateoas(tag)});
+    res.status(201).json({ message: "Tag created", ...buildTagHateoas(tag) });
   } catch (err) {
-    res.status(500).json({ message: err.message, _links: { collection: {href: "/api/tags" }}});
+    res.status(500).json({ message: err.message, _links: { collection: { href: "/api/tags" } } });
   }
 };
 
@@ -83,17 +83,18 @@ exports.adminDeleteTag = async (req, res) => {
   try {
     const tagId = req.params.tagId;
     const tag = await Tag.findById(tagId);
-    if (!tag) return res.status(404).json({ message: 'Tag not found', _links: { collection: {href: "/api/tags"}} });
+    if (!tag) return res.status(404).json({ message: 'Tag not found', _links: { collection: { href: "/api/tags" } } });
     await Tag.findByIdAndDelete(req.params.tagId);
     await Post.updateMany(
       { tags: tagId },
       { $pull: { tags: tagId } }
     );
-    res.json({ message: 'Tag deleted (admin)', 
+    res.json({
+      message: 'Tag deleted (admin)',
       _links: {
         collection: { href: "/api/tags" },
         create: { href: "/api/tags", method: "POST" }
-      }  
+      }
     });
   } catch (err) {
     res.status(400).json({

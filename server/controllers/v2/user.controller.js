@@ -1,4 +1,5 @@
 const User = require('../../models/user');
+const Post = require('../../models/post');
 const { hashPassword, verifyPassword, generateToken } = require('../../authentication/authentication-helper');
 
 exports.createUser = async (req, res) => {
@@ -108,5 +109,26 @@ exports.getUserById = async (req, res) => {
 
   } catch (err) {
     res.status(400).json({ message: error.message });
+  }
+};
+
+// delete account 
+exports.deleteUser = async (req, res) => {
+  try {
+    const userId = req.params.userId;
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    if (userId !== req.user.id && !req.user.isAdmin) {
+      return res.status(403).json({ message: "Not allowed to delete this account" });
+    }
+
+    await User.findByIdAndDelete(userId);
+    // remove any posts made by user
+    await Post.deleteMany({ made_by: userId });
+
+    res.json({ message: 'Account deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };
