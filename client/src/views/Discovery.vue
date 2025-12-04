@@ -44,6 +44,7 @@
       :available-tags="availableTags"
       @close="closePost"
       @add-comment-click="onAddCommentClick"
+      @like-click="handleLikePost"
     />
 
     <AddCommentModal v-model="showAddCommentModal" @submit="handleAddComment" />
@@ -57,7 +58,8 @@ import {
   getAllTags,
   getNearbyPosts,
   addComment,
-  getPostById
+  getPostById,
+  likePost
 } from '../Api'
 import AddCommentModal from '../components/AddCommentModal.vue'
 import PostCard from '../components/PostCard.vue'
@@ -203,6 +205,27 @@ export default {
       this.showAddCommentModal = true
     },
 
+    async handleLikePost() {
+      if (!this.selectedPost) return
+
+      const postId = this.selectedPost.id || this.selectedPost._id
+      const wasLiked = this.selectedPost.isLiked
+
+      this.selectedPost.isLiked = !wasLiked
+      this.selectedPost.likes += wasLiked ? -1 : 1
+
+      try {
+        await likePost(postId)
+
+        await this.fetchSelectedPost(postId)
+      } catch (err) {
+        // Revert changes if API fails
+        this.selectedPost.isLiked = wasLiked
+        this.selectedPost.likes += wasLiked ? 1 : -1
+        alert('Failed to like post. Please try again.')
+      }
+    },
+
     // --- Comment Logic ---
     async handleAddComment(text) {
       if (!this.selectedPost) return
@@ -225,6 +248,7 @@ export default {
       try {
         const res = await getPostById(postId)
         const postData = res.data
+
         const fetchedPost = {
           ...postData.properties,
           location: {

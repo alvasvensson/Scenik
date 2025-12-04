@@ -4,6 +4,8 @@ const postController = require('../../controllers/v2/post.controller');
 const { requireAuth } = require('../../authentication/auth.middleware');
 
 //posts
+router.use(requireAuth);
+
 router.get('/', postController.getAllPosts);    
 router.get("/near", postController.getNearbyPosts);
 router.get('/:id', postController.getPostById); 
@@ -11,8 +13,6 @@ router.get('/:id', postController.getPostById);
 //comments
 router.get('/:id/comments', postController.getComments);  
 router.get('/:id/comments/:commentId', postController.getCommentById);    
-
-router.use(requireAuth);
 
 
 //posts (requires auth)
