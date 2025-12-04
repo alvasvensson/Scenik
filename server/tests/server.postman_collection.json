@@ -719,6 +719,22 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Get User by Id",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Account",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
 				}
 			]
 		},
@@ -1372,7 +1388,7 @@
 									"    // Type assertions",
 									"    pm.expect(props.title).to.be.a(\"string\");",
 									"    pm.expect(props.description).to.be.a(\"string\");",
-									"    pm.expect(props.made_by).to.be.a(\"string\");",
+									"    pm.expect(props.made_by).to.be.an(\"object\");",
 									"    pm.expect(props.images).to.be.an(\"array\");",
 									"    pm.expect(props.tags).to.be.an(\"array\");",
 									"    pm.expect(props.comments).to.be.an(\"array\");",
@@ -1751,14 +1767,14 @@
 					"response": []
 				},
 				{
-					"name": "Like Post (Bad: already liked)",
+					"name": "Like Post (Bad: no token)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Should return 400 already liked', function(){",
-									"    pm.expect(pm.response.code).to.eql(400);",
+									"pm.test('Should return 401', function(){",
+									"    pm.expect(pm.response.code).to.eql(401);",
 									"});",
 									"",
 									"pm.test(\"Response is valid JSON\", function () {",
@@ -1771,8 +1787,8 @@
 									"    pm.expect(body.message).to.be.a(\"string\");",
 									"});",
 									"",
-									"pm.test('Message about already liked', function(){",
-									"    pm.expect(pm.response.json()).to.have.property('message', 'User already liked this post');",
+									"pm.test('Message about no token', function(){",
+									"    pm.expect(pm.response.json()).to.have.property('message', 'Authorization token missing');",
 									"});"
 								],
 								"type": "text/javascript",
@@ -1783,12 +1799,7 @@
 					],
 					"request": {
 						"method": "POST",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
-							}
-						],
+						"header": [],
 						"url": {
 							"raw": "{{host}}/api/v2/posts/{{postId}}/liked_by",
 							"host": [

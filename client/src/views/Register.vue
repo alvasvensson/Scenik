@@ -1,7 +1,6 @@
 <template>
     <div class="page">
         <div id="nav">
-        <router-link to="/">Home</router-link>
         </div>
         <h1 class="page-title">SCENIK</h1>
         <div class="card">
