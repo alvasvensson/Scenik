@@ -96,3 +96,17 @@ exports.authenticateUser = async (req, res) => {
     res.status(400).json({ message: error.message });
   }
 };
+
+// Get single user by ID
+exports.getUserById = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.userId)
+      .populate('username', 'display_name')
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    return res.json(user);
+
+  } catch (err) {
+    res.status(400).json({ message: error.message });
+  }
+};

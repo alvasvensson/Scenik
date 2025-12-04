@@ -3,7 +3,8 @@ const {
   createUser,
   updateName,
   changePassword,
-  authenticateUser
+  authenticateUser,
+  getUserById
 } = require('../../controllers/v2/user.controller');
 const { requireAuth } = require('../../authentication/auth.middleware');
 
@@ -17,6 +18,9 @@ router.post('/', createUser);
 router.post('/login', authenticateUser);
 
 router.use(requireAuth);
+
+// Get User 
+router.get('/:userId', getUserById);
 
 // Update username (requires auth)
 router.patch('/:userId/name', updateName);
