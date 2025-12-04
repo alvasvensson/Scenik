@@ -24,15 +24,23 @@
       <div class="modal-sidebar">
         <button class="close-btn" @click="close">✕</button>
 
-        <div class="sidebar-section">
-          <p>❤️ {{ post.likes }}</p>
-          <p>💬 {{ (post.comments || []).length }}</p>
-        </div>
+        <div class="sidebar-actions">
+          <div class="action-item">
+            <i
+              class="pi action-icon"
+              :class="likedIconClass"
+              @click="$emit('like-click')"
+            ></i>
+            <span class="action-count">{{ post.likes }}</span>
+          </div>
 
-        <div class="sidebar-section mt-2">
-          <button class="btn btn-outline-primary w-100" @click="$emit('add-comment-click')">
-            Add comment
-          </button>
+          <div class="action-item">
+            <i
+              class="pi pi-comment action-icon"
+              @click="$emit('add-comment-click')"
+            ></i>
+            <span class="action-count">{{ (post.comments || []).length }}</span>
+          </div>
         </div>
 
         <div class="comments">
@@ -50,7 +58,10 @@
             </div>
           </div>
 
-          <div v-if="!(post.comments && post.comments.length)" class="text-muted">
+          <div
+            v-if="!(post.comments && post.comments.length)"
+            class="text-muted"
+          >
             No comments yet — be the first to comment.
           </div>
         </div>
@@ -71,6 +82,14 @@ export default {
       galleryIndex: 0
     }
   },
+  computed: {
+    // Determines which heart icon to show
+    likedIconClass() {
+      // Assuming 'post.isLiked' is a boolean from your API
+      // If your API uses a different field (e.g., liked_by_me), change it here.
+      return this.post.isLiked ? 'pi-heart-fill liked-color' : 'pi-heart'
+    }
+  },
   mounted() {
     document.body.style.overflow = 'hidden'
   },
@@ -88,7 +107,8 @@ export default {
     prevImage() {
       if (!this.post?.images) return
       this.galleryIndex =
-        (this.galleryIndex - 1 + this.post.images.length) % this.post.images.length
+        (this.galleryIndex - 1 + this.post.images.length) %
+        this.post.images.length
     },
     getTagName(id) {
       const tag = this.availableTags.find((t) => t.id === id)
@@ -126,8 +146,13 @@ export default {
   flex: 3;
   position: relative;
 }
-.modal-gallery h2 { margin: 0; }
-.user { color: gray; margin-bottom: 15px; }
+.modal-gallery h2 {
+  margin: 0;
+}
+.user {
+  color: gray;
+  margin-bottom: 15px;
+}
 .gallery-image {
   position: relative;
   width: 100%;
@@ -154,8 +179,12 @@ export default {
   border-radius: 50%;
   cursor: pointer;
 }
-.arrow.left { left: 10px; }
-.arrow.right { right: 10px; }
+.arrow.left {
+  left: 10px;
+}
+.arrow.right {
+  right: 10px;
+}
 
 .modal-sidebar {
   flex: 1;
@@ -171,14 +200,51 @@ export default {
   font-size: 20px;
   cursor: pointer;
 }
-.sidebar-section {
+
+/* --- NEW STYLES FOR ICONS --- */
+.sidebar-actions {
   margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 18px;
 }
+
+.action-icon {
+  font-size: 1.8rem;
+  cursor: pointer;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.action-icon:hover {
+  transform: scale(1.1);
+}
+
+.pi-comment {
+  color: #555;
+}
+.pi-comment:hover {
+  color: #0077ff;
+}
+
+.liked-color {
+  color: #e23636; /* Red color for filled heart */
+}
+/* --------------------------- */
+
 .comments {
   margin-top: 20px;
   overflow-y: auto;
   text-align: left;
+  flex: 1; /* Allow comments to take remaining height */
 }
 .comment {
   margin-bottom: 15px;

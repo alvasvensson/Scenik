@@ -24,4 +24,6 @@ export const getPostById = (postId) => Api.get(`/posts/${postId}`)
 
 export const sendPost = (data) => Api.post('/posts', data)
 
+export const likePost = (postId) => Api.post(`/posts/${postId}/liked_by`)
+
 export default Api

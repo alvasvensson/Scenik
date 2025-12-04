@@ -42,6 +42,7 @@
       :available-tags="availableTags"
       @close="closePost"
       @add-comment-click="onAddCommentClick"
+      @like-click="handleLikePost"
     />
 
     <AddCommentModal v-model="showAddCommentModal" @submit="handleAddComment" />
@@ -55,7 +56,8 @@ import {
   getAllTags,
   getNearbyPosts,
   addComment,
-  getPostById
+  getPostById,
+  likePost // Added import
 } from '../Api'
 import AddCommentModal from '../components/AddCommentModal.vue'
 import PostCard from '../components/PostCard.vue'
@@ -198,6 +200,37 @@ export default {
         return
       }
       this.showAddCommentModal = true
+    },
+
+    // --- Like Logic (New) ---
+    async handleLikePost() {
+      if (!this.selectedPost) return
+
+      // Authentication Check
+      const token = localStorage.getItem('token')
+      if (!token) {
+        window.location.href = '/login'
+        return
+      }
+
+      const postId = this.selectedPost.id || this.selectedPost._id
+
+      // Optimistic UI Update: Toggle immediately for better UX
+      const wasLiked = this.selectedPost.isLiked
+      this.selectedPost.isLiked = !wasLiked
+      this.selectedPost.likes += wasLiked ? -1 : 1
+
+      try {
+        await likePost(postId)
+        // Note: You can call fetchSelectedPost(postId) here if you want to
+        // ensure the count matches the server exactly, but optimistic is usually fine.
+      } catch (err) {
+        console.error('Like failed', err)
+        // Revert UI if API call fails
+        this.selectedPost.isLiked = wasLiked
+        this.selectedPost.likes += wasLiked ? 1 : -1
+        alert('Failed to like post. Please try again.')
+      }
     },
 
     // --- Comment Logic ---
