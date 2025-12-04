@@ -5,8 +5,7 @@
       <p class="username">@{{ post.made_by.username }}</p>
     </div>
 
-    <div class="images">
-      </div>
+    <div class="images"></div>
 
     <p class="coordinates">
       {{ post.location.coordinates }}
@@ -17,14 +16,20 @@
     </p>
 
     <p class="hashtags">
-      <span v-for="tag in post.tags" :key="tag">
-        #{{ getTagName(tag) }}
-      </span>
+      <span v-for="tag in post.tags" :key="tag"> #{{ getTagName(tag) }} </span>
     </p>
 
     <div class="post-footer">
-      <span>❤️ {{ post.likes }}</span>
-      <span>💬 {{ (post.comments || []).length }}</span>
+      <div class="action-item">
+        <i class="pi action-icon" :class="likedIconClass"></i>
+        <span class="action-count">{{ post.likes }}</span>
+      </div>
+      <div class="action-item">
+        <i
+          class="pi pi-comments action-icon"
+        ></i>
+        <span class="action-count">{{ (post.comments || []).length }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -35,6 +40,11 @@ export default {
   props: {
     post: { type: Object, required: true },
     availableTags: { type: Array, default: () => [] }
+  },
+  computed: {
+    likedIconClass() {
+      return this.post.isLiked ? 'pi-heart-fill liked-color' : 'pi-heart'
+    }
   },
   methods: {
     getTagName(id) {
@@ -98,5 +108,26 @@ export default {
   gap: 15px;
   font-size: 14px;
   text-align: left;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.action-icon {
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.pi-comments {
+  color: #555;
+}
+
+.liked-color {
+  color: #e23636; /* Red color for filled heart */
 }
 </style>

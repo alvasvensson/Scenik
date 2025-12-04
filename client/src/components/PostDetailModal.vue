@@ -84,7 +84,6 @@ export default {
   },
   computed: {
     likedIconClass() {
-      // The parent (Discovery.vue) has already calculated 'isLiked'
       return this.post.isLiked ? 'pi-heart-fill liked-color' : 'pi-heart'
     }
   },
