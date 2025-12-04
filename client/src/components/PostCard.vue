@@ -5,7 +5,7 @@
       <p class="username">@{{ post.made_by.username }}</p>
       <button
         v-if="userId && post.made_by?._id === userId"
-        @click.stop="editPost(post)"
+        @click.stop="$emit('edit-post', post)"
       >
         Edit
       </button>
@@ -44,9 +44,6 @@ export default {
     getTagName(id) {
       const tag = this.availableTags.find((t) => t.id === id)
       return tag ? tag.name : id
-    },
-    editPost(post) {
-      this.$router.push(`/edit-post/${post.id}`)
     }
   }
 }

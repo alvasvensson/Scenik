@@ -34,6 +34,7 @@
         :available-tags="availableTags"
         :user-id="userId"
         @click="openPost(post)"
+        @edit-post="(post) => $router.push(`/edit-post/${post.id}`)"
       />
     </div>
 
