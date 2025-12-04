@@ -137,7 +137,7 @@ exports.getPostById = async (req, res) => {
                 id: post._id,
                 title: post.title,
                 description: post.description,
-                made_by: post.made_by?.username,
+                made_by: post.made_by,
                 images: post.images,
                 likes: post.likes,
                 isLiked: post.liked_by.includes(req.user.id)? true : false,
@@ -215,6 +215,8 @@ exports.likePost = async (req, res) => {
         if (post.liked_by.includes(req.user.id)) {
             likeIndex = post.liked_by.indexOf(req.user.id);
             post.liked_by.splice(likeIndex, 1);
+            post.likes = post.liked_by.length;
+            await post.save();
 
             res.json({
                 message: "Post unliked",
