@@ -3,10 +3,15 @@
     <div class="post-header">
       <h3>{{ post.title }}</h3>
       <p class="username">@{{ post.made_by.username }}</p>
+      <button
+        v-if="userId && post.made_by?._id === userId"
+        @click.stop="$emit('edit-post', post)"
+      >
+        Edit
+      </button>
     </div>
 
-    <div class="images">
-      </div>
+    <div class="images"></div>
 
     <p class="coordinates">
       {{ post.location.coordinates }}
@@ -17,9 +22,7 @@
     </p>
 
     <p class="hashtags">
-      <span v-for="tag in post.tags" :key="tag">
-        #{{ getTagName(tag) }}
-      </span>
+      <span v-for="tag in post.tags" :key="tag"> #{{ getTagName(tag) }} </span>
     </p>
 
     <div class="post-footer">
@@ -34,7 +37,8 @@ export default {
   name: 'PostCard',
   props: {
     post: { type: Object, required: true },
-    availableTags: { type: Array, default: () => [] }
+    availableTags: { type: Array, default: () => [] },
+    userId: { type: String, default: null }
   },
   methods: {
     getTagName(id) {
