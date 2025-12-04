@@ -32,6 +32,7 @@
         :key="post.id"
         :post="post"
         :available-tags="availableTags"
+        :user-id="userId"
         @click="openPost(post)"
       />
     </div>
@@ -86,7 +87,8 @@ export default {
       locationErrorMessage: null,
       isLoadingLocation: false,
       searchQuery: '',
-      showAddCommentModal: false
+      showAddCommentModal: false,
+      userId: localStorage.getItem('userId')
     }
   },
 

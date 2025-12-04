@@ -24,8 +24,6 @@ export const getPostById = (postId) => Api.get(`/posts/${postId}`)
 
 export const sendPost = (data) => Api.post('/posts', data)
 
-export const getPostById = (id) => Api.get(`/posts/${id}`)
-
 export const updatePost = (id, data) => Api.patch(`/posts/${id}`, data)
 
 export default Api

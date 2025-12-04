@@ -101,23 +101,34 @@ export default {
       }
     },
     useUserLocation() {
-      if ('geolocation' in navigator) {
-        this.isLoadingLocation = true
-
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            this.latitude = position.coords.latitude
-            this.longitude = position.coords.longitude
-            this.isLoadingLocation = false
-          },
-          (error) => {
-            this.isLoadingLocation = false
-            this.errorMessage = `Error: ${error.message}`
-          }
-        )
-      } else {
+      if (!('geolocation' in navigator)) {
         this.errorMessage = 'Geolocation is not supported by your browser.'
+        return
       }
+      this.isLoadingLocation = true
+      const timeout = setTimeout(() => {
+        this.isLoadingLocation = false
+        console.warn('Geolocation request timed out.')
+      }, 8000)
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          clearTimeout(timeout)
+          this.latitude = position.coords.latitude
+          this.longitude = position.coords.longitude
+          this.isLoadingLocation = false
+        },
+        (error) => {
+          clearTimeout(timeout)
+          this.errorMessage = `Error: ${error.message}`
+          this.isLoadingLocation = false
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 7000,
+          maximumAge: 0
+        }
+      )
     },
     async saveEdit() {
       try {
@@ -153,5 +164,11 @@ export default {
   gap: 1rem;
   margin: auto;
   padding: 1rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
 }
 </style>
