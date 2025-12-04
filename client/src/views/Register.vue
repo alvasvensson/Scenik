@@ -41,36 +41,39 @@ export default {
         username: this.username,
         display_name: this.display_name,
         password: this.password
-      }).then(response => {
-        console.log('User created:', response.status)
-        if (response.status === 201) {
-          this.errorMessage = ''
-          this.$router.push('/login')
-        }
-      }).catch(error => {
-        this.errorMessage = error.response?.data?.message + '. Please try again.' || 'Registration failed. Please try again.'
-        console.log('Error', error)
       })
+        .then((response) => {
+          console.log('User created:', response.status)
+          if (response.status === 201) {
+            this.errorMessage = ''
+            this.$router.push('/login')
+          }
+        })
+        .catch((error) => {
+          this.errorMessage =
+            error.response?.data?.message + '. Please try again.' ||
+            'Registration failed. Please try again.'
+          console.log('Error', error)
+        })
     }
   }
 }
 </script>
 
 <style>
-
 .page {
-    background-color: #c7d8ff;
-    width:100%;
-    height: 100vh;
-    padding-top: 60px;
-    text-align: center;
+  background-color: #c7d8ff;
+  width: 100%;
+  height: 100vh;
+  padding-top: 60px;
+  text-align: center;
 }
 
 .page-title {
   text-align: center;
   margin-bottom: 20px;
   font-size: 64px;
-  font-family: "Franklin Gothic Medium", Arial, sans-serif;
+  font-family: 'Franklin Gothic Medium', Arial, sans-serif;
   color: black;
 }
 
@@ -80,12 +83,12 @@ export default {
   padding: 50px;
   border-radius: 20px;
   border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   margin: 10px auto;
 }
 
 h1 {
-  font-family: "Franklin Gothic Medium", Arial, sans-serif;
+  font-family: 'Franklin Gothic Medium', Arial, sans-serif;
   margin-bottom: 20px;
 }
 
@@ -105,7 +108,7 @@ input {
 }
 
 .register-button {
-    margin-top: 15px;
+  margin-top: 15px;
 }
 
 button:hover {
@@ -131,5 +134,4 @@ button:hover {
   color: red;
   margin-top: 10px;
 }
-
 </style>
