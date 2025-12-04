@@ -6,18 +6,10 @@
       <input v-model="title" type="text" />
       <p>Description</p>
       <textarea v-model="description"></textarea>
-      <p>Location (Longitude, Latitude)</p>
-      <div class="coords">
-        <input v-model="longitude" type="text" />
-        <input v-model="latitude" type="text" />
-        <button
-          class="current-location"
-          :disabled="isLoadingLocation"
-          @click="useUserLocation"
-        >
-          {{ isLoadingLocation ? 'Locating...' : 'Use current location' }}
-        </button>
-      </div>
+      <LocationPicker
+        v-model="this.location"
+        label="Location (Longitude, Latitude)"
+      />
 
       <p>Tags</p>
       <Multiselect
@@ -47,10 +39,12 @@
 
 <script>
 import Multiselect from '@vueform/multiselect'
+import LocationPicker from '../components/LocationPicker.vue'
 import { getPostById, updatePost, getAllTags } from '../Api'
 export default {
   components: {
-    Multiselect
+    Multiselect,
+    LocationPicker
   },
   data() {
     return {
@@ -59,10 +53,11 @@ export default {
       title: '',
       description: '',
       selectedTags: [],
-      longitude: '',
-      latitude: '',
-      availableTags: [],
-      isLoadingLocation: false
+      location: {
+        longitude: '',
+        latitude: ''
+      },
+      availableTags: []
     }
   },
   async mounted() {
@@ -96,44 +91,15 @@ export default {
         }
         this.title = post.title
         this.description = post.description
-        this.longitude = post.location.coordinates[0]
-        this.latitude = post.location.coordinates[1]
+        this.location.longitude = post.location.coordinates[0]
+        this.location.latitude = post.location.coordinates[1]
         this.selectedTags = post.tags.map((tag) => tag.id)
         this.isLoading = false
       } catch (err) {
         console.error('Error loading post:', err)
       }
     },
-    useUserLocation() {
-      if (!('geolocation' in navigator)) {
-        this.errorMessage = 'Geolocation is not supported by your browser.'
-        return
-      }
-      this.isLoadingLocation = true
-      const timeout = setTimeout(() => {
-        this.isLoadingLocation = false
-        console.warn('Geolocation request timed out.')
-      }, 8000)
 
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          clearTimeout(timeout)
-          this.latitude = position.coords.latitude
-          this.longitude = position.coords.longitude
-          this.isLoadingLocation = false
-        },
-        (error) => {
-          clearTimeout(timeout)
-          this.errorMessage = `Error: ${error.message}`
-          this.isLoadingLocation = false
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 7000,
-          maximumAge: 0
-        }
-      )
-    },
     async saveEdit() {
       try {
         await updatePost(this.postId, {
@@ -143,8 +109,8 @@ export default {
           location: {
             type: 'Point',
             coordinates: [
-              Number(this.longitude) || 0,
-              Number(this.latitude) || 0
+              Number(this.location.longitude) || 0,
+              Number(this.location.latitude) || 0
             ]
           }
         })

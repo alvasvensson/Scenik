@@ -21,29 +21,7 @@
       placeholder="Description"
       required
     ></textarea>
-    <div class="coords">
-      <input
-        v-model="longitude"
-        type="text"
-        name="longitude"
-        placeholder="Longitude"
-        required
-      />
-      <input
-        v-model="latitude"
-        type="text"
-        name="latitude"
-        placeholder="Latitude"
-        required
-      />
-      <button
-        class="current-location"
-        :disabled="isLoadingLocation"
-        @click="useUserLocation"
-      >
-        {{ isLoadingLocation ? 'Locating...' : 'Use current location' }}
-      </button>
-    </div>
+    <LocationPicker v-model="location" />
     <Multiselect
       v-model="selectedTags"
       :options="
@@ -65,18 +43,20 @@
 
 <script>
 import Multiselect from '@vueform/multiselect'
+import LocationPicker from '@/components/LocationPicker.vue'
 import { sendPost, getAllTags } from '../Api'
 export default {
-  components: { Multiselect },
+  components: { Multiselect, LocationPicker },
   data() {
     return {
       availableTags: [],
       selectedTags: [],
       title: '',
       description: '',
-      longitude: '',
-      latitude: '',
-      isLoadingLocation: false,
+      location: {
+        latitude: null,
+        longitude: null
+      },
       isSubmitting: false,
       errorMessage: '',
       success: false
@@ -90,13 +70,17 @@ export default {
       if (this.isSubmitting) return
       this.isSubmitting = true
       try {
+        if (!this.location.latitude || !this.location.longitude) {
+          throw new Error('Location not selected')
+        }
+        const formattedLocation = {
+          type: 'Point',
+          coordinates: [this.location.longitude, this.location.latitude]
+        }
         sendPost({
           title: this.title,
           description: this.description,
-          location: {
-            type: 'Point',
-            coordinates: [Number(this.longitude), Number(this.latitude)]
-          },
+          location: formattedLocation,
           tags: this.selectedTags
         })
         this.success = true
@@ -110,10 +94,8 @@ export default {
     resetForm() {
       this.title = ''
       this.description = ''
-      this.longitude = ''
-      this.latitude = ''
+      this.location = { latitude: null, longitude: null }
       this.selectedTags = []
-
       this.success = false
     },
     goToDiscovery() {
@@ -125,25 +107,6 @@ export default {
         this.availableTags = res.data._embedded?.tags ?? []
       } catch (err) {
         console.error('fetchTags error', err)
-      }
-    },
-    useUserLocation() {
-      if ('geolocation' in navigator) {
-        this.isLoadingLocation = true
-
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            this.latitude = position.coords.latitude
-            this.longitude = position.coords.longitude
-            this.isLoadingLocation = false
-          },
-          (error) => {
-            this.isLoadingLocation = false
-            this.errorMessage = `Error: ${error.message}`
-          }
-        )
-      } else {
-        this.errorMessage = 'Geolocation is not supported by your browser.'
       }
     }
   }
@@ -158,9 +121,5 @@ export default {
   padding-top: 30px;
   padding-left: 50px;
   padding-right: 50px;
-}
-.coords {
-  display: flex;
-  gap: 10px;
 }
 </style>
