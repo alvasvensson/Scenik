@@ -57,7 +57,7 @@ import {
   getNearbyPosts,
   addComment,
   getPostById,
-  likePost // Added import
+  likePost
 } from '../Api'
 import AddCommentModal from '../components/AddCommentModal.vue'
 import PostCard from '../components/PostCard.vue'
@@ -88,7 +88,8 @@ export default {
       locationErrorMessage: null,
       isLoadingLocation: false,
       searchQuery: '',
-      showAddCommentModal: false
+      showAddCommentModal: false,
+      currentUserId: localStorage.getItem('userId') || null
     }
   },
 
@@ -202,31 +203,21 @@ export default {
       this.showAddCommentModal = true
     },
 
-    // --- Like Logic (New) ---
     async handleLikePost() {
       if (!this.selectedPost) return
 
-      // Authentication Check
-      const token = localStorage.getItem('token')
-      if (!token) {
-        window.location.href = '/login'
-        return
-      }
-
       const postId = this.selectedPost.id || this.selectedPost._id
-
-      // Optimistic UI Update: Toggle immediately for better UX
       const wasLiked = this.selectedPost.isLiked
+
       this.selectedPost.isLiked = !wasLiked
       this.selectedPost.likes += wasLiked ? -1 : 1
 
       try {
         await likePost(postId)
-        // Note: You can call fetchSelectedPost(postId) here if you want to
-        // ensure the count matches the server exactly, but optimistic is usually fine.
+
+        await this.fetchSelectedPost(postId)
       } catch (err) {
-        console.error('Like failed', err)
-        // Revert UI if API call fails
+        // Revert changes if API fails
         this.selectedPost.isLiked = wasLiked
         this.selectedPost.likes += wasLiked ? 1 : -1
         alert('Failed to like post. Please try again.')
@@ -255,6 +246,7 @@ export default {
       try {
         const res = await getPostById(postId)
         const postData = res.data
+
         const fetchedPost = {
           ...postData.properties,
           location: {

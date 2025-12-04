@@ -74,7 +74,7 @@ exports.getAllPosts = async (req, res) => {
         const comments = await Comment.find()
             .populate('user', 'username');
 
-        const geojson = makeGeojson(posts, comments);
+        const geojson = makeGeojson(req.user.id, posts, comments);
 
         return res.json(geojson);
 
@@ -110,7 +110,7 @@ exports.getNearbyPosts = async (req, res) => {
         const comments = await Comment.find()
             .populate('user', 'username');
 
-        res.json(makeGeojson(posts, comments));
+        res.json(makeGeojson(req.user.id, posts, comments));
     } catch (err) {
         return handleControllerError(err, res);
     }
@@ -140,6 +140,7 @@ exports.getPostById = async (req, res) => {
                 made_by: post.made_by?.username,
                 images: post.images,
                 likes: post.likes,
+                isLiked: post.liked_by.includes(req.user.id)? true : false,
                 tags: post.tags,
                 createdAt: post.createdAt,
                 updatedAt: post.updatedAt,
@@ -212,17 +213,24 @@ exports.likePost = async (req, res) => {
         const post = await Post.findById(req.params.id);
         if (!post) return res.status(404).json({ message: "Post not found" });
         if (post.liked_by.includes(req.user.id)) {
-            return res.status(400).json({ message: "User already liked this post" });
+            likeIndex = post.liked_by.indexOf(req.user.id);
+            post.liked_by.splice(likeIndex, 1);
+
+            res.json({
+                message: "Post unliked",
+                likes: post.likes
+            });
         }
+        else {
+            post.liked_by.push(req.user.id);
+            post.likes = post.liked_by.length;
+            await post.save();
 
-        post.liked_by.push(req.user.id);
-        post.likes = post.liked_by.length;
-        await post.save();
-
-        res.json({
-            message: "Post liked",
-            likes: post.likes
-        });
+            res.json({
+                message: "Post liked",
+                likes: post.likes
+            });
+        }
     } catch (err) {
         return handleControllerError(err, res);
     }
@@ -365,7 +373,7 @@ function handleControllerError(err, res) {
 
 
 // Build a GeoJSON FeatureCollection
-function makeGeojson (posts, comments) {
+function makeGeojson (userId, posts, comments) {
     const geojson = {
         type: "FeatureCollection",
         features: posts.map(post => {
@@ -384,6 +392,7 @@ function makeGeojson (posts, comments) {
                     made_by: post.made_by,
                     images: post.images,
                     likes: post.likes,
+                    isLiked: post.liked_by.includes(userId)? true : false,
                     tags: post.tags,
                     createdAt: post.createdAt,
                     updatedAt: post.updatedAt,

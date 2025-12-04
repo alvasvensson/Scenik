@@ -83,10 +83,8 @@ export default {
     }
   },
   computed: {
-    // Determines which heart icon to show
     likedIconClass() {
-      // Assuming 'post.isLiked' is a boolean from your API
-      // If your API uses a different field (e.g., liked_by_me), change it here.
+      // The parent (Discovery.vue) has already calculated 'isLiked'
       return this.post.isLiked ? 'pi-heart-fill liked-color' : 'pi-heart'
     }
   },
