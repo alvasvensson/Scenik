@@ -108,7 +108,7 @@ exports.getUserById = async (req, res) => {
     return res.json(user);
 
   } catch (err) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: err.message });
   }
 };
 
