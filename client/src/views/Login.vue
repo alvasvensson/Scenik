@@ -1,37 +1,23 @@
 <template>
-    <div class="page">
-        <h1 class="page-title">SCENIK</h1>
-        <div class="login-card">
-        <div>
-            <h2>LOGIN</h2>
-            <label>Username</label>
-            <input v-model="username" type="text"/>
-            <label>Password</label>
-            <input v-model="password" type="password" placeholder="Enter password"/>
-        </div>
-        <div class="login-button">
-            <button @click="authencateUser">LOG IN</button>
-            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-            <p class="register-text">New User? <a href="/register">Register here</a></p>
-        </div>
-        </div>
-    </div>
+  <div class="page">
     <h1 class="page-title">SCENIK</h1>
+
     <div class="login-card">
       <div>
         <h2>LOGIN</h2>
+
         <label>Username</label>
         <input v-model="username" type="text" />
+
         <label>Password</label>
-        <input
-          v-model="password"
-          type="password"
-          placeholder="Enter password"
-        />
+        <input v-model="password" type="password" placeholder="Enter password" />
       </div>
+
       <div class="login-button">
         <button @click="authencateUser">LOG IN</button>
+
         <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+
         <p class="register-text">
           New User? <a href="/register">Register here</a>
         </p>
