@@ -18,6 +18,15 @@ export const getAllTags = () => Api.get('/tags')
 
 export const getNearbyPosts = (params = {}) => Api.get('/posts/near', { params })
 
+// add access token to request
+Api.interceptors.request.use(config => {
+  const token = localStorage.getItem('token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
 export const addComment = (postId, text) => Api.post(`/posts/${postId}/comments`, { text })
 
 export const getPostById = (postId) => Api.get(`/posts/${postId}`)
@@ -29,5 +38,22 @@ export const likePost = (postId) => Api.post(`/posts/${postId}/liked_by`)
 export const updatePost = (id, data) => Api.patch(`/posts/${id}`, data)
 
 export const deletePost = (id) => Api.delete(`/posts/${id}`)
+
+// check response
+Api.interceptors.response.use(
+  response => {
+    return response
+  },
+  error => {
+    if (error.response.status === 401) {
+      alert('Please log in')
+      localStorage.removeItem('token')
+      localStorage.removeItem('userId')
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  }
+)
+
 
 export default Api

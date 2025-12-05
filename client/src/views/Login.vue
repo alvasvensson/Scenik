@@ -1,24 +1,23 @@
 <template>
   <div class="page">
-    <div id="nav">
-      <router-link to="/">Home</router-link>
-    </div>
     <h1 class="page-title">SCENIK</h1>
+
     <div class="login-card">
       <div>
         <h2>LOGIN</h2>
+
         <label>Username</label>
         <input v-model="username" type="text" />
+
         <label>Password</label>
-        <input
-          v-model="password"
-          type="password"
-          placeholder="Enter password"
-        />
+        <input v-model="password" type="password" placeholder="Enter password" />
       </div>
+
       <div class="login-button">
         <button @click="authencateUser">LOG IN</button>
+
         <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+
         <p class="register-text">
           New User? <a href="/register">Register here</a>
         </p>
@@ -44,6 +43,19 @@ export default {
       await Api.post('/users/login', {
         username: this.username,
         password: this.password
+      }).then(response => {
+        console.log('User logged in ', response.status)
+        if (response.status === 200) {
+          this.errorMessage = ''
+          localStorage.setItem('token', response.data.token)
+
+          localStorage.setItem('userId', response.data.userId)
+          localStorage.setItem('isAdmin', response.data.isAdmin)
+          window.location = '/discovery'
+        }
+      }).catch(error => {
+        this.errorMessage = error.response?.data?.message + '. Please try again.' || 'Login failed. Please try again.'
+        console.log('Error', error)
       })
         .then((response) => {
           console.log('User logged in ', response.status)

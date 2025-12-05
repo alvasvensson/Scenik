@@ -1,32 +1,25 @@
 <template>
-  <div class="page">
-    <div id="nav">
-      <router-link to="/">Home</router-link>
+    <div class="page">
+        <div id="nav">
+        </div>
+        <h1 class="page-title">SCENIK</h1>
+        <div class="card">
+        <div>
+            <h2>REGISTER</h2>
+            <label>Username</label>
+            <input v-model="username" type="text"/>
+            <label>Display Name</label>
+            <input v-model="display_name" type="text"/>
+            <label>Password</label>
+            <input v-model="password" type="password" placeholder="Enter password"/>
+        </div>
+        <div class="register-button">
+            <button @click="createUser">REGISTER</button>
+            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+            <p class="login-text">Have an account? <a href="/login">Login here</a></p>
+        </div>
+        </div>
     </div>
-    <h1 class="page-title">SCENIK</h1>
-    <div class="card">
-      <div>
-        <h2>REGISTER</h2>
-        <label>Username</label>
-        <input v-model="username" type="text" />
-        <label>Display Name</label>
-        <input v-model="display_name" type="text" />
-        <label>Password</label>
-        <input
-          v-model="password"
-          type="password"
-          placeholder="Enter password"
-        />
-      </div>
-      <div class="register-button">
-        <button @click="createUser">REGISTER</button>
-        <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-        <p class="login-text">
-          Have an account? <a href="/login">Login here</a>
-        </p>
-      </div>
-    </div>
-  </div>
 </template>
 
 <script>

@@ -4,8 +4,8 @@
 		"name": "Scenik v2",
 		"description": "Changes from v1:\n\n- Get All Posts and Get Post by Id now instead test for GeoJSON response instead of raw post object.\n    \n- Routing engine endpoint tests added.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "49942506",
-		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942506-61ea6925-6598-4f52-bbf4-1eee40f8b4ab?action=share&source=collection_link&creator=49942506"
+		"_exporter_id": "49942755",
+		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942506-61ea6925-6598-4f52-bbf4-1eee40f8b4ab?action=share&source=collection_link&creator=49942755"
 	},
 	"item": [
 		{
@@ -717,22 +717,6 @@
 								"name"
 							]
 						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get User by Id",
-					"request": {
-						"method": "GET",
-						"header": []
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Account",
-					"request": {
-						"method": "GET",
-						"header": []
 					},
 					"response": []
 				}
@@ -4242,57 +4226,6 @@
 								"v2",
 								"admin",
 								"tags"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete User (Admin)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test('Status 200', function(){ pm.expect(pm.response.code).to.eql(200); });\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"message\");\r",
-									"    pm.expect(body.message).to.be.a(\"string\");\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Message is correct\", function () { pm.expect(pm.response.json().message).to.eql(\"Post deleted successfully (admin)\"); });"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
-							}
-						],
-						"url": {
-							"raw": "{{host}}/api/v2/admin/posts/{{postId}}",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"posts",
-								"{{postId}}"
 							]
 						}
 					},
