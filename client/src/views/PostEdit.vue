@@ -33,6 +33,7 @@
           Save Changes
         </button>
       </div>
+      <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
     </div>
   </div>
 </template>
@@ -40,7 +41,7 @@
 <script>
 import Multiselect from '@vueform/multiselect'
 import LocationPicker from '../components/LocationPicker.vue'
-import { getPostById, updatePost, getAllTags } from '../Api'
+import { getPostById, updatePost, getAllTags, deletePost } from '../Api'
 export default {
   components: {
     Multiselect,
@@ -120,6 +121,19 @@ export default {
         console.error('Update failed:', err)
       }
     },
+    async wantDeletePost() {
+      if (confirm('Are you sure you want to delete this post?')) {
+        await this.deletePost()
+      }
+    },
+    async deletePost() {
+      try {
+        await deletePost(this.postId)
+        this.$router.push('/discovery')
+      } catch (err) {
+        console.error('Delete failed:', err)
+      }
+    },
     cancelEdit() {
       this.$router.push('/discovery')
     }
@@ -148,5 +162,11 @@ export default {
 p {
   margin-top: 1rem;
   margin-bottom: 0rem;
+}
+
+.pi-trash {
+  color: #e23636;
+  cursor: pointer;
+  margin-top: 1rem;
 }
 </style>
