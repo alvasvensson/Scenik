@@ -28,4 +28,6 @@ export const likePost = (postId) => Api.post(`/posts/${postId}/liked_by`)
 
 export const updatePost = (id, data) => Api.patch(`/posts/${id}`, data)
 
+export const deletePost = (id) => Api.delete(`/posts/${id}`)
+
 export default Api
