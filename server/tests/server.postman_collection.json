@@ -719,22 +719,6 @@
 						}
 					},
 					"response": []
-				},
-				{
-					"name": "Get User by Id",
-					"request": {
-						"method": "GET",
-						"header": []
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Account",
-					"request": {
-						"method": "GET",
-						"header": []
-					},
-					"response": []
 				}
 			]
 		},
