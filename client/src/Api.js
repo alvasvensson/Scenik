@@ -37,6 +37,8 @@ export const likePost = (postId) => Api.post(`/posts/${postId}/liked_by`)
 
 export const updatePost = (id, data) => Api.patch(`/posts/${id}`, data)
 
+export const deletePost = (id) => Api.delete(`/posts/${id}`)
+
 // check response
 Api.interceptors.response.use(
   response => {
@@ -52,5 +54,6 @@ Api.interceptors.response.use(
     return Promise.reject(error)
   }
 )
+
 
 export default Api

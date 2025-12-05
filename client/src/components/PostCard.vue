@@ -3,12 +3,6 @@
     <div class="post-header">
       <h3>{{ post.title }}</h3>
       <p class="username">@{{ post.made_by.username }}</p>
-      <button
-        v-if="userId && post.made_by?._id === userId"
-        @click.stop="$emit('edit-post', post)"
-      >
-        Edit
-      </button>
     </div>
 
     <div class="images"></div>
@@ -26,15 +20,23 @@
     </p>
 
     <div class="post-footer">
-      <div class="action-item">
-        <i class="pi action-icon" :class="likedIconClass"></i>
-        <span class="action-count">{{ post.likes }}</span>
+      <div class="left-actions">
+        <div class="action-item">
+          <i class="pi action-icon" :class="likedIconClass"></i>
+          <span class="action-count">{{ post.likes }}</span>
+        </div>
+        <div class="action-item">
+          <i class="pi pi-comments action-icon"></i>
+          <span class="action-count">{{ (post.comments || []).length }}</span>
+        </div>
       </div>
-      <div class="action-item">
+      <div class="right-actions">
         <i
-          class="pi pi-comments action-icon"
-        ></i>
-        <span class="action-count">{{ (post.comments || []).length }}</span>
+          class="pi pi-pencil action-item"
+          v-if="userId && post.made_by?._id === userId"
+          @click.stop="$emit('edit-post', post)"
+        >
+        </i>
       </div>
     </div>
   </div>
@@ -112,6 +114,8 @@ export default {
 .post-footer {
   margin-top: 10px;
   display: flex;
+  flex-direction: row;
+  justify-content: space-between;
   gap: 15px;
   font-size: 14px;
   text-align: left;
@@ -129,9 +133,18 @@ export default {
   cursor: pointer;
   transition: transform 0.2s, color 0.2s;
 }
+.left-actions {
+  display: flex;
+  gap: 15px;
+}
 
 .pi-comments {
   color: #555;
+}
+
+.pi-pencil {
+  color: #555;
+  align-self: right;
 }
 
 .liked-color {
