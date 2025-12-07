@@ -74,10 +74,17 @@ export default {
   methods: {
     initMap() {
       if (this.map) return
+      const southWest = L.latLng(-70, -170)
+      const northEast = L.latLng(84, 176)
+      const maxBoundsValue = L.latLngBounds(southWest, northEast)
 
       this.map = L.map(this.$refs.mapContainer, {
+        maxBounds: maxBoundsValue,
+        maxBoundsViscosity: 1,
+        worldCopyJump: true,
         zoomControl: false,
-        attributionControl: false
+        attributionControl: false,
+        minZoom: 3
       }).setView([48.85, 2.35], 5)
 
       L.tileLayer(
