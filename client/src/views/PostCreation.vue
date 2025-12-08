@@ -77,7 +77,7 @@ export default {
           type: 'Point',
           coordinates: [this.location.longitude, this.location.latitude]
         }
-        sendPost({
+        await sendPost({
           title: this.title,
           description: this.description,
           location: formattedLocation,
