@@ -75,7 +75,7 @@ export default {
     initMap() {
       if (this.map) return
       const southWest = L.latLng(-70, -170)
-      const northEast = L.latLng(84, 176)
+      const northEast = L.latLng(84, 164)
       const maxBoundsValue = L.latLngBounds(southWest, northEast)
 
       this.map = L.map(this.$refs.mapContainer, {
