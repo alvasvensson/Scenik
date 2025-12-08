@@ -3,8 +3,8 @@
     <p>{{ label }}</p>
 
     <div class="coords">
-      <input v-model="localLongitude" type="text" placeholder="Longitude" />
-      <input v-model="localLatitude" type="text" placeholder="Latitude" />
+      <input v-model="localLongitude" type="number" placeholder="Longitude" />
+      <input v-model="localLatitude" type="number" placeholder="Latitude" />
 
       <button
         class="current-location"

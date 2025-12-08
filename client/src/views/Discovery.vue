@@ -1,41 +1,61 @@
 <template>
   <div class="discovery-page">
-    <div class="controls">
-      <input
-        v-model="searchQuery"
-        type="text"
-        placeholder="Search location"
-        class="search-input"
-      />
-
-      <Multiselect
-        v-model="sortOption"
-        :options="sortOptions"
-        placeholder="Sort by"
-        label="label"
-        track-by="value"
-        :searchable="false"
-      />
-
-      <Multiselect
-        v-model="tagFilterOption"
-        :options="availableTags.map((t) => ({ label: t.name, value: t.id }))"
-        placeholder="Filter by tag"
-        label="label"
-        track-by="value"
+    <div class="background-map-wrapper">
+      <PostMap
+        ref="postMap"
+        key="leaflet-fixed-instance"
+        :posts="posts"
+        :show-markers="isMapMode"
+        @node-click="openPost"
       />
     </div>
 
-    <div class="posts-grid">
-      <PostCard
-        v-for="post in posts"
-        :key="post.id"
-        :post="post"
-        :available-tags="availableTags"
-        :user-id="userId"
-        @click="openPost(post)"
-        @edit-post="(post) => $router.push(`/edit-post/${post.id}`)"
-      />
+    <div class="map-tint" :class="{ active: !isMapMode }"></div>
+
+    <div class="content-layer">
+      <div class="controls-bar">
+        <MapToggle v-model="isMapMode" class="toggle-fixed" />
+
+        <div class="filters-group" :class="{ 'disabled-filters': isMapMode }">
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Search location"
+            class="search-input"
+          />
+
+          <Multiselect
+            v-model="sortOption"
+            :options="sortOptions"
+            placeholder="Sort by"
+            label="label"
+            track-by="value"
+            :searchable="false"
+          />
+
+          <Multiselect
+            v-model="tagFilterOption"
+            :options="
+              availableTags.map((t) => ({ label: t.name, value: t.id }))
+            "
+            placeholder="Filter by tag"
+            label="label"
+            track-by="value"
+          />
+        </div>
+      </div>
+
+      <Transition name="fade-grid">
+        <div v-if="!isMapMode" class="posts-grid">
+          <PostCard
+            v-for="post in posts"
+            :key="post.id"
+            :post="post"
+            :available-tags="availableTags"
+            @click="openPost(post)"
+          />
+        </div>
+      </Transition>
     </div>
 
     <PostDetailModal
@@ -64,6 +84,8 @@ import {
 import AddCommentModal from '../components/AddCommentModal.vue'
 import PostCard from '../components/PostCard.vue'
 import PostDetailModal from '../components/PostDetailModal.vue'
+import MapToggle from '../components/MapToggle.vue'
+import PostMap from '../components/PostMap.vue'
 
 export default {
   name: 'Discovery',
@@ -71,12 +93,14 @@ export default {
     Multiselect,
     AddCommentModal,
     PostCard,
-    PostDetailModal
+    PostDetailModal,
+    MapToggle,
+    PostMap
   },
   data() {
     return {
       posts: [],
-      selectedPost: null, // Holds the active post object
+      selectedPost: null,
       sortOption: null,
       tagFilterOption: null,
       sortOptions: [
@@ -91,7 +115,7 @@ export default {
       isLoadingLocation: false,
       searchQuery: '',
       showAddCommentModal: false,
-      userId: localStorage.getItem('userId')
+      isMapMode: true
     }
   },
 
@@ -108,11 +132,44 @@ export default {
     tagFilterOption(newValue) {
       const tagId = newValue ? newValue.value : null
       this.fetchPosts({ tags: tagId })
+    },
+
+    // Watcher to Freeze/Unfreeze Map on mode switch
+    isMapMode(newMode) {
+      if (!this.$refs.postMap) return
+
+      if (newMode) {
+        this.$refs.postMap.unfreezeMap() // Unfreeze on map mode switch
+      } else {
+        this.$refs.postMap.freezeMap() // Freeze on grid mode switch
+      }
+    },
+
+    selectedPost(newVal) {
+      // Only synchronize if we are actually in Map Mode
+      if (!this.isMapMode || !this.$refs.postMap) {
+        return
+      }
+
+      // When newVal is null, the modal has closed, and the layout has stabilized.
+      if (!newVal) {
+        this.$nextTick(() => {
+          // 1. Redraw markers with the latest data (from the 'like' action)
+          this.$refs.postMap.updateMarkers()
+
+          // 2. Force map projection synchronization immediately afterward
+          this.$refs.postMap.unfreezeMap()
+        })
+      } else {
+        // The modal just opened, causing a layout shift. Synchronize the map size immediately.
+        this.$nextTick(() => {
+          this.$refs.postMap.unfreezeMap()
+        })
+      }
     }
   },
 
   methods: {
-    // --- Data Fetching ---
     async fetchTags() {
       try {
         const res = await getAllTags()
@@ -134,7 +191,6 @@ export default {
     async fetchPosts(params = {}) {
       try {
         const p = { ...params }
-        // Handle sort logic
         if (this.sortOption) {
           switch (this.sortOption.value) {
             case 'likes-desc':
@@ -153,7 +209,6 @@ export default {
           }
         }
 
-        // Handle Tag Logic
         const tagValue =
           this.tagFilterOption?.value || this.tagFilterOption?.label
         if (tagValue) p.tags = tagValue
@@ -170,7 +225,6 @@ export default {
       }
     },
 
-    // Helper to map GeoJSON to flat objects
     normalizeAndSetPosts(res) {
       this.posts = res.data.features.map((f) => ({
         ...f.properties,
@@ -185,7 +239,6 @@ export default {
       this.fetchPosts()
     },
 
-    // --- Modal Logic ---
     openPost(post) {
       this.selectedPost = post
       this.showAddCommentModal = false
@@ -199,7 +252,7 @@ export default {
     onAddCommentClick() {
       const token = localStorage.getItem('token')
       if (!token) {
-        window.location.href = '/login'
+        this.$router.push('/login')
         return
       }
       this.showAddCommentModal = true
@@ -216,24 +269,20 @@ export default {
 
       try {
         await likePost(postId)
-
         await this.fetchSelectedPost(postId)
       } catch (err) {
-        // Revert changes if API fails
         this.selectedPost.isLiked = wasLiked
         this.selectedPost.likes += wasLiked ? 1 : -1
         alert('Failed to like post. Please try again.')
       }
     },
 
-    // --- Comment Logic ---
     async handleAddComment(text) {
       if (!this.selectedPost) return
       const postId = this.selectedPost.id || this.selectedPost._id
 
       try {
         await addComment(postId, text)
-        // Refresh the single post to get the new comment with correct user data
         await this.fetchSelectedPost(postId)
       } catch (err) {
         console.error('Failed to add comment', err)
@@ -263,7 +312,7 @@ export default {
         )
 
         if (idx !== -1) {
-          this.posts.splice(idx, 1, fetchedPost)
+          this.posts[idx] = fetchedPost
           this.selectedPost = this.posts[idx]
         }
       } catch (err) {
@@ -271,7 +320,6 @@ export default {
       }
     },
 
-    // --- Location Logic ---
     getGeoLocation() {
       if ('geolocation' in navigator) {
         this.isLoadingLocation = true
@@ -296,34 +344,118 @@ export default {
 </script>
 
 <style scoped>
+/* 1. Base Page Layout */
 .discovery-page {
-  padding: 30px;
-  max-width: 1600px;
-  margin: auto;
+  position: relative;
+  width: 100%;
+  height: 100vh; /* Full viewport height */
+  overflow: hidden; /* Prevent body scroll, we scroll content-layer instead */
 }
-.controls {
+
+/* 2. Background Map */
+.background-map-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* 3. Tint Overlay */
+.map-tint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.6);
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.map-tint.active {
+  opacity: 1;
+}
+
+/* 4. Content Layer (Holds Grid + Controls) */
+.content-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  overflow-y: auto; /* Allow scrolling for the grid */
+  pointer-events: none; /* Let clicks fall through to the map */
+}
+
+/* 5. Controls Bar */
+.controls-bar {
+  position: sticky;
+  top: 20px;
+  width: 90%;
+  max-width: 1600px;
+  margin: 20px auto;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  pointer-events: auto; /* Re-enable clicks for controls */
+  z-index: 10;
+}
+
+/* Filter Group Styling */
+.filters-group {
   display: flex;
   gap: 15px;
-  align-items: center;
-  margin-bottom: 25px;
+  flex: 1;
+  transition: opacity 0.3s, filter 0.3s;
 }
+
+/* Greyed out state for filters */
+.disabled-filters {
+  opacity: 0.5;
+  pointer-events: none; /* Make unclickable */
+  filter: grayscale(100%);
+}
+
 .search-input {
   flex: 1;
   padding: 10px 15px;
   border-radius: 50px;
   border: 1px solid #ccc;
   background: #f5f5f5;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
+
+/* 6. Grid Styling */
 .posts-grid {
-  margin-top: 20px;
+  width: 90%;
+  max-width: 1600px;
+  margin: 0 auto 50px auto;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 25px;
+  pointer-events: auto; /* Re-enable clicks for the post cards */
 }
 
-/* Multiselect specific styling overrides if needed */
+/* Transition for Grid */
+.fade-grid-enter-active,
+.fade-grid-leave-active {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.fade-grid-enter-from,
+.fade-grid-leave-to {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* Multiselect override for visibility */
 .multiselect {
   width: 180px;
   font-size: 14px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 </style>
