@@ -36,12 +36,13 @@
           <Multiselect
             v-model="tagFilterOption"
             :options="
-              availableTags.map((t) => ({ label: t.name, value: t.id }))
+              availableTags.map((t) => ({ label: t.name, value: t.id, link: t.link }))
             "
-            placeholder="Filter by tag"
-            label="label"
-            track-by="value"
-          />
+            placeholder= "Filter by tag"
+            label= "label"
+            track-by= "value"
+          >
+          </Multiselect>
         </div>
       </div>
 
@@ -173,7 +174,12 @@ export default {
     async fetchTags() {
       try {
         const res = await getAllTags()
-        this.availableTags = res.data._embedded?.tags || res.data || []
+        const tags = res.data._embedded?.tags || res.data || []
+
+        this.availableTags = tags.map(tag => ({
+          ...tag,
+          link: tag._links?.self?.href || null
+        }))
       } catch (err) {
         console.error('fetchTags error', err)
       }
