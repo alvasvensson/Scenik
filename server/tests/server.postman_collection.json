@@ -719,6 +719,250 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Get User by Id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200\", function () {\r",
+									"    pm.expect(pm.response.code).to.eql(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const user = pm.response.json();\r",
+									"\r",
+									"    pm.expect(user).to.have.property(\"_id\");\r",
+									"    pm.expect(user._id).to.be.a(\"string\");\r",
+									"\r",
+									"    pm.expect(user).to.have.property(\"username\");\r",
+									"    pm.expect(user.username).to.be.a(\"string\");\r",
+									"\r",
+									"    pm.expect(user).to.have.property(\"display_name\");\r",
+									"    pm.expect(user.display_name).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Correct user returned\", function () {\r",
+									"    const user = pm.response.json();\r",
+									"    pm.expect(user._id).to.eql(pm.environment.get(\"userId\"));\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{host}}/api/v2/users/{{userId}}",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"users",
+								"{{userId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Account",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200', function(){ pm.expect(pm.response.code).to.eql(200); });\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response message is correct\", function () { pm.expect(pm.response.json().message).to.equal(\"Account deleted successfully\"); });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{userToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{host}}/api/v2/users/{{userId}}",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"users",
+								"{{userId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create User Copy",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201',()=>{pm.response.to.have.status(201);});",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"username\");",
+									"    pm.expect(body.username).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"id\");",
+									"    pm.expect(body.id).to.be.a(\"string\")",
+									"    pm.expect(body).to.have.property(\"display_name\");",
+									"    pm.expect(body.display_name).to.be.a(\"string\")",
+									"});",
+									"",
+									"const userData = pm.response.json();",
+									"pm.environment.set('userId', userData.id);",
+									"",
+									"pm.test('Response contains correct username',()=>{pm.expect(pm.response.json().username).to.eql(\"testuser\");});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"testuser\",\n  \"display_name\": \"tester\",\n  \"password\": \"mypassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/users",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login User Copy",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200', function() { pm.response.to.have.status(200); });",
+									"",
+									"pm.test(\"Response is valid JSON\", function () {",
+									"    pm.response.to.be.json;",
+									"});",
+									"",
+									"pm.test(\"Response has correct JSON structure\", function () {",
+									"    const body = pm.response.json();",
+									"    pm.expect(body).to.have.property(\"token\");",
+									"    pm.expect(body.token).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"message\");",
+									"    pm.expect(body.message).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"userId\");",
+									"    pm.expect(body.userId).to.be.a(\"string\");",
+									"    pm.expect(body).to.have.property(\"isAdmin\");",
+									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");",
+									"});",
+									"",
+									"const loginData = pm.response.json();",
+									"pm.environment.set('userToken', loginData.token);",
+									"",
+									"pm.test('Response has correct userId', function() { pm.expect(loginData.userId).to.eql(pm.environment.get(\"userId\")); });"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"mypassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/users/login",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"users",
+								"login"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		},
