@@ -21,7 +21,7 @@ exports.createPost = async (req, res) => {
             !Array.isArray(location.coordinates) ||
             location.coordinates.length !== 2 ||
             !location.coordinates.every(coord => typeof coord === "number")
-            ) {
+        ) {
             return res.status(400).json({ message: "Invalid location format" });
         }
 
@@ -96,9 +96,9 @@ exports.getNearbyPosts = async (req, res) => {
         const posts = await Post.find({
             location: {
                 $near: {
-                    $geometry: { 
+                    $geometry: {
                         type: "Point",
-                        coordinates: [parseFloat(lon), parseFloat(lat)] 
+                        coordinates: [parseFloat(lon), parseFloat(lat)]
                     },
                     $maxDistance: parseInt(maxDistance)
                 }
@@ -131,7 +131,7 @@ exports.getPostById = async (req, res) => {
             type: "Feature",
             geometry: {
                 type: "Point",
-            coordinates: post.location.coordinates
+                coordinates: post.location.coordinates
             },
             properties: {
                 id: post._id,
@@ -140,7 +140,7 @@ exports.getPostById = async (req, res) => {
                 made_by: post.made_by,
                 images: post.images,
                 likes: post.likes,
-                isLiked: post.liked_by.includes(req.user.id)? true : false,
+                isLiked: post.liked_by.includes(req.user.id) ? true : false,
                 tags: post.tags,
                 createdAt: post.createdAt,
                 updatedAt: post.updatedAt,
@@ -165,7 +165,7 @@ exports.updatePost = async (req, res) => {
             return res.status(403).json({ message: "Not allowed to edit this post" });
         }
 
-        const allowedUpdates = ['title', 'description', 'location', 'images'];
+        const allowedUpdates = ['title', 'description', 'location', 'tags', 'images'];
         const filteredUpdates = {};
         let hasUpdates = false;
         for (let key of allowedUpdates) {
@@ -375,7 +375,7 @@ function handleControllerError(err, res) {
 
 
 // Build a GeoJSON FeatureCollection
-function makeGeojson (userId, posts, comments) {
+function makeGeojson(userId, posts, comments) {
     const geojson = {
         type: "FeatureCollection",
         features: posts.map(post => {
@@ -394,7 +394,7 @@ function makeGeojson (userId, posts, comments) {
                     made_by: post.made_by,
                     images: post.images,
                     likes: post.likes,
-                    isLiked: post.liked_by.includes(userId)? true : false,
+                    isLiked: post.liked_by.includes(userId) ? true : false,
                     tags: post.tags,
                     createdAt: post.createdAt,
                     updatedAt: post.updatedAt,

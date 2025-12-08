@@ -52,7 +52,9 @@
             :key="post.id"
             :post="post"
             :available-tags="availableTags"
+            :user-id="userId"
             @click="openPost(post)"
+            @edit-post="(post) => $router.push(`/edit-post/${post.id}`)"
           />
         </div>
       </Transition>
@@ -104,7 +106,7 @@ export default {
       sortOption: null,
       tagFilterOption: null,
       sortOptions: [
-        { label: 'Most Liked', value: 'likes-desc' },
+        { label: 'Most Liked', value: 'likes' },
         { label: 'Closest', value: 'distance' },
         { label: 'Newest', value: 'newest' }
       ],
@@ -115,6 +117,7 @@ export default {
       isLoadingLocation: false,
       searchQuery: '',
       showAddCommentModal: false,
+      userId: localStorage.getItem('userId'),
       isMapMode: true
     }
   },
@@ -130,8 +133,7 @@ export default {
       this.onControlsChanged()
     },
     tagFilterOption(newValue) {
-      const tagId = newValue ? newValue.value : null
-      this.fetchPosts({ tags: tagId })
+      this.fetchPosts()
     },
 
     // Watcher to Freeze/Unfreeze Map on mode switch
@@ -191,9 +193,13 @@ export default {
     async fetchPosts(params = {}) {
       try {
         const p = { ...params }
-        if (this.sortOption) {
-          switch (this.sortOption.value) {
-            case 'likes-desc':
+        const sortVal =
+          this.sortOption && typeof this.sortOption === 'object'
+            ? this.sortOption.value
+            : this.sortOption
+        if (sortVal) {
+          switch (sortVal) {
+            case 'likes':
               p.sort = '-likes'
               break
             case 'newest':
@@ -201,16 +207,21 @@ export default {
               break
             case 'distance':
               p.sort = 'distance'
-              p.lat = this.userLatitude
-              p.lng = this.userLongitude
+              if (this.userLatitude && this.userLongitude) {
+                p.lat = this.userLatitude
+                p.lon = this.userLongitude
+              } else {
+                console.warn('Distance sort selected but user location unknown')
+              }
               break
             default:
-              p.sort = this.sortOption.value
+              p.sort = sortVal
           }
         }
-
         const tagValue =
-          this.tagFilterOption?.value || this.tagFilterOption?.label
+          this.tagFilterOption && typeof this.tagFilterOption !== 'object'
+            ? this.tagFilterOption // This is the ID/Value when track-by is used
+            : this.tagFilterOption?.value || this.tagFilterOption?.label
         if (tagValue) p.tags = tagValue
 
         let res = null
@@ -220,13 +231,16 @@ export default {
           res = await getPosts(p)
         }
         this.normalizeAndSetPosts(res)
+        console.log('fetchPosts() will send params:', p)
       } catch (err) {
         console.error('fetchPosts error', err)
       }
     },
 
     normalizeAndSetPosts(res) {
-      this.posts = res.data.features.map((f) => ({
+      const features = res?.data?.features || []
+
+      this.posts = features.map((f) => ({
         ...f.properties,
         location: {
           type: f.geometry.type,
