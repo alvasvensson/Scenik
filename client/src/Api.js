@@ -12,20 +12,12 @@ Api.interceptors.request.use(config => {
   }
   return config
 })
+
 export const getPosts = (params = {}) => Api.get('/posts', { params })
 
 export const getAllTags = () => Api.get('/tags')
 
 export const getNearbyPosts = (params = {}) => Api.get('/posts/near', { params })
-
-// add access token to request
-Api.interceptors.request.use(config => {
-  const token = localStorage.getItem('token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-})
 
 export const addComment = (postId, text) => Api.post(`/posts/${postId}/comments`, { text })
 
@@ -38,6 +30,18 @@ export const likePost = (postId) => Api.post(`/posts/${postId}/liked_by`)
 export const updatePost = (id, data) => Api.patch(`/posts/${id}`, data)
 
 export const deletePost = (id) => Api.delete(`/posts/${id}`)
+
+export const updateDisplayName = (userId, payload) => Api.patch(`/users/${userId}/name`, payload)
+
+export const getUserById = (userId) => Api.get(`/users/${userId}`)
+
+export const updatePassword = (userId, payload) => Api.patch(`/users/${userId}/password`, payload)
+
+export const deleteUser = (userId) => Api.delete(`/users/${userId}`)
+
+export const createAccount = (data) => Api.post('/users', data)
+
+export const sendUser = (data) => Api.post('/users/login', data)
 
 // check response
 Api.interceptors.response.use(
@@ -54,6 +58,5 @@ Api.interceptors.response.use(
     return Promise.reject(error)
   }
 )
-
 
 export default Api
