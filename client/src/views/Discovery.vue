@@ -130,7 +130,7 @@ export default {
 
   watch: {
     sortOption() {
-      this.onControlsChanged()
+      this.fetchPosts()
     },
     tagFilterOption(newValue) {
       this.fetchPosts()
@@ -210,8 +210,12 @@ export default {
               if (this.userLatitude && this.userLongitude) {
                 p.lat = this.userLatitude
                 p.lon = this.userLongitude
-              } else {
-                console.warn('Distance sort selected but user location unknown')
+              } else if (!this.isLoadingLocation) {
+                alert(
+                  'Cannot sort by distance without location. Please enable location services and try again.'
+                )
+                p.sort = null
+                this.sortOption = null
               }
               break
             default:
@@ -247,10 +251,6 @@ export default {
           coordinates: f.geometry.coordinates
         }
       }))
-    },
-
-    onControlsChanged() {
-      this.fetchPosts()
     },
 
     openPost(post) {
