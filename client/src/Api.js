@@ -43,6 +43,8 @@ export const createAccount = (data) => Api.post('/users', data)
 
 export const sendUser = (data) => Api.post('/users/login', data)
 
+export const getTagById = (tagId) => Api.get(`/tags/${tagId}`)
+
 // check response
 Api.interceptors.response.use(
   response => {

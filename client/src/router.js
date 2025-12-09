@@ -7,6 +7,7 @@ import Discovery from './views/Discovery.vue'
 import Account from './views/Account.vue'
 import PostCreation from './views/PostCreation.vue'
 import PostEdit from './views/PostEdit.vue'
+import Tag from './views/TagPopup.vue'
 
 const routes = [
   { path: '/', name: 'home', component: Home },
@@ -16,8 +17,8 @@ const routes = [
   { path: '/create-post', name: 'post-creation', component: PostCreation },
   { path: '/edit-post/:id', name: 'post-edit', component: PostEdit },
   { path: '/discovery', name: 'discovery', component: Discovery },
-  { path: '/account', name: 'account', component: Account }
-
+  { path: '/account', name: 'account', component: Account },
+  { path: '/tags/:id', name: 'tag', component: Tag }
 ]
 
 const router = createRouter({
