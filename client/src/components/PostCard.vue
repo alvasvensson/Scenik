@@ -137,6 +137,10 @@ export default {
   display: flex;
   gap: 15px;
 }
+.right-actions {
+  display: flex;
+  gap: 15px;
+}
 
 .pi-comments {
   color: #555;

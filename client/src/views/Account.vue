@@ -6,7 +6,7 @@
             <p><strong>Username:</strong> {{ user.username }}</p>
             <p><strong>Display Name:</strong>{{ user.display_name }}</p>
 
-            <button class="edit-btn" @click="editing = true">
+            <button class="edit-btn" @click="startEditing">
                 Edit Account Details
             </button>
         </div>
@@ -17,12 +17,17 @@
                 <input v-model="form.display_name" type="text">
             </label>
             <label>
+                Old Password:
+                <input v-model="form.oldPassword" type="password">
+            </label>
+            <label>
                 New Password:
-                <input v-model="form.password" type="password">
+                <input v-model="form.newPassword" type="password">
             </label>
 
             <div class="buttons">
-                <button @click="saveChanges">Save</button>
+                <button @click="saveDisplayName">Save Display Name</button>
+                <button @click="savePassword">Save Password</button>
                 <button @click="cancelEdit">Cancel</button>
                 <button @click="deleteAccount">Delete Account</button>
             </div>
@@ -33,24 +38,39 @@
 </template>
 
 <script setup>
-import { Api } from '@/Api'
 import { ref, onMounted } from 'vue'
+import {
+  getUserById,
+  updateDisplayName,
+  updatePassword,
+  deleteUser
+} from '../Api'
 
 const user = ref({})
 const form = ref({
   username: '',
   display_name: '',
-  password: ''
+  oldPassword: '',
+  newPassword: ''
 })
 
 const editing = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 
+function startEditing() {
+  editing.value = true
+
+  form.value.oldPassword = ''
+  form.value.newPassword = ''
+  successMessage.value = ''
+  errorMessage.value = ''
+}
+
 async function loadUser() {
   try {
     const userId = localStorage.getItem('userId')
-    const res = await Api.get(`/users/${userId}`)
+    const res = await getUserById(userId)
 
     user.value = res.data
 
@@ -61,7 +81,8 @@ async function loadUser() {
   }
 }
 
-async function saveChanges() {
+async function saveDisplayName() {
+  const userId = user.value._id || user.value.id
   errorMessage.value = ''
   successMessage.value = ''
 
@@ -70,18 +91,44 @@ async function saveChanges() {
       display_name: form.value.display_name
     }
 
-    // only save a new password if user types one
-    if (form.value.password && form.value.password.trim() !== '') {
-      payload.password = form.value.password
-    }
-
-    const res = await Api.put('users/userId', payload)
+    const res = await updateDisplayName(userId, payload)
     successMessage.value = 'Changes saved'
 
-    user.value = res.data
-    editing.value = false
+    user.value.display_name = res.data.display_name
+    setTimeout(() => { /* wait to go back to account to show success message */
+      editing.value = false
+    }, 1200)
   } catch (err) {
     errorMessage.value = err.response?.data?.message || 'Failed to update account.'
+  }
+}
+
+async function savePassword() {
+  errorMessage.value = ''
+  successMessage.value = ''
+
+  // only save a new password if user types one
+  if (form.value.newPassword && form.value.newPassword.trim() !== '') {
+    try {
+      const payload = {
+        oldPassword: form.value.oldPassword,
+        newPassword: form.value.newPassword
+      }
+
+      const userId = user.value._id || user.value.id
+
+      const res = await updatePassword(userId, payload)
+      successMessage.value = 'Changes saved'
+
+      user.value.password = res.data.password
+      setTimeout(() => {
+        editing.value = false
+      }, 1200)
+    } catch (err) {
+      errorMessage.value = err.response?.data?.message || 'Failed to update account.'
+    }
+  } else {
+    errorMessage.value = 'Please type a new password.'
   }
 }
 
@@ -95,8 +142,8 @@ function cancelEdit() {
 async function deleteAccount() {
   if (confirm('Are you sure you want to delete your account?')) {
     try {
-      const userId = user.value._id
-      await Api.delete(`/users/${userId}`)
+      const userId = user.value._id || user.value.id
+      await deleteUser(userId)
       localStorage.removeItem('userId')
       window.location.href = '/login'
     } catch (err) {
