@@ -87,13 +87,13 @@ app.get('/api', function (req, res) {
 app.use('/api/v1/users', userRoutesV1);
 app.use('/api/v1/posts', postRoutesV1);
 app.use('/api/v1/tags', tagRoutesV1);
-app.use('/api/v1/admin', adminRoutesV1);
+app.use('/api/v1/admins', adminRoutesV1);
 
 // V2
 app.use('/api/v2/users', userRoutesV2);
 app.use('/api/v2/posts', postRoutesV2);
 app.use('/api/v2/tags', tagRoutesV2);
-app.use('/api/v2/admin', adminRoutesV2);
+app.use('/api/v2/admins', adminRoutesV2);
 app.use("/api/v2/routes", routeRoutesV2)
 
 // Catch all non-error handler for api (i.e., 404 Not Found)

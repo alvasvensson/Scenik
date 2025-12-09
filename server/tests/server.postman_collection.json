@@ -4,8 +4,8 @@
 		"name": "Scenik v2",
 		"description": "Changes from v1:\n\n- Get All Posts and Get Post by Id now instead test for GeoJSON response instead of raw post object.\n    \n- Routing engine endpoint tests added.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "49942755",
-		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942506-61ea6925-6598-4f52-bbf4-1eee40f8b4ab?action=share&source=collection_link&creator=49942755"
+		"_exporter_id": "49942506",
+		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942506-61ea6925-6598-4f52-bbf4-1eee40f8b4ab?action=share&source=collection_link&creator=49942506"
 	},
 	"item": [
 		{
@@ -3136,10 +3136,10 @@
 			]
 		},
 		{
-			"name": "Admin",
+			"name": "admin",
 			"item": [
 				{
-					"name": "Login (Admin)",
+					"name": "Login (admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3169,7 +3169,7 @@
 									"",
 									"pm.test(\"Response contains token\", function () { pm.expect(adminData).to.have.property(\"token\"); });",
 									"",
-									"pm.test(\"Response contains isAdmin\", function () { pm.expect(adminData).to.have.property(\"isAdmin\", true); });",
+									"pm.test(\"Response contains isadmin\", function () { pm.expect(adminData).to.have.property(\"isAdmin\", true); });",
 									"",
 									"pm.test(\"Response contains message\", function () { pm.expect(adminData).to.have.property(\"message\", \"Authentication successful\"); });"
 								],
@@ -3207,7 +3207,7 @@
 					"response": []
 				},
 				{
-					"name": "Login (Admin) (Bad: invalid password)",
+					"name": "Login (admin) (Bad: invalid password)",
 					"event": [
 						{
 							"listen": "test",
@@ -3261,7 +3261,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Comment by ID (Admin) (Bad: invalid commentId)",
+					"name": "Delete Comment by ID (admin) (Bad: invalid commentId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3300,14 +3300,14 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/comments/000000000000000000000000",
+							"raw": "{{host}}/api/v2/admins/comments/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"comments",
 								"000000000000000000000000"
 							]
@@ -3316,7 +3316,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Comment by ID (Admin)",
+					"name": "Delete Comment by ID (admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3353,14 +3353,14 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/admins/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"comments",
 								"{{commentId}}"
 							]
@@ -3369,7 +3369,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete All Comments on Post (Admin) (Bad: invalid postId)",
+					"name": "Delete All Comments on Post (admin) (Bad: invalid postId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3408,14 +3408,14 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/posts/000000000000000000000000/comments",
+							"raw": "{{host}}/api/v2/admins/posts/000000000000000000000000/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"posts",
 								"000000000000000000000000",
 								"comments"
@@ -3425,7 +3425,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete ALL Comments on Post (Admin) Copy",
+					"name": "Delete ALL Comments on Post (admin) Copy",
 					"event": [
 						{
 							"listen": "test",
@@ -3461,14 +3461,14 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/posts/{{postId}}/comments",
+							"raw": "{{host}}/api/v2/admins/posts/{{postId}}/comments",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"posts",
 								"{{postId}}",
 								"comments"
@@ -3478,7 +3478,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Post (Admin) (Bad: invalid postId)",
+					"name": "Delete Post (admin) (Bad: invalid postId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3517,14 +3517,14 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/posts/000000000000000000000000",
+							"raw": "{{host}}/api/v2/admins/posts/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"posts",
 								"000000000000000000000000"
 							]
@@ -3533,7 +3533,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Post (Admin)",
+					"name": "Delete Post (admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3568,14 +3568,14 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/admins/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"posts",
 								"{{postId}}"
 							]
@@ -3584,7 +3584,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete All Posts (Admin) (Bad: missing token)",
+					"name": "Delete All Posts (admin) (Bad: missing token)",
 					"event": [
 						{
 							"listen": "test",
@@ -3618,14 +3618,14 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/posts",
+							"raw": "{{host}}/api/v2/admins/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"posts"
 							]
 						}
@@ -3633,7 +3633,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete ALL Posts (Admin)",
+					"name": "Delete ALL Posts (admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3669,14 +3669,14 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/posts",
+							"raw": "{{host}}/api/v2/admins/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"posts"
 							]
 						}
@@ -3684,7 +3684,7 @@
 					"response": []
 				},
 				{
-					"name": "Update User Display_name (Admin)",
+					"name": "Update User Display_name (admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3732,14 +3732,14 @@
 							"raw": "{\n  \"display_name\": \"Updated Name\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/users/{{userId}}/name",
+							"raw": "{{host}}/api/v2/admins/users/{{userId}}/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"users",
 								"{{userId}}",
 								"name"
@@ -3749,7 +3749,7 @@
 					"response": []
 				},
 				{
-					"name": "Update User Display_name (Admin) (Bad: invalid userId)",
+					"name": "Update User Display_name (admin) (Bad: invalid userId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3797,14 +3797,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/users/000000000000000000000000/name",
+							"raw": "{{host}}/api/v2/admins/users/000000000000000000000000/name",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"users",
 								"000000000000000000000000",
 								"name"
@@ -3814,7 +3814,7 @@
 					"response": []
 				},
 				{
-					"name": "Change User Password (Admin)",
+					"name": "Change User Password (admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3859,14 +3859,14 @@
 							"raw": "{\n  \"newPassword\": \"newPassword123\"\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/users/{{userId}}/password",
+							"raw": "{{host}}/api/v2/admins/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"users",
 								"{{userId}}",
 								"password"
@@ -3876,7 +3876,7 @@
 					"response": []
 				},
 				{
-					"name": "Change User Password (Admin) (Bad: missing new password)",
+					"name": "Change User Password (admin) (Bad: missing new password)",
 					"event": [
 						{
 							"listen": "test",
@@ -3924,14 +3924,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/users/{{userId}}/password",
+							"raw": "{{host}}/api/v2/admins/users/{{userId}}/password",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"users",
 								"{{userId}}",
 								"password"
@@ -3941,7 +3941,7 @@
 					"response": []
 				},
 				{
-					"name": "Promote User to Admin (Admin) (Bad: invalid userId)",
+					"name": "Promote User to admin (admin) (Bad: invalid userId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3989,14 +3989,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/users/000000000000000000000000/admin",
+							"raw": "{{host}}/api/v2/admins/users/000000000000000000000000/admin",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"users",
 								"000000000000000000000000",
 								"admin"
@@ -4006,7 +4006,7 @@
 					"response": []
 				},
 				{
-					"name": "Promote User to Admin (Admin)",
+					"name": "Promote User to admin (admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -4054,14 +4054,14 @@
 							"raw": "{\n  \"makeAdmin\": true\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/users/{{userId}}/admin",
+							"raw": "{{host}}/api/v2/admins/users/{{userId}}/admin",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"users",
 								"{{userId}}",
 								"admin"
@@ -4071,7 +4071,7 @@
 					"response": []
 				},
 				{
-					"name": "Create Tag (Admin)",
+					"name": "Create Tag (admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -4142,14 +4142,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags",
+							"raw": "{{host}}/api/v2/admins/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags"
 							]
 						}
@@ -4157,7 +4157,7 @@
 					"response": []
 				},
 				{
-					"name": "Create Tag (Admin) (Bad: tag already exists)",
+					"name": "Create Tag (admin) (Bad: tag already exists)",
 					"event": [
 						{
 							"listen": "test",
@@ -4205,14 +4205,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags",
+							"raw": "{{host}}/api/v2/admins/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags"
 							]
 						}
@@ -4220,7 +4220,7 @@
 					"response": []
 				},
 				{
-					"name": "Create Tag (Admin) (Bad: missing discription)",
+					"name": "Create Tag (admin) (Bad: missing discription)",
 					"event": [
 						{
 							"listen": "test",
@@ -4268,14 +4268,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags",
+							"raw": "{{host}}/api/v2/admins/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags"
 							]
 						}
@@ -4283,7 +4283,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Tag (Admin) (Bad: invalid tagId)",
+					"name": "Delete Tag (admin) (Bad: invalid tagId)",
 					"event": [
 						{
 							"listen": "test",
@@ -4322,14 +4322,14 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags/000000000000000000000000",
+							"raw": "{{host}}/api/v2/admins/tags/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags",
 								"000000000000000000000000"
 							]
@@ -4338,7 +4338,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Tag (Admin)",
+					"name": "Delete Tag (admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -4374,14 +4374,14 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags/{{tagId}}",
+							"raw": "{{host}}/api/v2/admins/tags/{{tagId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags",
 								"{{tagId}}"
 							]
@@ -4390,7 +4390,7 @@
 					"response": []
 				},
 				{
-					"name": "Create Tag (Admin) Copy",
+					"name": "Create Tag (admin) Copy",
 					"event": [
 						{
 							"listen": "test",
@@ -4461,14 +4461,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags",
+							"raw": "{{host}}/api/v2/admins/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags"
 							]
 						}
