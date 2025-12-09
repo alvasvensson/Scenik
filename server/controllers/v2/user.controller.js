@@ -67,7 +67,7 @@ exports.changePassword = async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     const isValid = await verifyPassword(oldPassword, user.password);
-    if (!isValid) return res.status(401).json({ message: 'Old password incorrect' });
+    if (!isValid) return res.status(400).json({ message: 'Old password incorrect' });
 
     user.password = await hashPassword(newPassword);
     await user.save();
@@ -87,7 +87,7 @@ exports.authenticateUser = async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     const isValid = await verifyPassword(password, user.password);
-    if (!isValid) return res.status(401).json({ message: 'Invalid password' });
+    if (!isValid) return res.status(400).json({ message: 'Invalid password' });
 
     // Generate JWT token
     const token = generateToken(user);
