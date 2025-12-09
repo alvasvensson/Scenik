@@ -23,7 +23,9 @@
 </template>
 
 <script>
-import { Api } from '@/Api'
+import {
+  createAccount
+} from '../Api'
 
 export default {
   name: 'users',
@@ -37,7 +39,7 @@ export default {
   },
   methods: {
     async createUser() {
-      await Api.post('/users', {
+      await createAccount({
         username: this.username,
         display_name: this.display_name,
         password: this.password

@@ -27,7 +27,9 @@
 </template>
 
 <script>
-import { Api } from '@/Api'
+import {
+  sendUser
+} from '../Api'
 
 export default {
   name: 'users',
@@ -40,38 +42,23 @@ export default {
   },
   methods: {
     async authencateUser() {
-      await Api.post('/users/login', {
-        username: this.username,
-        password: this.password
-      }).then(response => {
-        console.log('User logged in ', response.status)
-        if (response.status === 200) {
-          this.errorMessage = ''
-          localStorage.setItem('token', response.data.token)
+      this.errorMessage = ''
+      try {
+        const response = await sendUser({
+          username: this.username,
+          password: this.password
+        })
 
+        if (response.status === 200) {
+          localStorage.setItem('token', response.data.token)
           localStorage.setItem('userId', response.data.userId)
-          localStorage.setItem('isAdmin', response.data.isAdmin)
-          window.location = '/discovery'
+
+          window.location.href = '/discovery'
         }
-      }).catch(error => {
+      } catch (error) {
         this.errorMessage = error.response?.data?.message + '. Please try again.' || 'Login failed. Please try again.'
         console.log('Error', error)
-      })
-        .then((response) => {
-          console.log('User logged in ', response.status)
-          if (response.status === 200) {
-            this.errorMessage = ''
-            localStorage.setItem('token', response.data.token)
-            localStorage.setItem('userId', response.data.userId)
-            window.location = '/'
-          }
-        })
-        .catch((error) => {
-          this.errorMessage =
-            error.response?.data?.message + '. Please try again.' ||
-            'Login failed. Please try again.'
-          console.log('Error', error)
-        })
+      }
     }
   }
 }
