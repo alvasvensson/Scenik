@@ -53,7 +53,7 @@ export default {
           localStorage.setItem('token', response.data.token)
           localStorage.setItem('userId', response.data.userId)
 
-          window.location.href = '/discovery'
+          window.location.href = '/'
         }
       } catch (error) {
         this.errorMessage = error.response?.data?.message + '. Please try again.' || 'Login failed. Please try again.'

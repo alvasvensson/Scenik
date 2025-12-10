@@ -99,7 +99,7 @@ export default {
       this.success = false
     },
     goToDiscovery() {
-      this.$router.push('/discovery')
+      this.$router.push('/')
     },
     async fetchTags() {
       try {

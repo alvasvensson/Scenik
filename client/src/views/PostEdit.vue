@@ -116,7 +116,7 @@ export default {
           }
         })
 
-        this.$router.push('/discovery')
+        this.$router.push('/')
       } catch (err) {
         console.error('Update failed:', err)
       }
@@ -129,13 +129,13 @@ export default {
     async deletePost() {
       try {
         await deletePost(this.postId)
-        this.$router.push('/discovery')
+        this.$router.push('/')
       } catch (err) {
         console.error('Delete failed:', err)
       }
     },
     cancelEdit() {
-      this.$router.push('/discovery')
+      this.$router.push('/')
     }
   }
 }

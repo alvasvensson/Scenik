@@ -5,7 +5,7 @@
 
       <div class="dropdown-menu">
         <router-link to="/login" class="menu-item">Login</router-link>
-        <router-link to="/discovery" class="menu-item">Discovery</router-link>
+        <router-link to="/" class="menu-item">Discovery</router-link>
         <button class="menu-item logout"  @click="logout">Logout</button>
         <router-link to="/account" class="menu-item">My Account</router-link>
       </div>
