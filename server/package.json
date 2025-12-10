@@ -8,24 +8,25 @@
   "description": "Template for ExpressJS API with Mongoose for Web and Mobile Engineering (DIT342)",
   "main": "./app.js",
   "scripts": {
-    "start": "node ./app.js",
-    "start-test-server": "cross-env PORT=3001 node ./app.js",
-    "dev": "nodemon ./app.js",
-    "lint": "eslint .",
-    "test": "cross-env-shell MONGODB_URI=mongodb://localhost:27017/serverTestDB \"npm run newman-server\"",
-    "ci-test": "npm run newman-server",
-    "newman-server": "npm run dropdb && run-p --race start-test-server graphhopper newman-wait",
-    "graphhopper": "cd graphhopper && java -jar graphhopper-web-11.0.jar server test-config.yml",
-    "newman-wait": "wait-on --resources-file ./tests/wait-resources.txt --timeout 120000 --interval 1000 && npm run newman",
-    "newman": "newman run ./tests/server.postman_collection.json --env-var host=http://localhost:3001",
-    "dropdb": "node ./tests/dropdb.js"
-  },
+  "start": "node ./app.js",
+  "start-test-server": "cross-env PORT=3001 node ./app.js",
+  "dev": "nodemon ./app.js",
+  "lint": "eslint .",
+
+  "test": "cross-env-shell MONGODB_URI=mongodb://localhost:27017/serverTestDB \"npm run newman-server\"",
+  "ci-test": "npm run newman-server",
+  "newman-server": "npm run dropdb && run-p --race start-test-server graphhopper newman-wait",
+  "graphhopper": "cd graphhopper && java -jar graphhopper-web-11.0.jar server test-config.yml",
+  "newman-wait": "wait-on --resources-file ./tests/wait-resources.txt --timeout 120000 --interval 1000 && npm run newman",
+  "newman": "newman run ./tests/server.postman_collection.json --env-var host=http://localhost:3001",
+  "dropdb": "node ./tests/dropdb.js"
+}
+,
   "repository": {
     "type": "git",
     "url": "git+https://gitlab.com/dit342/group-00-web.git"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.947.0",
     "axios": "^1.13.2",
     "bcryptjs": "^3.0.3",
     "body-parser": "^1.20.2",
@@ -35,8 +36,7 @@
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.5.4",
-    "morgan": "^1.10.0",
-    "multer": "^2.0.2"
+    "morgan": "^1.10.0"
   },
   "devDependencies": {
     "cross-env": "^7.0.3",
