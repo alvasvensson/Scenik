@@ -1,23 +1,26 @@
 <template>
-    <div class="page">
-        <div id="nav">
-        </div>
-        <h1 class="page-title">SCENIK</h1>
-        <div class="card">
-        <div>
-            <h2>REGISTER</h2>
-            <label>Username</label>
-            <input v-model="username" type="text"/>
-            <label>Display Name</label>
-            <input v-model="display_name" type="text"/>
-            <label>Password</label>
-            <input v-model="password" type="password" placeholder="Enter password"/>
-        </div>
-        <div class="register-button">
-            <button @click="createUser">REGISTER</button>
-            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-            <p class="login-text">Have an account? <a href="/login">Login here</a></p>
-        </div>
+    <div class="container py-4">
+        <h1 class="text-center mb-4">SCENIK</h1>
+
+        <div class="row justify-content-center">
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card p-4 shadow-sm">
+                <h2 class="text-center mb-4">REGISTER</h2>
+
+                <label class="form-label">Username</label>
+                <input v-model="username" type="text" class="form-control mb-3"/>
+
+                <label class="form-label">Display Name</label>
+                <input v-model="display_name" type="text" class="form-control mb-3"/>
+
+                <label class="form-label">Password</label>
+                <input v-model="password" type="password" placeholder="Enter password" class="form-control mb-3"/>
+
+                <button @click="createUser" class="btn btn-primary w-100 mb-3">REGISTER</button>
+                <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+                <p class="text-center">Have an account? <a href="/login">Login here</a></p>
+            </div>
+          </div>
         </div>
     </div>
 </template>
@@ -63,32 +66,6 @@ export default {
 </script>
 
 <style>
-.page {
-  background-color: #c7d8ff;
-  width: 100%;
-  height: 100vh;
-  padding-top: 60px;
-  text-align: center;
-}
-
-.page-title {
-  text-align: center;
-  margin-bottom: 20px;
-  font-size: 64px;
-  font-family: 'Franklin Gothic Medium', Arial, sans-serif;
-  color: black;
-}
-
-.card {
-  background: white;
-  width: 350px;
-  padding: 50px;
-  border-radius: 20px;
-  border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  margin: 10px auto;
-}
-
 h1 {
   font-family: 'Franklin Gothic Medium', Arial, sans-serif;
   margin-bottom: 20px;
@@ -107,10 +84,6 @@ input {
   border-radius: 8px;
   border: 1px solid #ccc;
   margin-bottom: 5px;
-}
-
-.register-button {
-  margin-top: 15px;
 }
 
 button:hover {
