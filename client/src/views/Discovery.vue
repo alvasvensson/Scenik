@@ -36,7 +36,7 @@
           <Multiselect
             v-model="tagFilterOption"
             :options="
-              availableTags.map((t) => ({ label: t.name, value: t.id, link: t.link }))
+              availableTags.map((t) => ({ label: t.name, value: t.id }))
             "
             placeholder= "Filter by tag"
             label= "label"
@@ -177,8 +177,7 @@ export default {
         const tags = res.data._embedded?.tags || res.data || []
 
         this.availableTags = tags.map(tag => ({
-          ...tag,
-          link: tag._links?.self?.href || null
+          ...tag
         }))
       } catch (err) {
         console.error('fetchTags error', err)

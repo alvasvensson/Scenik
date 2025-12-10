@@ -31,8 +31,6 @@ export default {
       handler(newId) {
         if (newId) {
           this.fetchTagDetails(newId)
-        } else {
-          this.close()
         }
       }
     }
