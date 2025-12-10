@@ -13,13 +13,16 @@ Api.interceptors.request.use(config => {
   return config
 })
 
-export const getPosts = (params = {}) => Api.get('/posts', { params })
-
+// Tag endpoints
 export const getAllTags = () => Api.get('/tags')
 
-export const getNearbyPosts = (params = {}) => Api.get('/posts/near', { params })
-
+// Comment endpoints
 export const addComment = (postId, text) => Api.post(`/posts/${postId}/comments`, { text })
+
+// Post endpoints
+export const getPosts = (params = {}) => Api.get('/posts', { params })
+
+export const getNearbyPosts = (params = {}) => Api.get('/posts/near', { params })
 
 export const getPostById = (postId) => Api.get(`/posts/${postId}`)
 
@@ -31,6 +34,7 @@ export const updatePost = (id, data) => Api.patch(`/posts/${id}`, data)
 
 export const deletePost = (id) => Api.delete(`/posts/${id}`)
 
+// User endpoints
 export const updateDisplayName = (userId, payload) => Api.patch(`/users/${userId}/name`, payload)
 
 export const getUserById = (userId) => Api.get(`/users/${userId}`)
@@ -42,6 +46,13 @@ export const deleteUser = (userId) => Api.delete(`/users/${userId}`)
 export const createAccount = (data) => Api.post('/users', data)
 
 export const sendUser = (data) => Api.post('/users/login', data)
+
+// Admin specific endpoints
+export const adminDeleteAllPosts = () => Api.delete('/admins/posts')
+
+export const adminDeleteAllCommentsOnPost = (postId) => Api.delete(`/admins/posts/${postId}/comments`)
+
+export const adminDeleteAllUsers = () => Api.delete('admins/users')
 
 // check response
 Api.interceptors.response.use(
