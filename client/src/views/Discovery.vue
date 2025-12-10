@@ -38,9 +38,9 @@
             :options="
               availableTags.map((t) => ({ label: t.name, value: t.id }))
             "
-            placeholder= "Filter by tag"
-            label= "label"
-            track-by= "value"
+            placeholder="Filter by tag"
+            label="label"
+            track-by="value"
           >
           </Multiselect>
         </div>
@@ -92,6 +92,11 @@ import PostMap from '../components/PostMap.vue'
 
 export default {
   name: 'Discovery',
+  beforeRouteEnter(to, from, next) {
+    next((vm) => {
+      vm.fetchPosts()
+    })
+  },
   components: {
     Multiselect,
     AddCommentModal,
@@ -178,7 +183,7 @@ export default {
         const res = await getAllTags()
         const tags = res.data._embedded?.tags || res.data || []
 
-        this.availableTags = tags.map(tag => ({
+        this.availableTags = tags.map((tag) => ({
           ...tag
         }))
       } catch (err) {
@@ -240,7 +245,6 @@ export default {
           res = await getPosts(p)
         }
         this.normalizeAndSetPosts(res)
-        console.log('fetchPosts() will send params:', p)
       } catch (err) {
         console.error('fetchPosts error', err)
       }

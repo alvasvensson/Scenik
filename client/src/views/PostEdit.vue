@@ -7,7 +7,7 @@
       <p>Description</p>
       <textarea v-model="description"></textarea>
       <LocationPicker
-        v-model="this.location"
+        v-model="location"
         label="Location (Longitude, Latitude)"
       />
 
@@ -65,6 +65,9 @@ export default {
     this.postId = this.$route.params.id
     await this.fetchTags()
     await this.fetchPost()
+    this.$nextTick(() => {
+      this.selectedTags = [...this.selectedTags]
+    })
   },
   methods: {
     async fetchTags() {
@@ -78,9 +81,7 @@ export default {
     async fetchPost() {
       try {
         const res = await getPostById(this.postId)
-        console.log('Post data:', res.data)
         const feature = res.data
-        console.log('feature', feature)
         if (!feature) throw new Error('Post not found')
 
         const post = {
@@ -94,7 +95,7 @@ export default {
         this.description = post.description
         this.location.longitude = post.location.coordinates[0]
         this.location.latitude = post.location.coordinates[1]
-        this.selectedTags = post.tags.map((tag) => tag.id)
+        this.selectedTags = Array.isArray(post.tags) ? post.tags : []
         this.isLoading = false
       } catch (err) {
         console.error('Error loading post:', err)
