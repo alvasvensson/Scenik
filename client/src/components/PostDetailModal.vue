@@ -16,7 +16,7 @@
 
         <p class="tags">
           <span v-for="tag in post.tags" :key="tag">
-            #{{ getTagName(tag) }}
+            <router-link :to="`/tags/${tag}`" class="tag-link"> #{{ getTagName(tag) }}</router-link>
           </span>
         </p>
       </div>
@@ -79,7 +79,8 @@ export default {
   },
   data() {
     return {
-      galleryIndex: 0
+      galleryIndex: 0,
+      selectedTag: null
     }
   },
   computed: {
@@ -110,6 +111,10 @@ export default {
     getTagName(id) {
       const tag = this.availableTags.find((t) => t.id === id)
       return tag ? tag.name : id
+    },
+    getTagLink(id) {
+      const tag = this.availableTags.find((t) => t.id === id)
+      return tag ? tag.link : id
     },
     formatDate(dateStr) {
       if (!dateStr) return ''

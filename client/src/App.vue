@@ -2,7 +2,11 @@
   <div id="app">
     <Navigation></Navigation>
     <!-- Render the content of the current page view -->
-    <router-view />
+    <router-view v-slot="{ Component }">
+      <keep-alive include="Discovery">
+        <component :is="Component" />
+      </keep-alive>
+    </router-view>
   </div>
 </template>
 
