@@ -92,7 +92,20 @@ exports.authenticateUser = async (req, res) => {
     // Generate JWT token
     const token = generateToken(user);
 
-    res.json({ message: 'Authentication successful', userId: user._id, token, isAdmin: !!user.isAdmin });
+    // Store as http only cookie
+  res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production', // Use secure in production (HTTPS)
+      sameSite: 'Lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    });
+
+    // Return non-sensitive, necessary data to the client for immediate UI setup
+    res.json({ 
+        message: 'Authentication successful', 
+        userId: user._id, 
+        isAdmin: !!user.isAdmin 
+    });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -110,6 +123,12 @@ exports.getUserById = async (req, res) => {
   } catch (err) {
     res.status(400).json({ message: err.message });
   }
+};
+
+exports.logOutUser = (req, res) => {
+    // Clear the HttpOnly cookie
+    res.clearCookie('token');
+    res.status(200).json({ message: 'Logged out successfully' });
 };
 
 // delete account 

@@ -50,7 +50,7 @@ export default {
         })
 
         if (response.status === 200) {
-          localStorage.setItem('token', response.data.token)
+          localStorage.setItem('isAdmin', response.data.isAdmin)
           localStorage.setItem('userId', response.data.userId)
 
           window.location.href = '/discovery'
