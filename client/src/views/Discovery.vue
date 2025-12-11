@@ -1,5 +1,5 @@
 <template>
-  <div class="discovery-page">
+  <div class="discovery-page container-fluid p-0">
     <div class="background-map-wrapper">
       <PostMap
         ref="postMap"
@@ -12,16 +12,16 @@
 
     <div class="map-tint" :class="{ active: !isMapMode }"></div>
 
-    <div class="content-layer">
-      <div class="controls-bar">
+    <div class="content-layer position-relative">
+      <div class="controls-bar d-flex flex-wrap align-items-center gap-2 p-2">
         <MapToggle v-model="isMapMode" class="toggle-fixed" />
 
-        <div class="filters-group" :class="{ 'disabled-filters': isMapMode }">
+        <div class="filters-group d-flex flex-wrap gap-2 flex-grow-1" :class="{ 'disabled-filters': isMapMode }">
           <input
             v-model="searchQuery"
             type="text"
             placeholder="Search location"
-            class="search-input"
+            class="search-input form-control w-auto"
           />
 
           <Multiselect
@@ -31,6 +31,7 @@
             label="label"
             track-by="value"
             :searchable="false"
+            class="flex-fill"
           />
 
           <Multiselect
@@ -38,16 +39,17 @@
             :options="
               availableTags.map((t) => ({ label: t.name, value: t.id }))
             "
-            placeholder="Filter by tag"
-            label="label"
-            track-by="value"
+            placeholder= "Filter by tag"
+            label= "label"
+            track-by= "value"
+            class="flex-fill"
           >
           </Multiselect>
         </div>
       </div>
 
       <Transition name="fade-grid">
-        <div v-if="!isMapMode" class="posts-grid">
+        <div v-if="!isMapMode" class="posts-grid row g-3 mt-2">
           <PostCard
             v-for="post in posts"
             :key="post.id"
