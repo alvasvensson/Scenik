@@ -33,7 +33,7 @@ export const getUserById = (userId) => Api.get(`/users/${userId}`)
 
 export const updatePassword = (userId, payload) => Api.patch(`/users/${userId}/password`, payload)
 
-export const deleteUser = (userId) => Api.delete(`/users/${userId}`)
+export const deleteUser = (userId) => Api.delete(`/users/${userId}`, userId)
 
 export const createAccount = (data) => Api.post('/users', data)
 

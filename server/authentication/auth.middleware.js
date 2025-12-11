@@ -11,7 +11,6 @@ function getTokenFromHeader(req) {
 }
 
 async function requireAuth(req, res, next) {
-  console.log("Cookies Received:", req.cookies);
   try {
     let token = getTokenFromHeader(req);
 

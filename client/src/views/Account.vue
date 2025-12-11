@@ -132,7 +132,8 @@ import {
   getUserById,
   updateDisplayName,
   updatePassword,
-  deleteUser
+  deleteUser,
+  logOutUser
 } from '../Api'
 
 // --- State ---
@@ -252,6 +253,7 @@ async function deleteAccount() {
     try {
       const userId = user.value._id || user.value.id
       await deleteUser(userId)
+      await logOutUser()
 
       // If deleting self, logout
       if (userId === loggedInUserId) {

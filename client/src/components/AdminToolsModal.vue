@@ -88,7 +88,7 @@ async function searchUser() {
     const user = await getUserById(searchQuery.value)
 
     if (user) {
-      foundUser.value = user
+      foundUser.value = user.data
     } else {
       searchError.value = 'User not found'
     }
@@ -98,6 +98,7 @@ async function searchUser() {
   } finally {
     loading.value = false
   }
+  console.log('User', foundUser.value)
 }
 
 // 2. User Actions
@@ -107,6 +108,7 @@ function editUser(user) {
 }
 
 async function deleteFoundUser(userId) {
+  console.log('Attempting to delete ID:', userId)
   if (!confirm('Are you sure you want to delete this user?')) return
   try {
     await deleteUser(userId)

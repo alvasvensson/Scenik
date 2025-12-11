@@ -6,55 +6,11 @@ const { hashPassword } = require('../../authentication/authentication-helper');
 const { buildTagHateoas } = require('../../utils/hateoas');
 
 
-
-exports.deletePostByAdmin = async (req, res) => {
-  try {
-    const postId = req.params.postId;
-    const post = await Post.findByIdAndDelete(postId);
-    if (!post) return res.status(404).json({ message: 'Post not found' });
-
-    // remove any comments that reference this post
-    await Comment.deleteMany({ post: postId });
-
-    res.json({ message: 'Post deleted successfully (admin)' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-
 exports.deleteAllPostsByAdmin = async (req, res) => {
   try {
     await Post.deleteMany({});
     await Comment.deleteMany({}); // also remove comments
     res.json({ message: 'All posts (and comments) deleted successfully (admin)' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-
-exports.deleteAllCommentsOnPost = async (req, res) => {
-  try {
-    const postId = req.params.postId;
-    const post = await Post.findById(postId);
-    if (!post) return res.status(404).json({ message: 'Post not found' });
-
-    await Comment.deleteMany({ post: postId });
-
-    res.json({ message: 'All comments removed from post (admin)' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-exports.deleteCommentByAdmin = async (req, res) => {
-  try {
-    const commentId = req.params.commentId;
-    const comment = await Comment.findByIdAndDelete(commentId);
-    if (!comment) return res.status(404).json({ message: 'Comment not found' });
-
-    res.json({ message: 'Comment deleted (admin)' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -115,6 +71,17 @@ exports.adminUpdateUserName = async (req, res) => {
     const user = await User.findByIdAndUpdate(userId, { display_name }, { new: true });
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.json({ id: user._id, display_name: user.display_name });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.deleteAllUsersByAdmin = async (req, res) => {
+  try {
+    await User.deleteMany({});
+    await Post.deleteMany({});
+    await Comment.deleteMany({});
+    res.json({ message: 'All users (and posts) deleted successfully (admin)' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

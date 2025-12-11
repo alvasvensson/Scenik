@@ -266,11 +266,6 @@ export default {
     },
 
     onAddCommentClick() {
-      const token = localStorage.getItem('token')
-      if (!token) {
-        this.$router.push('/login')
-        return
-      }
       this.showAddCommentModal = true
     },
 
