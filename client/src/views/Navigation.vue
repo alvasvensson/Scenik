@@ -8,6 +8,7 @@
         <router-link to="/" class="menu-item">Discovery</router-link>
         <button class="menu-item logout"  @click="logout">Logout</button>
         <router-link to="/account" class="menu-item">My Account</router-link>
+        <router-link to="/create-post" class="menu-item">Create Post</router-link>
       </div>
     </div>
   </nav>
@@ -23,7 +24,7 @@ function logout() {
 }
 </script>
 
-<style>
+<style scoped>
 .nav {
     justify-content: flex-end;
     display: flex;

@@ -7,7 +7,7 @@
       <input v-model="localLatitude" type="number" placeholder="Latitude" />
 
       <button
-        class="current-location"
+        class="btn btn-primary w-100 mb-3"
         :disabled="isLoadingLocation"
         @click="fetchLocation"
       >
@@ -113,6 +113,15 @@ export default {
 
 .current-location {
   padding: 0.5rem 1rem;
+}
+
+@media (max-width: 600px) {
+  .coords {
+    flex-direction: column;
+  }
+  .current-location{
+    align-self: center;
+  }
 }
 
 </style>

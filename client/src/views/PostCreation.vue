@@ -1,43 +1,65 @@
 <template>
-  <div class="post-creation-page">
-    <div v-if="success" class="success-box">
-      <p>Post created successfully</p>
+  <div class="container py-4">
+    <div v-if="success" class="alert alert-success text-center p-4 shadow-sm rounded mx-auto mb-4" style="max-width: 450px;">
+      <p class="mb-3">Post created successfully</p>
 
-      <button @click="resetForm">Create another post</button>
-      <button @click="goToDiscovery">Got to Discovery</button>
+      <button @click="resetForm" class="btn btn-primary btn-sm w-100 mb-3">Create another post</button>
+      <button @click="goToDiscovery" class="btn btn-primary btn-sm w-100 mb-3">Got to Discovery</button>
     </div>
 
-    <input
-      v-model="title"
-      type="text"
-      name="title"
-      placeholder="Title"
-      required
-    />
-    <textarea
-      v-model="description"
-      type="text"
-      name="description"
-      placeholder="Description"
-      required
-    ></textarea>
-    <LocationPicker v-model="location" />
-    <Multiselect
-      v-model="selectedTags"
-      :options="
-        availableTags.map((t) => ({
-          label: t.name,
-          value: t.id
-        }))
-      "
-      placeholder="Select tags"
-      multiple
-      :searchable="true"
-      :clearable="true"
-    />
-    <button class="create-btn" :disabled="isSubmitting" @click="createPost">
-      {{ isSubmitting ? 'Creating...' : 'Create Post' }}
-    </button>
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <div class="card p-4 shadow-sm">
+          <div class="mb-3">
+            <input
+              v-model="title"
+              type="text"
+              name="title"
+              placeholder="Title"
+              required
+              class="form-control"
+            />
+          </div>
+
+          <div class="mb-3">
+            <textarea
+              class="form-control"
+              style="height: 20vh"
+              v-model="description"
+              type="text"
+              name="description"
+              maxlength="300"
+              placeholder="Description"
+              required
+            ></textarea>
+          </div>
+
+          <div class="mb-3">
+            <LocationPicker v-model="location" />
+          </div>
+
+          <div class="mb-3">
+            <Multiselect
+            v-model="selectedTags"
+            :options="
+              availableTags.map((t) => ({
+                label: t.name,
+                value: t.id
+              }))
+            "
+            placeholder="Select tags"
+            multiple
+            :searchable="true"
+            :clearable="true"
+            />
+          </div>
+
+          <button class="btn btn-primary w-100" :disabled="isSubmitting" @click="createPost">
+            {{ isSubmitting ? 'Creating...' : 'Create Post' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
