@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-
 import Users from './views/Login.vue'
 import NewUser from './views/Register.vue'
 import Discovery from './views/Discovery.vue'
