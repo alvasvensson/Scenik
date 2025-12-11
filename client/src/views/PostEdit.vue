@@ -58,38 +58,6 @@
           </div>
         </div>
       </div>
-      <p>Title</p>
-      <input v-model="title" type="text" />
-      <p>Description</p>
-      <textarea v-model="description"></textarea>
-      <LocationPicker
-        v-model="location"
-        label="Location (Longitude, Latitude)"
-      />
-
-      <p>Tags</p>
-      <Multiselect
-        v-model="selectedTags"
-        :options="
-          availableTags.map((t) => ({
-            label: t.name,
-            value: t.id
-          }))
-        "
-        placeholder="Select tags"
-        multiple
-        :searchable="true"
-        :clearable="true"
-      />
-      <div class="actions">
-        <button type="button" class="cancel-btn" @click="cancelEdit">
-          Cancel
-        </button>
-        <button type="button" class="save-btn" @click="saveEdit">
-          Save Changes
-        </button>
-      </div>
-      <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
     </div>
   </div>
 </template>
