@@ -8,7 +8,7 @@
     <div class="images"></div>
 
     <p class="coordinates">
-      {{ post.location.coordinates }}
+      {{ post.location.coordinates[0] }}, {{ post.location.coordinates[1] }}
     </p>
 
     <p class="description">
@@ -65,6 +65,7 @@ export default {
 </script>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
 .post-card {
   background: #fff;
   border-radius: 15px;
@@ -83,7 +84,7 @@ export default {
 }
 .username {
   font-size: 12px;
-  color: gray;
+  color: #444;
   text-align: left;
 }
 .images {
@@ -94,6 +95,8 @@ export default {
   margin: 15px 0;
 }
 .coordinates {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
   font-size: 12px;
   color: #444;
   text-align: left;
@@ -105,7 +108,7 @@ export default {
 }
 .hashtags span {
   margin-right: 5px;
-  color: #0077ff;
+  color: #555;
   font-size: 12px;
 }
 .hashtags {
