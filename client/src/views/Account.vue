@@ -27,7 +27,7 @@
           <button
             class="icon-btn"
             @click="openNameModal"
-            title="Edit display name"
+            title="Edit"
           >
             <i class="pi pi-pencil"></i>
           </button>
@@ -41,14 +41,14 @@
           <button
             class="icon-btn"
             @click="openPasswordModal"
-            title="Change password"
+            title="Edit"
           >
             <i class="pi pi-pencil"></i>
           </button>
         </div>
       </div>
 
-      <div class="delete-section">
+      <div v-if="!isAdmin" class="delete-section">
         <button class="btn-delete" @click="deleteAccount">
           Delete Account
         </button>

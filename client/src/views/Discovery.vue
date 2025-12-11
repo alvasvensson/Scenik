@@ -53,6 +53,7 @@
             :post="post"
             :available-tags="availableTags"
             :user-id="userId"
+            :is-Admin="isAdmin"
             @click="openPost(post)"
             @edit-post="(post) => $router.push(`/edit-post/${post.id}`)"
           />
@@ -118,6 +119,7 @@ export default {
       searchQuery: '',
       showAddCommentModal: false,
       userId: localStorage.getItem('userId'),
+      isAdmin: localStorage.getItem('isAdmin'),
       isMapMode: true
     }
   },

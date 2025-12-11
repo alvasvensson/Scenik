@@ -1,11 +1,11 @@
 {
 	"info": {
-		"_postman_id": "61ea6925-6598-4f52-bbf4-1eee40f8b4ab",
+		"_postman_id": "f325a337-5e70-406b-ba27-2c7dee67d135",
 		"name": "Scenik v2",
 		"description": "Changes from v1:\n\n- Get All Posts and Get Post by Id now instead test for GeoJSON response instead of raw post object.\n    \n- Routing engine endpoint tests added.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "49942506",
-		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942506-61ea6925-6598-4f52-bbf4-1eee40f8b4ab?action=share&source=collection_link&creator=49942506"
+		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942755-f325a337-5e70-406b-ba27-2c7dee67d135?action=share&source=collection_link&creator=49942506"
 	},
 	"item": [
 		{
@@ -310,8 +310,6 @@
 									"",
 									"pm.test(\"Response has correct JSON structure\", function () {",
 									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"token\");",
-									"    pm.expect(body.token).to.be.a(\"string\");",
 									"    pm.expect(body).to.have.property(\"message\");",
 									"    pm.expect(body.message).to.be.a(\"string\");",
 									"    pm.expect(body).to.have.property(\"userId\");",
@@ -320,10 +318,14 @@
 									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");",
 									"});",
 									"",
-									"const loginData = pm.response.json();",
-									"pm.environment.set('userToken', loginData.token);",
+									"pm.test(\"Response includes Set-Cookie header\", function () {",
+									"    pm.response.to.have.header(\"Set-Cookie\");",
+									"});",
 									"",
-									"pm.test('Response has correct userId', function() { pm.expect(loginData.userId).to.eql(pm.environment.get(\"userId\")); });"
+									"const token = pm.response.headers.get('Set-Cookie');",
+									"pm.environment.set(\"userToken\", token);",
+									"",
+									"pm.test('Response has correct userId', function() { pm.expect(pm.response.json().userId).to.eql(pm.environment.get(\"userId\")); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -367,10 +369,12 @@
 								"exec": [
 									"pm.test('Status 200', function() { pm.response.to.have.status(200); });",
 									"",
-									"const loginDataOther = pm.response.json();",
-									"pm.environment.set('userTokenOther', loginDataOther.token);",
+									"pm.test(\"Response includes Set-Cookie header\", function () {",
+									"    pm.response.to.have.header(\"Set-Cookie\");",
+									"});",
 									"",
-									"pm.test('Response has token', function() { pm.expect(loginDataOther).to.have.property('token'); });"
+									"const tokenOther = pm.response.headers.get('Set-Cookie');",
+									"pm.environment.set(\"userTokenOther\", tokenOther);"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -440,8 +444,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -502,11 +506,13 @@
 						"header": [
 							{
 								"key": "Content-Type",
-								"value": "application/json"
+								"value": "application/json",
+								"type": "text"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}",
+								"type": "text"
 							}
 						],
 						"body": {
@@ -563,11 +569,13 @@
 						"header": [
 							{
 								"key": "Content-Type",
-								"value": "application/json"
+								"value": "application/json",
+								"type": "text"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}",
+								"type": "text"
 							}
 						],
 						"body": {
@@ -625,8 +633,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -690,8 +698,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -764,13 +772,13 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Accept",
+								"value": "application/json",
 								"type": "text"
 							},
 							{
-								"key": "Accept",
-								"value": "application/json",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -820,8 +828,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -916,8 +924,6 @@
 									"",
 									"pm.test(\"Response has correct JSON structure\", function () {",
 									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"token\");",
-									"    pm.expect(body.token).to.be.a(\"string\");",
 									"    pm.expect(body).to.have.property(\"message\");",
 									"    pm.expect(body.message).to.be.a(\"string\");",
 									"    pm.expect(body).to.have.property(\"userId\");",
@@ -926,10 +932,14 @@
 									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");",
 									"});",
 									"",
-									"const loginData = pm.response.json();",
-									"pm.environment.set('userToken', loginData.token);",
+									"pm.test(\"Response includes Set-Cookie header\", function () {",
+									"    pm.response.to.have.header(\"Set-Cookie\");",
+									"});",
 									"",
-									"pm.test('Response has correct userId', function() { pm.expect(loginData.userId).to.eql(pm.environment.get(\"userId\")); });"
+									"const token = pm.response.headers.get('Set-Cookie');",
+									"pm.environment.set(\"userToken\", token);",
+									"",
+									"pm.test('Response has correct userId', function() { pm.expect(pm.response.json().userId).to.eql(pm.environment.get(\"userId\")); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -1032,8 +1042,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -1041,7 +1051,7 @@
 							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]}\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/posts",
+							"raw": "{{host}}/api/v2/posts?Cookie={{userToken}}",
 							"host": [
 								"{{host}}"
 							],
@@ -1049,6 +1059,12 @@
 								"api",
 								"v2",
 								"posts"
+							],
+							"query": [
+								{
+									"key": "Cookie",
+									"value": "{{userToken}}"
+								}
 							]
 						}
 					},
@@ -1083,6 +1099,26 @@
 								"packages": {},
 								"requests": {}
 							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Manually remove cookie\r",
+									"const baseUrl = 'http://localhost:3000';\r",
+									"\r",
+									"pm.cookies.jar().unset(baseUrl, 'token', (error) => {\r",
+									"    if (error) {\r",
+									"        console.error(\"Error unsetting token cookie:\", error);\r",
+									"    } else {\r",
+									"        console.log(`Token cookie unset successfully for ${baseUrl}. Request will now be sent without it.`);\r",
+									"    }\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
 						}
 					],
 					"request": {
@@ -1090,7 +1126,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\"title\":\"Test\",\"description\":\"Desc\",\"location\":{\"type\":\"Point\",\"coordinates\":[1,2]}}"
+							"raw": "{\r\n    \"title\": \"Test\",\r\n    \"description\": \"Desc\",\r\n    \"location\": {\"type\":\"Point\",\"coordinates\":[1,2]}\r\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/v2/posts",
@@ -1146,8 +1182,8 @@
 								"type": "text"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1156,7 +1192,7 @@
 							"raw": "{\"title\":\"Test\",\"location\":{\"type\":\"Point\",\"coordinates\":[1,2]}}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/posts",
+							"raw": "{{host}}/api/v2/posts?Cookie={{userToken}}",
 							"host": [
 								"{{host}}"
 							],
@@ -1164,6 +1200,12 @@
 								"api",
 								"v2",
 								"posts"
+							],
+							"query": [
+								{
+									"key": "Cookie",
+									"value": "{{userToken}}"
+								}
 							]
 						}
 					},
@@ -1209,8 +1251,8 @@
 								"type": "text"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1310,8 +1352,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1364,8 +1406,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1466,8 +1508,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1538,8 +1580,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1649,8 +1691,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1704,8 +1746,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1777,8 +1819,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -1853,8 +1895,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -1911,8 +1953,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}"
+								"key": "Cookie",
+								"value": "{{userTokenOther}}"
 							},
 							{
 								"key": "Content-Type",
@@ -1974,8 +2016,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"url": {
@@ -2079,8 +2121,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}"
+								"key": "Cookie",
+								"value": "{{userTokenOther}}"
 							}
 						],
 						"url": {
@@ -2129,8 +2171,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"url": {
@@ -2174,8 +2216,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -2252,8 +2294,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -2299,6 +2341,26 @@
 									"",
 									"pm.test('Token missing response', function(){",
 									"    pm.expect(pm.response.json().message).to.include('Authorization token missing');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Manually remove cookie\r",
+									"const baseUrl = 'http://localhost:3000';\r",
+									"\r",
+									"pm.cookies.jar().unset(baseUrl, 'token', (error) => {\r",
+									"    if (error) {\r",
+									"        console.error(\"Error unsetting token cookie:\", error);\r",
+									"    } else {\r",
+									"        console.log(`Token cookie unset successfully for ${baseUrl}. Request will now be sent without it.`);\r",
+									"    }\r",
 									"});"
 								],
 								"type": "text/javascript",
@@ -2383,8 +2445,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -2440,8 +2502,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -2510,8 +2572,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -2570,8 +2632,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}"
+								"key": "Cookie",
+								"value": "{{userTokenOther}}"
 							},
 							{
 								"key": "Content-Type",
@@ -2634,8 +2696,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							},
 							{
 								"key": "Content-Type",
@@ -2698,8 +2760,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}"
+								"key": "Cookie",
+								"value": "{{userTokenOther}}"
 							}
 						],
 						"url": {
@@ -2750,8 +2812,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"url": {
@@ -2808,8 +2870,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -2864,8 +2926,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -2911,8 +2973,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -2977,8 +3039,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -3040,8 +3102,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -3103,8 +3165,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}",
+								"key": "Cookie",
+								"value": "{{userTokenOther}}",
 								"type": "text"
 							}
 						],
@@ -3136,19 +3198,16 @@
 			]
 		},
 		{
-			"name": "admin",
+			"name": "Admin",
 			"item": [
 				{
-					"name": "Login (admin)",
+					"name": "Login (Admin)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
-									"",
-									"const adminData = pm.response.json();",
-									"pm.environment.set('adminToken', adminData.token);",
 									"",
 									"pm.test(\"Response is valid JSON\", function () {",
 									"    pm.response.to.be.json;",
@@ -3167,9 +3226,16 @@
 									"});",
 									"",
 									"",
-									"pm.test(\"Response contains token\", function () { pm.expect(adminData).to.have.property(\"token\"); });",
+									"pm.test(\"Response includes Set-Cookie header\", function () {",
+									"    pm.response.to.have.header(\"Set-Cookie\");",
+									"});",
 									"",
-									"pm.test(\"Response contains isadmin\", function () { pm.expect(adminData).to.have.property(\"isAdmin\", true); });",
+									"const adminToken = pm.response.headers.get('Set-Cookie');",
+									"pm.environment.set(\"adminToken\", adminToken);",
+									"",
+									"const adminData = pm.response.json();",
+									"",
+									"pm.test(\"Response contains isAdmin\", function () { pm.expect(adminData).to.have.property(\"isAdmin\", true); });",
 									"",
 									"pm.test(\"Response contains message\", function () { pm.expect(adminData).to.have.property(\"message\", \"Authentication successful\"); });"
 								],
@@ -3207,7 +3273,7 @@
 					"response": []
 				},
 				{
-					"name": "Login (admin) (Bad: invalid password)",
+					"name": "Login (Admin) (Bad: invalid password)",
 					"event": [
 						{
 							"listen": "test",
@@ -3261,7 +3327,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Comment by ID (admin) (Bad: invalid commentId)",
+					"name": "Delete Comment by ID (Admin) (Bad: invalid commentId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3295,8 +3361,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"url": {
@@ -3316,7 +3382,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Comment by ID (admin)",
+					"name": "Delete Comment by ID (Admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3347,8 +3413,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
@@ -3369,7 +3435,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete All Comments on Post (admin) (Bad: invalid postId)",
+					"name": "Delete All Comments on Post (Admin) (Bad: invalid postId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3403,8 +3469,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"url": {
@@ -3425,7 +3491,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete ALL Comments on Post (admin) Copy",
+					"name": "Delete ALL Comments on Post (Admin) Copy",
 					"event": [
 						{
 							"listen": "test",
@@ -3455,8 +3521,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
@@ -3478,7 +3544,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Post (admin) (Bad: invalid postId)",
+					"name": "Delete Post (Admin) (Bad: invalid postId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3512,8 +3578,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"url": {
@@ -3533,7 +3599,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Post (admin)",
+					"name": "Delete Post (Admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3563,8 +3629,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"url": {
@@ -3584,7 +3650,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete All Posts (admin) (Bad: missing token)",
+					"name": "Delete All Posts (Admin) (Bad: missing token)",
 					"event": [
 						{
 							"listen": "test",
@@ -3612,6 +3678,26 @@
 								"packages": {},
 								"requests": {}
 							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Manually remove cookie\r",
+									"const baseUrl = 'http://localhost:3000';\r",
+									"\r",
+									"pm.cookies.jar().unset(baseUrl, 'token', (error) => {\r",
+									"    if (error) {\r",
+									"        console.error(\"Error unsetting token cookie:\", error);\r",
+									"    } else {\r",
+									"        console.log(`Token cookie unset successfully for ${baseUrl}. Request will now be sent without it.`);\r",
+									"    }\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
 						}
 					],
 					"request": {
@@ -3633,7 +3719,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete ALL Posts (admin)",
+					"name": "Delete ALL Posts (Admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3663,8 +3749,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
@@ -3684,7 +3770,7 @@
 					"response": []
 				},
 				{
-					"name": "Update User Display_name (admin)",
+					"name": "Update User Display_name (Admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3717,8 +3803,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							},
 							{
@@ -3749,7 +3835,7 @@
 					"response": []
 				},
 				{
-					"name": "Update User Display_name (admin) (Bad: invalid userId)",
+					"name": "Update User Display_name (Admin) (Bad: invalid userId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3783,8 +3869,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"body": {
@@ -3814,7 +3900,7 @@
 					"response": []
 				},
 				{
-					"name": "Change User Password (admin)",
+					"name": "Change User Password (Admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -3844,8 +3930,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							},
 							{
@@ -3876,7 +3962,7 @@
 					"response": []
 				},
 				{
-					"name": "Change User Password (admin) (Bad: missing new password)",
+					"name": "Change User Password (Admin) (Bad: missing new password)",
 					"event": [
 						{
 							"listen": "test",
@@ -3910,8 +3996,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"body": {
@@ -3941,7 +4027,7 @@
 					"response": []
 				},
 				{
-					"name": "Promote User to admin (admin) (Bad: invalid userId)",
+					"name": "Promote User to Admin (Admin) (Bad: invalid userId)",
 					"event": [
 						{
 							"listen": "test",
@@ -3975,8 +4061,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"body": {
@@ -4006,7 +4092,7 @@
 					"response": []
 				},
 				{
-					"name": "Promote User to admin (admin)",
+					"name": "Promote User to Admin (Admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -4039,8 +4125,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							},
 							{
@@ -4071,7 +4157,7 @@
 					"response": []
 				},
 				{
-					"name": "Create Tag (admin)",
+					"name": "Create Tag (Admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -4127,8 +4213,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
@@ -4157,7 +4243,7 @@
 					"response": []
 				},
 				{
-					"name": "Create Tag (admin) (Bad: tag already exists)",
+					"name": "Create Tag (Admin) (Bad: tag already exists)",
 					"event": [
 						{
 							"listen": "test",
@@ -4191,8 +4277,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"body": {
@@ -4220,7 +4306,7 @@
 					"response": []
 				},
 				{
-					"name": "Create Tag (admin) (Bad: missing discription)",
+					"name": "Create Tag (Admin) (Bad: missing discription)",
 					"event": [
 						{
 							"listen": "test",
@@ -4254,8 +4340,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"body": {
@@ -4283,7 +4369,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Tag (admin) (Bad: invalid tagId)",
+					"name": "Delete Tag (Admin) (Bad: invalid tagId)",
 					"event": [
 						{
 							"listen": "test",
@@ -4317,8 +4403,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"url": {
@@ -4338,7 +4424,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Tag (admin)",
+					"name": "Delete Tag (Admin)",
 					"event": [
 						{
 							"listen": "test",
@@ -4368,8 +4454,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
@@ -4390,7 +4476,7 @@
 					"response": []
 				},
 				{
-					"name": "Create Tag (admin) Copy",
+					"name": "Create Tag (Admin) Copy",
 					"event": [
 						{
 							"listen": "test",
@@ -4446,8 +4532,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
@@ -4530,8 +4616,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],

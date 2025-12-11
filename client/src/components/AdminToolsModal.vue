@@ -61,7 +61,7 @@
 <script setup>
 import { ref } from 'vue'
 import {
-  Api,
+  getUserById,
   adminDeleteAllPosts,
   adminDeleteAllUsers,
   deleteUser
@@ -84,11 +84,8 @@ async function searchUser() {
   foundUser.value = null
 
   try {
-    const res = await Api.get('/users')
     // Client-side filtering as fallback if backend search isn't available
-    const user = res.data.find(
-      (u) => u.username === searchQuery.value || u._id === searchQuery.value
-    )
+    const user = await getUserById(searchQuery.value)
 
     if (user) {
       foundUser.value = user

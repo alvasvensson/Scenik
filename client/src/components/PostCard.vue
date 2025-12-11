@@ -33,7 +33,7 @@
       <div class="right-actions">
         <i
           class="pi pi-pencil action-item"
-          v-if="userId && post.made_by?._id === userId"
+          v-if="userId && post.made_by?._id === userId || isAdmin"
           @click.stop="$emit('edit-post', post)"
         >
         </i>
@@ -48,7 +48,8 @@ export default {
   props: {
     post: { type: Object, required: true },
     availableTags: { type: Array, default: () => [] },
-    userId: { type: String, default: null }
+    userId: { type: String, default: null },
+    isAdmin: { type: Boolean, default: false }
   },
   computed: {
     likedIconClass() {
