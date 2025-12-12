@@ -1,38 +1,41 @@
 <template>
-    <div class="page">
-        <h1 class="page-title">MY ACCOUNT</h1>
+    <div class="container py-4">
+      <h1 class="text-center mb-4">MY ACCOUNT</h1>
+        <div class="row justify-content-center">
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="card p-4 shadow-sm">
 
-        <div v-if="!editing">
-            <p><strong>Username:</strong> {{ user.username }}</p>
-            <p><strong>Display Name:</strong>{{ user.display_name }}</p>
+              <div v-if="!editing">
+                  <label class="form-label">Username: {{ user.username }}</label>
+                  <label class="form-label">Display Name: {{ user.display_name }}</label>
 
-            <button class="edit-btn" @click="startEditing">
-                Edit Account Details
-            </button>
-        </div>
+                  <button @click="startEditing" class="btn btn-primary w-100 mb-3">Edit Account Details</button>
+              </div>
 
-        <div v-else class="edit-form">
-            <label>
-                Display Name:
-                <input v-model="form.display_name" type="text">
-            </label>
-            <label>
-                Old Password:
-                <input v-model="form.oldPassword" type="password">
-            </label>
-            <label>
-                New Password:
-                <input v-model="form.newPassword" type="password">
-            </label>
+              <div v-else class="edit-form">
+                  <label class="form-label">
+                      Display Name:
+                      <input v-model="form.display_name" type="text" class="form-control mb-3">
+                  </label>
+                  <button @click="saveDisplayName" class="btn btn-primary w-75 mb-3">Save Display Name</button>
+                  <label class="form-label">
+                      Old Password:
+                      <input v-model="form.oldPassword" type="password" class="form-control mb-3">
+                  </label>
+                  <label class="form-label">
+                      New Password:
+                      <input v-model="form.newPassword" type="password" class="form-control mb-3">
+                  </label>
 
-            <div class="buttons">
-                <button @click="saveDisplayName">Save Display Name</button>
-                <button @click="savePassword">Save Password</button>
-                <button @click="cancelEdit">Cancel</button>
-                <button @click="deleteAccount">Delete Account</button>
+                  <button @click="savePassword" class="btn btn-primary w-75 mb-3">Save Password</button>
+                  <button @click="cancelEdit" class="btn btn-primary w-100 mb-3">Cancel</button>
+                  <button @click="deleteAccount" class="btn btn-primary w-100 mb-3">Delete Account</button>
+
+                  <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+                  <p v-if="successMessage" class="success">{{ successMessage }}</p>
+              </div>
             </div>
-            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-            <p v-if="successMessage" class="success">{{ successMessage }}</p>
+          </div>
         </div>
     </div>
 </template>
@@ -86,20 +89,24 @@ async function saveDisplayName() {
   errorMessage.value = ''
   successMessage.value = ''
 
-  try {
-    const payload = {
-      display_name: form.value.display_name
+  if (form.value.display_name !== user.value.display_name) {
+    try {
+      const payload = {
+        display_name: form.value.display_name
+      }
+
+      const res = await updateDisplayName(userId, payload)
+      successMessage.value = 'Changes saved'
+
+      user.value.display_name = res.data.display_name
+      setTimeout(() => { /* wait to go back to account to show success message */
+        editing.value = false
+      }, 1200)
+    } catch (err) {
+      errorMessage.value = err.response?.data?.message || 'Failed to update account.'
     }
-
-    const res = await updateDisplayName(userId, payload)
-    successMessage.value = 'Changes saved'
-
-    user.value.display_name = res.data.display_name
-    setTimeout(() => { /* wait to go back to account to show success message */
-      editing.value = false
-    }, 1200)
-  } catch (err) {
-    errorMessage.value = err.response?.data?.message || 'Failed to update account.'
+  } else {
+    errorMessage.value = 'Please change display name.'
   }
 }
 
@@ -157,23 +164,6 @@ onMounted(loadUser)
 </script>
 
 <style scoped>
-
-.page {
-    background-color: #c7d8ff;
-    width:100%;
-    height: 100vh;
-    padding-top: 60px;
-    text-align: center;
-}
-
-.page-title {
-  text-align: center;
-  margin-bottom: 20px;
-  font-size: 64px;
-  font-family: "Franklin Gothic Medium", Arial, sans-serif;
-  color: black;
-}
-
 h1 {
   font-family: "Franklin Gothic Medium", Arial, sans-serif;
   margin-bottom: 20px;
@@ -192,21 +182,6 @@ input {
   border-radius: 8px;
   border: 1px solid #ccc;
   margin-bottom: 5px;
-}
-
-button {
-  width: 20%;
-  padding: 10px;
-  background-color: #80b3ff;
-  border: none;
-  border-radius: 30px;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  background-color: #5a97ff;
 }
 
 .error {

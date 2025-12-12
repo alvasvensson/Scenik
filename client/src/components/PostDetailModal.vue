@@ -81,8 +81,7 @@ export default {
   },
   data() {
     return {
-      galleryIndex: 0,
-      selectedTag: null
+      galleryIndex: 0
     }
   },
   computed: {

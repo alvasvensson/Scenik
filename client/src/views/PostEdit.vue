@@ -1,39 +1,63 @@
 <template>
-  <div class="edit-post-page">
+  <div class="container py-4">
     <div v-if="isLoading" class="loading">Loading...</div>
     <div v-else>
-      <p>Title</p>
-      <input v-model="title" type="text" />
-      <p>Description</p>
-      <textarea v-model="description"></textarea>
-      <LocationPicker
-        v-model="location"
-        label="Location (Longitude, Latitude)"
-      />
+      <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <div class="card p-4 shadow-sm">
+          <div class="mb-3">
+            <input
+              v-model="title"
+              type="text"
+              name="title"
+              placeholder="Title"
+              class="form-control"
+            />
+          </div>
 
-      <p>Tags</p>
-      <Multiselect
-        v-model="selectedTags"
-        :options="
-          availableTags.map((t) => ({
-            label: t.name,
-            value: t.id
-          }))
-        "
-        placeholder="Select tags"
-        multiple
-        :searchable="true"
-        :clearable="true"
-      />
-      <div class="actions">
-        <button type="button" class="cancel-btn" @click="cancelEdit">
-          Cancel
-        </button>
-        <button type="button" class="save-btn" @click="saveEdit">
-          Save Changes
-        </button>
+          <div class="mb-3">
+            <textarea
+              class="form-control"
+              style="height: 20vh"
+              v-model="description"
+              type="text"
+              name="description"
+              maxlength="300"
+              placeholder="Description"
+            ></textarea>
+          </div>
+
+          <div class="mb-3">
+            <LocationPicker v-model="location" />
+          </div>
+
+          <div class="mb-3">
+            <Multiselect
+            v-model="selectedTags"
+            :options="
+              availableTags.map((t) => ({
+                label: t.name,
+                value: t.id
+              }))
+            "
+            placeholder="Select tags"
+            multiple
+            :searchable="true"
+            :clearable="true"
+            />
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary w-100" @click="cancelEdit">
+              Cancel
+            </button>
+            <button type="button" class="btn btn-primary w-100" @click="saveEdit">
+              Save Changes
+            </button>
+          </div>
+          <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
+          </div>
+        </div>
       </div>
-      <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
     </div>
   </div>
 </template>
@@ -117,7 +141,7 @@ export default {
           }
         })
 
-        this.$router.push('/discovery')
+        this.$router.push('/')
       } catch (err) {
         console.error('Update failed:', err)
       }
@@ -130,13 +154,13 @@ export default {
     async deletePost() {
       try {
         await deletePost(this.postId)
-        this.$router.push('/discovery')
+        this.$router.push('/')
       } catch (err) {
         console.error('Delete failed:', err)
       }
     },
     cancelEdit() {
-      this.$router.push('/discovery')
+      this.$router.push('/')
     }
   }
 }
