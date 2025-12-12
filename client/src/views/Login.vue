@@ -1,26 +1,27 @@
 <template>
-  <div class="page">
-    <h1 class="page-title">SCENIK</h1>
+  <div class="container py-4">
+    <h1 class="text-center mb-4">SCENIK</h1>
 
-    <div class="login-card">
-      <div>
-        <h2>LOGIN</h2>
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card p-4 shadow-sm">
+          <h2 class="text-center mb-4">LOGIN</h2>
 
-        <label>Username</label>
-        <input v-model="username" type="text" />
+          <label class="form-label">Username</label>
+          <input v-model="username" type="text" class="form-control mb-3"/>
 
-        <label>Password</label>
-        <input v-model="password" type="password" placeholder="Enter password" />
-      </div>
+          <label class="form-label">Password</label>
+          <input v-model="password" type="password" placeholder="Enter password" class="form-control mb-3" />
 
-      <div class="login-button">
-        <button @click="authencateUser">LOG IN</button>
+          <button @click="authencateUser" class="btn btn-primary w-100 mb-3">LOG IN</button>
 
-        <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+           <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
 
-        <p class="register-text">
-          New User? <a href="/register">Register here</a>
-        </p>
+          <p class="text-center">
+            New User? <a href="/register">Register here</a>
+          </p>
+        </div>
+
       </div>
     </div>
   </div>
@@ -53,7 +54,7 @@ export default {
           localStorage.setItem('isAdmin', response.data.isAdmin)
           localStorage.setItem('userId', response.data.userId)
 
-          window.location.href = '/discovery'
+          window.location.href = '/'
         }
       } catch (error) {
         this.errorMessage = error.response?.data?.message + '. Please try again.' || 'Login failed. Please try again.'
@@ -65,30 +66,12 @@ export default {
 </script>
 
 <style>
-.page {
-  background-color: #c7d8ff;
-  width: 100%;
-  height: 100vh;
-  padding-top: 60px;
-  text-align: center;
-}
-
 .page-title {
   text-align: center;
   margin-bottom: 20px;
   font-size: 64px;
   font-family: 'Franklin Gothic Medium', Arial, sans-serif;
   color: black;
-}
-
-.login-card {
-  background: white;
-  width: 350px;
-  padding: 50px;
-  border-radius: 20px;
-  border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  margin: 10px auto;
 }
 
 h1 {
@@ -109,10 +92,6 @@ input {
   border-radius: 8px;
   border: 1px solid #ccc;
   margin-bottom: 5px;
-}
-
-.login-button {
-  margin-top: 15px;
 }
 
 button {
