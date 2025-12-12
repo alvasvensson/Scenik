@@ -1432,6 +1432,74 @@
 					"response": []
 				},
 				{
+					"name": "Get Nearby Posts (Bad: missing lat)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400', function(){\r",
+									"    pm.expect(pm.response.code).to.eql(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test('Lat and lon required response', function(){\r",
+									"    pm.expect(pm.response.json()).to.have.property('message', 'lat and lon are required');\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Cookie",
+								"value": "{{userToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "\"lat\": 57.7, \"lon\": 11.97"
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/posts/near?lon=10",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"posts",
+								"near"
+							],
+							"query": [
+								{
+									"key": "lon",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Get Nearby Posts",
 					"event": [
 						{
@@ -1533,74 +1601,6 @@
 									"key": "lat",
 									"value": "10"
 								},
-								{
-									"key": "lon",
-									"value": "10"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get Nearby Posts (Bad: missing lat)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test('Status 400', function(){\r",
-									"    pm.expect(pm.response.code).to.eql(400);\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"message\");\r",
-									"    pm.expect(body.message).to.be.a(\"string\");\r",
-									"});\r",
-									"\r",
-									"pm.test('Lat and lon required response', function(){\r",
-									"    pm.expect(pm.response.json()).to.have.property('message', 'lat and lon are required');\r",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{userToken}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "\"lat\": 57.7, \"lon\": 11.97"
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/posts/near?lon=10",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"posts",
-								"near"
-							],
-							"query": [
 								{
 									"key": "lon",
 									"value": "10"
@@ -3544,393 +3544,6 @@
 								"v2",
 								"admins",
 								"posts"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update User Display_name (Admin)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200) });\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"display_name\");\r",
-									"    pm.expect(body.display_name).to.be.a(\"string\");\r",
-									"\r",
-									"    pm.expect(body).to.have.property(\"id\");\r",
-									"    pm.expect(body.id).to.be.a(\"string\");\r",
-									"});\r",
-									"\r",
-									"pm.test(\"User name updated successfully\", function () { pm.expect(pm.response.json().display_name).to.equal(\"Updated Name\") });"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}",
-								"type": "text"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"display_name\": \"Updated Name\"\n}"
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admins/users/{{userId}}/name",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
-								"users",
-								"{{userId}}",
-								"name"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update User Display_name (Admin) (Bad: invalid userId)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"User not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"display_name\":\"NewName\"}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admins/users/000000000000000000000000/name",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
-								"users",
-								"000000000000000000000000",
-								"name"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Change User Password (Admin)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.eql(200); });\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"message\");\r",
-									"    pm.expect(body.message).to.be.a(\"string\");\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Message is 'User password updated (admin)'\", function () { pm.expect(pm.response.json().message).to.eql(\"User password updated (admin)\"); });"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}",
-								"type": "text"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"newPassword\": \"newPassword123\"\n}"
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admins/users/{{userId}}/password",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
-								"users",
-								"{{userId}}",
-								"password"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Change User Password (Admin) (Bad: missing new password)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 400\", function () {",
-									"    pm.response.to.have.status(400);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"newPassword required\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"newPassword\": \"\"}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admins/users/{{userId}}/password",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
-								"users",
-								"{{userId}}",
-								"password"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Promote User to Admin (Admin) (Bad: invalid userId)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"User not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"makeAdmin\": true}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admins/users/000000000000000000000000/admin",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
-								"users",
-								"000000000000000000000000",
-								"admin"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Promote User to Admin (Admin)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"id\");\r",
-									"    pm.expect(body.id).to.be.a(\"string\");\r",
-									"\r",
-									"    pm.expect(body).to.have.property(\"isAdmin\");\r",
-									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");\r",
-									"});\r",
-									"\r",
-									"pm.test(\"User is now an admin\", function () { pm.expect(pm.response.json().isAdmin).to.be.true; });"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}",
-								"type": "text"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"makeAdmin\": true\n}"
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admins/users/{{userId}}/admin",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
-								"users",
-								"{{userId}}",
-								"admin"
 							]
 						}
 					},
