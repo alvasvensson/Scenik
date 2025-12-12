@@ -168,7 +168,7 @@ exports.updatePost = async (req, res) => {
             return res.status(403).json({ message: "Not allowed to edit this post" });
         }
 
-        const allowedUpdates = ['title', 'description', 'location', 'images'];
+        const allowedUpdates = ['title', 'description', 'location', 'tags', 'images'];
         const filteredUpdates = {};
         let hasUpdates = false;
         for (let key of allowedUpdates) {

@@ -1,5 +1,5 @@
 <template>
-  <div class="discovery-page">
+  <div class="discovery-page container-fluid p-0">
     <div class="background-map-wrapper">
       <PostMap
         ref="postMap"
@@ -12,16 +12,16 @@
 
     <div class="map-tint" :class="{ active: !isMapMode }"></div>
 
-    <div class="content-layer">
-      <div class="controls-bar">
+    <div class="content-layer position-relative">
+      <div class="controls-bar d-flex flex-wrap align-items-center gap-2 p-2">
         <MapToggle v-model="isMapMode" class="toggle-fixed" />
 
-        <div class="filters-group" :class="{ 'disabled-filters': isMapMode }">
+        <div class="filters-group d-flex flex-wrap gap-2 flex-grow-1" :class="{ 'disabled-filters': isMapMode }">
           <input
             v-model="searchQuery"
             type="text"
             placeholder="Search location"
-            class="search-input"
+            class="search-input form-control w-auto"
           />
 
           <Multiselect
@@ -31,6 +31,7 @@
             label="label"
             track-by="value"
             :searchable="false"
+            class="flex-fill"
           />
 
           <Multiselect
@@ -38,21 +39,25 @@
             :options="
               availableTags.map((t) => ({ label: t.name, value: t.id }))
             "
-            placeholder="Filter by tag"
-            label="label"
-            track-by="value"
-          />
+            placeholder= "Filter by tag"
+            label= "label"
+            track-by= "value"
+            class="flex-fill"
+          >
+          </Multiselect>
         </div>
       </div>
 
       <Transition name="fade-grid">
-        <div v-if="!isMapMode" class="posts-grid">
+        <div v-if="!isMapMode" class="posts-grid row g-3 mt-2">
           <PostCard
             v-for="post in posts"
             :key="post.id"
             :post="post"
             :available-tags="availableTags"
+            :user-id="userId"
             @click="openPost(post)"
+            @edit-post="(post) => $router.push(`/edit-post/${post.id}`)"
           />
         </div>
       </Transition>
@@ -89,6 +94,11 @@ import PostMap from '../components/PostMap.vue'
 
 export default {
   name: 'Discovery',
+  beforeRouteEnter(to, from, next) {
+    next((vm) => {
+      vm.fetchPosts()
+    })
+  },
   components: {
     Multiselect,
     AddCommentModal,
@@ -104,7 +114,7 @@ export default {
       sortOption: null,
       tagFilterOption: null,
       sortOptions: [
-        { label: 'Most Liked', value: 'likes-desc' },
+        { label: 'Most Liked', value: 'likes' },
         { label: 'Closest', value: 'distance' },
         { label: 'Newest', value: 'newest' }
       ],
@@ -115,6 +125,7 @@ export default {
       isLoadingLocation: false,
       searchQuery: '',
       showAddCommentModal: false,
+      userId: localStorage.getItem('userId'),
       isMapMode: true
     }
   },
@@ -127,11 +138,10 @@ export default {
 
   watch: {
     sortOption() {
-      this.onControlsChanged()
+      this.fetchPosts()
     },
     tagFilterOption(newValue) {
-      const tagId = newValue ? newValue.value : null
-      this.fetchPosts({ tags: tagId })
+      this.fetchPosts()
     },
 
     // Watcher to Freeze/Unfreeze Map on mode switch
@@ -173,7 +183,11 @@ export default {
     async fetchTags() {
       try {
         const res = await getAllTags()
-        this.availableTags = res.data._embedded?.tags || res.data || []
+        const tags = res.data._embedded?.tags || res.data || []
+
+        this.availableTags = tags.map((tag) => ({
+          ...tag
+        }))
       } catch (err) {
         console.error('fetchTags error', err)
       }
@@ -191,9 +205,13 @@ export default {
     async fetchPosts(params = {}) {
       try {
         const p = { ...params }
-        if (this.sortOption) {
-          switch (this.sortOption.value) {
-            case 'likes-desc':
+        const sortVal =
+          this.sortOption && typeof this.sortOption === 'object'
+            ? this.sortOption.value
+            : this.sortOption
+        if (sortVal) {
+          switch (sortVal) {
+            case 'likes':
               p.sort = '-likes'
               break
             case 'newest':
@@ -201,16 +219,25 @@ export default {
               break
             case 'distance':
               p.sort = 'distance'
-              p.lat = this.userLatitude
-              p.lng = this.userLongitude
+              if (this.userLatitude && this.userLongitude) {
+                p.lat = this.userLatitude
+                p.lon = this.userLongitude
+              } else if (!this.isLoadingLocation) {
+                alert(
+                  'Cannot sort by distance without location. Please enable location services and try again.'
+                )
+                p.sort = null
+                this.sortOption = null
+              }
               break
             default:
-              p.sort = this.sortOption.value
+              p.sort = sortVal
           }
         }
-
         const tagValue =
-          this.tagFilterOption?.value || this.tagFilterOption?.label
+          this.tagFilterOption && typeof this.tagFilterOption !== 'object'
+            ? this.tagFilterOption // This is the ID/Value when track-by is used
+            : this.tagFilterOption?.value || this.tagFilterOption?.label
         if (tagValue) p.tags = tagValue
 
         let res = null
@@ -226,17 +253,15 @@ export default {
     },
 
     normalizeAndSetPosts(res) {
-      this.posts = res.data.features.map((f) => ({
+      const features = res?.data?.features || []
+
+      this.posts = features.map((f) => ({
         ...f.properties,
         location: {
           type: f.geometry.type,
           coordinates: f.geometry.coordinates
         }
       }))
-    },
-
-    onControlsChanged() {
-      this.fetchPosts()
     },
 
     openPost(post) {
