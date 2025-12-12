@@ -152,6 +152,13 @@ export default {
 }
 .modal-gallery h2 {
   margin: 0;
+  text-align: left;
+}
+.coords {
+  text-align: center;
+}
+p {
+  text-align: left;
 }
 .user {
   color: gray;
