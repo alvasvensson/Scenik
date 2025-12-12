@@ -8,6 +8,8 @@ export const Api = axios.create({
 // Tag endpoints
 export const getAllTags = () => Api.get('/tags')
 
+export const getTagById = (tagId) => Api.get(`/tags/${tagId}`)
+
 // Comment endpoints
 export const addComment = (postId, text) => Api.post(`/posts/${postId}/comments`, { text })
 

@@ -16,7 +16,9 @@
 
         <p class="tags">
           <span v-for="tag in post.tags" :key="tag">
-            #{{ getTagName(tag) }}
+            <router-link :to="`/tags/${tag}`" class="tag-link">
+              #{{ getTagName(tag) }}</router-link
+            >
           </span>
         </p>
       </div>
@@ -121,6 +123,10 @@ export default {
       const tag = this.availableTags.find((t) => t.id === id)
       return tag ? tag.name : id
     },
+    getTagLink(id) {
+      const tag = this.availableTags.find((t) => t.id === id)
+      return tag ? tag.link : id
+    },
     formatDate(dateStr) {
       if (!dateStr) return ''
       return new Date(dateStr).toLocaleString()
@@ -155,6 +161,13 @@ export default {
 }
 .modal-gallery h2 {
   margin: 0;
+  text-align: left;
+}
+.coords {
+  text-align: center;
+}
+p {
+  text-align: left;
 }
 .user {
   color: gray;
@@ -191,6 +204,16 @@ export default {
 }
 .arrow.right {
   right: 10px;
+}
+
+.tag-link {
+  text-decoration: none;
+  color: blue;
+}
+
+.tag-link:hover {
+  text-decoration: underline;
+  color: rgb(0, 0, 94);
 }
 
 .modal-sidebar {

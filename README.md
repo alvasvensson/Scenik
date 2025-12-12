@@ -78,18 +78,18 @@ Posts will include relevant information of the point allowing users to interact 
 
 ## Advanced Feature Proposal 
 
-Description: We propose adding an interactive map to our application that displays the location of each post and allows users to browse posts on the map. 
+**Backend Implementation**
 
-How feature will be implemented in **backend**: 
-- API endpoints to: 
-  - Get posts in a certain area/radius
-  - Get full post when user clicks on map marker
-- Store coordinates of each post
+- Self-Hosted Routing: Integrated GraphHopper as a local routing server instead of using an API.
+- Pipeline integration: Created separate GraphHopper configs (config.yml and test-config.yml) and map files (large sweden-...osm.pbf for production, tiny test-map.osm.pbf for CI). Used npm run scripts, wait-on, and Newman to start the Express server and the GraphHopper server in parallel, wait for readiness, and then execute the tests. Added new test for getRoute endpoint.
+- GeoJSON and Leaflet: Used MongoDB's GeoJSON Point and a 2dsphere index in the Post schema to enable fast geospatial queries ($near, $geoWithin). Posts are now returned as GeoJSON Features or FeatureCollections.
+- Routing Integration: Added a dedicated backend endpoint (/v2/route) that converts waypoint arrays, sends the request to the local GraphHopper server, and returns the result to the frontend.
 
-How feature will be implemented in **frontend**: 
-- Use Leaflet library to display map
-- Fetch and display markers to be visible on map (using coordinates)
-- Display post details when user clicks on marker
+**Frontend Implementation**
+- Map Visualization: Use the backend's GeoJSON FeatureCollections to render posts as markers on the map with tooltips.
+- Route Creation: Allow users to define multiple waypoints on the map. These will be sent to the backend routing endpoint. The resulting route geometry (polyline) will be rendered on the map using Leaflet and saved/associated with the post.
+- Server-Side Focus: All heavy lifting (routing, and geospatial queries) will remain on the server to keep the frontend fast and focused on rendering and user interaction.
+
 
 
 ## Teaser (MS3)

@@ -3,21 +3,23 @@
     <div class="post-header">
       <h3>{{ post.title }}</h3>
       <p class="username">@{{ post.made_by.username }}</p>
+
+      <div class="images"></div>
+
+      <p class="coordinates">
+        {{ post.location.coordinates[0] }}, {{ post.location.coordinates[1] }}
+      </p>
+
+      <p class="description">
+        {{ post.description }}
+      </p>
+
+      <p class="hashtags">
+        <span v-for="tag in post.tags" :key="tag">
+          #{{ getTagName(tag) }}
+        </span>
+      </p>
     </div>
-
-    <div class="images"></div>
-
-    <p class="coordinates">
-      {{ post.location.coordinates }}
-    </p>
-
-    <p class="description">
-      {{ post.description }}
-    </p>
-
-    <p class="hashtags">
-      <span v-for="tag in post.tags" :key="tag"> #{{ getTagName(tag) }} </span>
-    </p>
 
     <div class="post-footer">
       <div class="left-actions">
@@ -66,8 +68,12 @@ export default {
 </script>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
 .post-card {
   background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   border-radius: 15px;
   padding: 15px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -84,7 +90,7 @@ export default {
 }
 .username {
   font-size: 12px;
-  color: gray;
+  color: #444;
   text-align: left;
 }
 .images {
@@ -95,6 +101,8 @@ export default {
   margin: 15px 0;
 }
 .coordinates {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
   font-size: 12px;
   color: #444;
   text-align: left;
@@ -103,10 +111,15 @@ export default {
   font-size: 13px;
   margin: 10px 0;
   text-align: left;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3; /* adjust number of visible lines */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .hashtags span {
   margin-right: 5px;
-  color: #0077ff;
+  color: #555;
   font-size: 12px;
 }
 .hashtags {
