@@ -90,10 +90,6 @@ Posts will include relevant information of the point allowing users to interact 
 - Route Creation: Allow users to define multiple waypoints on the map. These will be sent to the backend routing endpoint. The resulting route geometry (polyline) will be rendered on the map using Leaflet and saved/associated with the post.
 - Server-Side Focus: All heavy lifting (routing, and geospatial queries) will remain on the server to keep the frontend fast and focused on rendering and user interaction.
 
-**Options to make it more advanced**
-- Location search for posts:
-- The user will enter a city or area name (e.g., "Gothenburg"). The frontend will use a geocoding service (like Nominatim) to translate that name into coordinates, which are then sent to the backend. The backend will then retrieve posts near to that place (using $near), display them on the screen, and pan the users view to center on the given place.
-
 
 
 ## Teaser (MS3)
