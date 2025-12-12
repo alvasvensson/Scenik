@@ -16,7 +16,7 @@ router.get('/:id/comments/:commentId', postController.getCommentById);
 
 
 //posts (requires auth)
-router.post('/', postController.createPost);
+router.post('/', upload.array("images", 10), postController.createPost);
 router.put('/:id', postController.updatePost);
 router.patch('/:id', postController.updatePost);
 router.delete('/:id', postController.deletePost);

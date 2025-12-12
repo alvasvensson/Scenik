@@ -21,12 +21,16 @@ exports.createPost = async (req, res) => {
             !Array.isArray(location.coordinates) ||
             location.coordinates.length !== 2 ||
             !location.coordinates.every(coord => typeof coord === "number")
-            ) {
+        ) {
             return res.status(400).json({ message: "Invalid location format" });
         }
 
+        let imageUrls = [];
+        if (req.files && req.files.length > 0) {
+            imageUrls = await Promise.all(req.files.map(file => uploadToS3(file)));
+        }
 
-        const post = new Post({ title, description, location, images, tags, made_by: req.user.id });
+        const post = new Post({ title, description, location, tags, images: imageUrls, made_by: req.user.id });
         await post.save();
         res.status(201).json(post);
     } catch (err) {
@@ -44,8 +48,7 @@ exports.getAllPosts = async (req, res) => {
         excluded.forEach(field => delete queryObj[field]);
 
         let query = Post.find(queryObj)//filters by query 
-            .populate('made_by', 'username')
-            .populate('images');
+            .populate('made_by', 'username');
 
         //sorting
         if (req.query.sort) {
@@ -96,9 +99,9 @@ exports.getNearbyPosts = async (req, res) => {
         const posts = await Post.find({
             location: {
                 $near: {
-                    $geometry: { 
+                    $geometry: {
                         type: "Point",
-                        coordinates: [parseFloat(lon), parseFloat(lat)] 
+                        coordinates: [parseFloat(lon), parseFloat(lat)]
                     },
                     $maxDistance: parseInt(maxDistance)
                 }
@@ -131,7 +134,7 @@ exports.getPostById = async (req, res) => {
             type: "Feature",
             geometry: {
                 type: "Point",
-            coordinates: post.location.coordinates
+                coordinates: post.location.coordinates
             },
             properties: {
                 id: post._id,
@@ -140,7 +143,7 @@ exports.getPostById = async (req, res) => {
                 made_by: post.made_by,
                 images: post.images,
                 likes: post.likes,
-                isLiked: post.liked_by.includes(req.user.id)? true : false,
+                isLiked: post.liked_by.includes(req.user.id) ? true : false,
                 tags: post.tags,
                 createdAt: post.createdAt,
                 updatedAt: post.updatedAt,
@@ -375,7 +378,7 @@ function handleControllerError(err, res) {
 
 
 // Build a GeoJSON FeatureCollection
-function makeGeojson (userId, posts, comments) {
+function makeGeojson(userId, posts, comments) {
     const geojson = {
         type: "FeatureCollection",
         features: posts.map(post => {
@@ -394,7 +397,7 @@ function makeGeojson (userId, posts, comments) {
                     made_by: post.made_by,
                     images: post.images,
                     likes: post.likes,
-                    isLiked: post.liked_by.includes(userId)? true : false,
+                    isLiked: post.liked_by.includes(userId) ? true : false,
                     tags: post.tags,
                     createdAt: post.createdAt,
                     updatedAt: post.updatedAt,
