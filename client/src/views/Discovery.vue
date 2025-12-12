@@ -65,9 +65,12 @@
       v-if="selectedPost"
       :post="selectedPost"
       :available-tags="availableTags"
+      :user-id="userId"
+      :is-admin="isAdmin"
       @close="closePost"
       @add-comment-click="onAddCommentClick"
       @like-click="handleLikePost"
+      @delete-comment="handleDeleteComment"
     />
 
     <AddCommentModal v-model="showAddCommentModal" @submit="handleAddComment" />
@@ -82,7 +85,8 @@ import {
   getNearbyPosts,
   addComment,
   getPostById,
-  likePost
+  likePost,
+  deleteComment
 } from '../Api'
 import AddCommentModal from '../components/AddCommentModal.vue'
 import PostCard from '../components/PostCard.vue'
@@ -119,7 +123,7 @@ export default {
       searchQuery: '',
       showAddCommentModal: false,
       userId: localStorage.getItem('userId'),
-      isAdmin: localStorage.getItem('isAdmin'),
+      isAdmin: localStorage.getItem('isAdmin') === 'true',
       isMapMode: true
     }
   },
@@ -301,6 +305,21 @@ export default {
         alert(msg)
       } finally {
         this.showAddCommentModal = false
+      }
+    },
+
+    async handleDeleteComment(commentId, postId) {
+      if (!confirm('Are you sure you want to delete this comment?')) return
+
+      try {
+        await deleteComment(postId, commentId)
+
+        // Refresh the selected post data to update the modal comments list
+        await this.fetchSelectedPost(postId)
+      } catch (err) {
+        console.error('Failed to delete comment', err)
+        const msg = err?.response?.data?.message || 'Failed to delete comment'
+        alert(msg)
       }
     },
 

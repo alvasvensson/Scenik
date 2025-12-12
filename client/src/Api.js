@@ -11,6 +11,8 @@ export const getAllTags = () => Api.get('/tags')
 // Comment endpoints
 export const addComment = (postId, text) => Api.post(`/posts/${postId}/comments`, { text })
 
+export const deleteComment = (postId, commentId) => Api.delete(`/posts/${postId}/comments/${commentId}`)
+
 // Post endpoints
 export const getPosts = (params = {}) => Api.get('/posts', { params })
 

@@ -3,15 +3,6 @@
     <h1 class="page-title">MY ACCOUNT</h1>
 
     <div class="account-card">
-      <div v-if="isImpersonating" class="impersonation-notice">
-        <span
-          >Viewing User: <strong>{{ user.username }}</strong> ({{
-            user._id
-          }})</span
-        >
-        <button class="small-btn" @click="stopImpersonating">Back to Me</button>
-      </div>
-
       <h2>Account Details</h2>
 
       <div class="info-row">
@@ -24,11 +15,7 @@
         <div class="info-label">Display Name</div>
         <div class="info-value">{{ user.display_name }}</div>
         <div class="info-action">
-          <button
-            class="icon-btn"
-            @click="openNameModal"
-            title="Edit"
-          >
+          <button class="icon-btn" @click="openNameModal" title="Edit">
             <i class="pi pi-pencil"></i>
           </button>
         </div>
@@ -38,11 +25,7 @@
         <div class="info-label">Password</div>
         <div class="info-value">••••••••</div>
         <div class="info-action">
-          <button
-            class="icon-btn"
-            @click="openPasswordModal"
-            title="Edit"
-          >
+          <button class="icon-btn" @click="openPasswordModal" title="Edit">
             <i class="pi pi-pencil"></i>
           </button>
         </div>
@@ -117,11 +100,7 @@
       </div>
     </div>
 
-    <AdminToolsModal
-      v-if="showAdminModal"
-      @close="showAdminModal = false"
-      @navigate-to-user="handleAdminNavigate"
-    />
+    <AdminToolsModal v-if="showAdminModal" @close="showAdminModal = false" />
   </div>
 </template>
 
@@ -151,26 +130,21 @@ const showAdminModal = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 
-// Admin / Impersonation State
+// Admin State
 const isAdmin = ref(false)
-const isImpersonating = ref(false)
 const loggedInUserId = localStorage.getItem('userId')
 
-// --- Loading Data ---
-async function loadUser(targetId = null) {
+// --- Lifecycle ---
+onMounted(async () => {
   try {
-    const idToLoad = targetId || loggedInUserId
-    isImpersonating.value = targetId && targetId !== loggedInUserId
-
-    const res = await getUserById(idToLoad)
+    // Load the currently logged in user
+    const res = await getUserById(loggedInUserId)
     user.value = res.data
-
-    // Check local storage for admin status
     isAdmin.value = localStorage.getItem('isAdmin') === 'true'
   } catch (err) {
-    console.error('Failed loading user: ', err)
+    console.error('Failed to load user', err)
   }
-}
+})
 
 // --- Modal Handlers ---
 function openNameModal() {
@@ -253,19 +227,13 @@ async function deleteAccount() {
     try {
       const userId = user.value._id || user.value.id
       await deleteUser(userId)
-      await logOutUser()
 
-      // If deleting self, logout
-      if (userId === loggedInUserId) {
-        localStorage.removeItem('userId')
-        localStorage.removeItem('token')
-        localStorage.removeItem('isAdmin')
-        window.location.href = '/login'
-      } else {
-        // If admin deleted someone else
-        alert('User deleted successfully')
-        stopImpersonating()
-      }
+      // Since this is self-deletion (not admin tool), logout immediately
+      await logOutUser()
+      localStorage.removeItem('userId')
+      localStorage.removeItem('token')
+      localStorage.removeItem('isAdmin')
+      window.location.href = '/login'
     } catch (err) {
       console.error('Failed to delete user:', err)
       errorMessage.value =
@@ -273,17 +241,6 @@ async function deleteAccount() {
     }
   }
 }
-
-// --- Admin Helper Functions ---
-function handleAdminNavigate(userId) {
-  loadUser(userId)
-}
-
-function stopImpersonating() {
-  loadUser(loggedInUserId)
-}
-
-onMounted(() => loadUser())
 </script>
 
 <style scoped>
@@ -463,27 +420,6 @@ h2 {
   padding: 10px;
   border: none;
   border-radius: 8px;
-  cursor: pointer;
-  width: auto;
-}
-
-.impersonation-notice {
-  background: #fff3cd;
-  color: #856404;
-  padding: 10px;
-  border-radius: 5px;
-  margin-bottom: 15px;
-  font-size: 13px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.small-btn {
-  background: #856404;
-  color: white;
-  border: none;
-  padding: 2px 8px;
-  border-radius: 4px;
   cursor: pointer;
   width: auto;
 }

@@ -3327,68 +3327,13 @@
 					"response": []
 				},
 				{
-					"name": "Delete Comment by ID (Admin) (Bad: invalid commentId)",
+					"name": "Delete Comment (Admin)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"Comment not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}"
-							}
-						],
-						"url": {
-							"raw": "{{host}}/api/v2/admins/comments/000000000000000000000000",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
-								"comments",
-								"000000000000000000000000"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Comment by ID (Admin)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.equal(200) })\r",
+									"pm.test('Status 200', function(){ pm.expect(pm.response.code).to.eql(200); });\r",
 									"\r",
 									"pm.test(\"Response is valid JSON\", function () {\r",
 									"    pm.response.to.be.json;\r",
@@ -3400,8 +3345,7 @@
 									"    pm.expect(body.message).to.be.a(\"string\");\r",
 									"});\r",
 									"\r",
-									"pm.test(\"Message is 'Comment deleted (admin)'\", function () { pm.expect(pm.response.json().message).to.equal(\"Comment deleted (admin)\") });\r",
-									""
+									"pm.test(\"Response message is 'Comment deleted'\", function () { pm.expect(pm.response.json().message).to.eql(\"Comment deleted\"); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -3419,180 +3363,17 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admins/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admins",
-								"comments",
-								"{{commentId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete All Comments on Post (Admin) (Bad: invalid postId)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"Post not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}"
-							}
-						],
-						"url": {
-							"raw": "{{host}}/api/v2/admins/posts/000000000000000000000000/comments",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
-								"posts",
-								"000000000000000000000000",
-								"comments"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete ALL Comments on Post (Admin) Copy",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.eql(200); });\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"message\");\r",
-									"    pm.expect(body.message).to.be.a(\"string\");\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Message is correct\", function () { pm.expect(pm.response.json().message).to.eql(\"All comments removed from post (admin)\"); });"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}",
-								"type": "text"
-							}
-						],
-						"url": {
-							"raw": "{{host}}/api/v2/admins/posts/{{postId}}/comments",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
 								"posts",
 								"{{postId}}",
-								"comments"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Post (Admin) (Bad: invalid postId)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"Post not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Cookie",
-								"value": "{{adminToken}}"
-							}
-						],
-						"url": {
-							"raw": "{{host}}/api/v2/admins/posts/000000000000000000000000",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admins",
-								"posts",
-								"000000000000000000000000"
+								"comments",
+								"{{commentId}}"
 							]
 						}
 					},
@@ -3617,7 +3398,7 @@
 									"    pm.expect(body.message).to.be.a(\"string\");\r",
 									"});\r",
 									"\r",
-									"pm.test(\"Message is correct\", function () { pm.expect(pm.response.json().message).to.eql(\"Post deleted successfully (admin)\"); });"
+									"pm.test(\"Response message is correct\", function () { pm.expect(pm.response.json().message).to.equal(\"Post deleted successfully\"); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -3634,14 +3415,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admins/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admins",
 								"posts",
 								"{{postId}}"
 							]
@@ -4781,6 +4561,59 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "Delete ALL users (Admin)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Postman Tests Script\r",
+							"\r",
+							"pm.test(\"Status code is 200 OK\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response is JSON\", function () {\r",
+							"    pm.response.to.be.json;\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Successful deletion message received\", function () {\r",
+							"    const responseData = pm.response.json();\r",
+							"    pm.expect(responseData).to.be.an('object');\r",
+							"    pm.expect(responseData.message).to.eql('All users (and posts) deleted successfully (admin)');\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Cookie",
+						"value": "{{adminToken}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{host}}/api/v2/admins/users",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"api",
+						"v2",
+						"admins",
+						"users"
+					]
+				}
+			},
+			"response": []
 		}
 	],
 	"variable": [

@@ -25,9 +25,6 @@
             <p class="small">{{ foundUser._id }}</p>
           </div>
           <div class="user-actions">
-            <button class="btn-edit" @click="editUser(foundUser)">
-              <i class="pi pi-user-edit"></i> Edit
-            </button>
             <button class="btn-delete" @click="deleteFoundUser(foundUser._id)">
               <i class="pi pi-trash"></i> Delete
             </button>
@@ -67,8 +64,6 @@ import {
   deleteUser
 } from '@/Api'
 
-const emit = defineEmits(['close', 'navigate-to-user'])
-
 const searchQuery = ref('')
 const foundUser = ref(null)
 const searchError = ref('')
@@ -84,7 +79,6 @@ async function searchUser() {
   foundUser.value = null
 
   try {
-    // Client-side filtering as fallback if backend search isn't available
     const user = await getUserById(searchQuery.value)
 
     if (user) {
@@ -98,17 +92,10 @@ async function searchUser() {
   } finally {
     loading.value = false
   }
-  console.log('User', foundUser.value)
 }
 
-// 2. User Actions
-function editUser(user) {
-  emit('navigate-to-user', user._id)
-  emit('close')
-}
-
+// 2. Delete Found User
 async function deleteFoundUser(userId) {
-  console.log('Attempting to delete ID:', userId)
   if (!confirm('Are you sure you want to delete this user?')) return
   try {
     await deleteUser(userId)
@@ -207,16 +194,7 @@ function setStatus(msg, isSuccess) {
   display: flex;
   gap: 5px;
 }
-.btn-edit {
-  background-color: #f0ad4e;
-  color: white;
-  font-size: 12px;
-  width: auto;
-  padding: 5px 10px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
+
 .btn-delete {
   background-color: #d9534f;
   color: white;
