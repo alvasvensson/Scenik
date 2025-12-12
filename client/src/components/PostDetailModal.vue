@@ -16,7 +16,9 @@
 
         <p class="tags">
           <span v-for="tag in post.tags" :key="tag">
-            <router-link :to="`/tags/${tag}`" class="tag-link"> #{{ getTagName(tag) }}</router-link>
+            <router-link :to="`/tags/${tag}`" class="tag-link">
+              #{{ getTagName(tag) }}</router-link
+            >
           </span>
         </p>
       </div>
@@ -149,6 +151,13 @@ export default {
 }
 .modal-gallery h2 {
   margin: 0;
+  text-align: left;
+}
+.coords {
+  text-align: center;
+}
+p {
+  text-align: left;
 }
 .user {
   color: gray;
@@ -185,6 +194,16 @@ export default {
 }
 .arrow.right {
   right: 10px;
+}
+
+.tag-link {
+  text-decoration: none;
+  color: blue;
+}
+
+.tag-link:hover {
+  text-decoration: underline;
+  color: rgb(0, 0, 94);
 }
 
 .modal-sidebar {
