@@ -10,6 +10,8 @@ function getTokenFromHeader(req) {
   return null;
 }
 
+// Processes JWT and checks if it is valid and extracts 
+// relevant information from it which it attaches to the request.
 async function requireAuth(req, res, next) {
   try {
     let token = getTokenFromHeader(req);

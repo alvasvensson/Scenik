@@ -50,6 +50,10 @@ export const adminDeleteAllCommentsOnPost = (postId) => Api.delete(`/admins/post
 
 export const adminDeleteAllUsers = () => Api.delete('admins/users')
 
+export const adminCreateTag = (data) => Api.post('admins/tags', data)
+
+export const adminDeleteTag = (tagId) => Api.delete(`/admins/tags/${tagId}`)
+
 // check response
 Api.interceptors.response.use(
   response => {

@@ -21,8 +21,5 @@ router.delete('/tags/:tagId', adminController.adminDeleteTag);
 
 // User management by admin
 router.delete('/users', adminController.deleteAllUsersByAdmin);
-router.patch('/users/:userId/name', adminController.adminUpdateUserName);
-router.patch('/users/:userId/password', adminController.adminChangeUserPassword);
-router.patch('/users/:userId/admin', adminController.setAdmin);
 
 module.exports = router;
