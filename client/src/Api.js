@@ -64,6 +64,7 @@ Api.interceptors.response.use(
   error => {
     if (error.response.status === 401) {
       alert('Please log in')
+      localStorage.removeItem('isAdmin')
       localStorage.removeItem('token')
       localStorage.removeItem('userId')
       logOutUser()
