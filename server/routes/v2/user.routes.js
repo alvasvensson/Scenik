@@ -5,6 +5,7 @@ const {
   changePassword,
   authenticateUser,
   getUserById,
+  logOutUser,
   deleteUser
 } = require('../../controllers/v2/user.controller');
 const { requireAuth } = require('../../authentication/auth.middleware');
@@ -17,6 +18,9 @@ router.post('/', createUser);
 
 // Authenticate user (login)
 router.post('/login', authenticateUser);
+
+// LogOut to clear cookie with token
+router.post('/logOut', logOutUser);
 
 router.use(requireAuth);
 

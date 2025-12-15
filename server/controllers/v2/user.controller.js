@@ -1,5 +1,6 @@
 const User = require('../../models/user');
 const Post = require('../../models/post');
+const Comment = require('../../models/comment');
 const { hashPassword, verifyPassword, generateToken } = require('../../authentication/authentication-helper');
 
 exports.createUser = async (req, res) => {
@@ -92,7 +93,20 @@ exports.authenticateUser = async (req, res) => {
     // Generate JWT token
     const token = generateToken(user);
 
-    res.json({ message: 'Authentication successful', userId: user._id, token, isAdmin: !!user.isAdmin });
+    // Store as http only cookie
+  res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production', // Use secure in production (HTTPS)
+      sameSite: 'Lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    });
+
+    // Return non-sensitive, necessary data to the client for immediate UI setup
+    res.json({ 
+        message: 'Authentication successful', 
+        userId: user._id, 
+        isAdmin: !!user.isAdmin 
+    });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -112,20 +126,37 @@ exports.getUserById = async (req, res) => {
   }
 };
 
+exports.logOutUser = (req, res) => {
+    // Clear the HttpOnly cookie
+    res.clearCookie('token');
+    res.status(200).json({ message: 'Logged out successfully' });
+};
+
 // delete account 
 exports.deleteUser = async (req, res) => {
   try {
-    const userId = req.params.userId;
-    const user = await User.findById(userId);
+    // If deleteId is provided it will use that (if an admin tries to delete another user)
+    // otherwise this will use the userId of the user that made the request.
+    const userToDeleteId = req.params.userId || req.user.id;
+
+    console.log("params: ", req.params.userId);
+    console.log("token: ", req.user.id);
+
+    const user = await User.findById(userToDeleteId);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    if (userId !== req.user.id && !req.user.isAdmin) {
+    if (userToDeleteId !== req.user.id && !req.user.isAdmin) {
       return res.status(403).json({ message: "Not allowed to delete this account" });
     }
 
-    await User.findByIdAndDelete(userId);
-    // remove any posts made by user
-    await Post.deleteMany({ made_by: userId });
+    // Cascading the deletion of user
+    const postsToDelete = await Post.find({ made_by: userToDeleteId }).select('_id');
+    const postIds = postsToDelete.map(post => post._id);
+    await Comment.deleteMany({ post: { $in: postIds } });
+    await Post.deleteMany({ made_by: userToDeleteId });
+    await Comment.deleteMany({ user: userToDeleteId });
+    const testDeleteResult = await User.findByIdAndDelete(userToDeleteId);
+    console.log("Delete Test Result:", testDeleteResult);
 
     res.json({ message: 'Account deleted successfully' });
   } catch (err) {

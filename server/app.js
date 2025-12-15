@@ -5,6 +5,7 @@ var path = require('path');
 var cors = require('cors');
 var history = require('connect-history-api-fallback');
 require("dotenv").config();
+const cookieParser = require('cookie-parser');
 
 
 // This makes sure there is an admin and creates one if none exist. This should only run on server start.
@@ -73,9 +74,35 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 // HTTP request logger
 app.use(morgan('dev'));
-// Enable cross-origin resource sharing for frontend must be registered before api
-app.options('*', cors());
-app.use(cors());
+// Enable reading cookies
+app.use(cookieParser());
+
+// Define the allowed frontend origins
+const allowedOrigins = [
+    'http://localhost:5173', // Devmode address
+    `http://localhost:${port}`, 
+    // Add production URL via environment variable
+    process.env.FRONTEND_URL 
+].filter(Boolean); // Filter out any null/undefined values
+
+const corsOptions = {
+    // Checks if the requesting origin is in the allowed list.
+    origin: (origin, callback) => {
+        // Allow requests with no origin (like Postman)
+        if (!origin) return callback(null, true);
+        
+        // Check if the requested origin is one of the allowed origins
+        if (allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            console.error(`CORS: Blocked request from origin: ${origin}`);
+            callback(new Error('Not allowed by CORS'), false);
+        }
+    },
+    credentials: true,
+};
+
+app.use(cors(corsOptions));
 
 // Import routes
 app.get('/api', function (req, res) {
@@ -87,13 +114,13 @@ app.get('/api', function (req, res) {
 app.use('/api/v1/users', userRoutesV1);
 app.use('/api/v1/posts', postRoutesV1);
 app.use('/api/v1/tags', tagRoutesV1);
-app.use('/api/v1/admin', adminRoutesV1);
+app.use('/api/v1/admins', adminRoutesV1);
 
 // V2
 app.use('/api/v2/users', userRoutesV2);
 app.use('/api/v2/posts', postRoutesV2);
 app.use('/api/v2/tags', tagRoutesV2);
-app.use('/api/v2/admin', adminRoutesV2);
+app.use('/api/v2/admins', adminRoutesV2);
 app.use("/api/v2/routes", routeRoutesV2)
 
 // Catch all non-error handler for api (i.e., 404 Not Found)

@@ -51,9 +51,16 @@
             :key="comment._id || comment.id"
             class="comment"
           >
-            <p class="comment-user">
-              @{{ comment.user?.username || 'Anonymous' }}
-            </p>
+            <div class="comment-content-wrapper">
+              <p class="comment-user">
+                @{{ comment.user?.username || 'Anonymous' }}
+              </p>
+              <i
+                v-if="userId && (comment.user?._id === userId || isAdmin)"
+                class="pi pi-trash delete-comment-icon"
+                @click.stop="$emit('delete-comment', comment._id || comment.id, post.id || post._id)"
+              ></i>
+              </div>
             <p>{{ comment.text }}</p>
             <div class="small text-muted">
               {{ formatDate(comment.createdAt) }}
@@ -77,8 +84,11 @@ export default {
   name: 'PostDetailModal',
   props: {
     post: { type: Object, required: true },
-    availableTags: { type: Array, default: () => [] }
+    availableTags: { type: Array, default: () => [] },
+    userId: { type: String, default: null },
+    isAdmin: { type: Boolean, default: false }
   },
+  emits: ['close', 'add-comment-click', 'like-click', 'delete-comment'],
   data() {
     return {
       galleryIndex: 0
@@ -221,7 +231,7 @@ p {
   cursor: pointer;
 }
 
-/* --- NEW STYLES FOR ICONS --- */
+/* --- ACTION STYLES --- */
 .sidebar-actions {
   margin-top: 10px;
   display: flex;
@@ -269,9 +279,34 @@ p {
 .comment {
   margin-bottom: 15px;
   text-align: left;
+  position: relative; /* Base for positioning the delete icon */
 }
+
+/* NEW WRAPPER STYLES for the icon/username alignment */
+.comment-content-wrapper {
+  display: flex;
+  justify-content: space-between; /* Pushes the icon to the right */
+  align-items: flex-start;
+}
+
 .comment-user {
   font-weight: bold;
   text-align: left;
+  flex-grow: 1; /* Allow username to take up space */
+  margin-right: 10px;
+}
+
+/* NEW DELETE ICON STYLES */
+.delete-comment-icon {
+    font-size: 0.8rem;
+    color: #dc3545; /* Red color for danger */
+    cursor: pointer;
+    padding: 2px;
+    transition: color 0.2s;
+    flex-shrink: 0; /* Prevents icon from shrinking */
+}
+
+.delete-comment-icon:hover {
+    color: #a82020;
 }
 </style>

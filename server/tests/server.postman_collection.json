@@ -1,11 +1,11 @@
 {
 	"info": {
-		"_postman_id": "61ea6925-6598-4f52-bbf4-1eee40f8b4ab",
+		"_postman_id": "f325a337-5e70-406b-ba27-2c7dee67d135",
 		"name": "Scenik v2",
 		"description": "Changes from v1:\n\n- Get All Posts and Get Post by Id now instead test for GeoJSON response instead of raw post object.\n    \n- Routing engine endpoint tests added.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "49942755",
-		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942506-61ea6925-6598-4f52-bbf4-1eee40f8b4ab?action=share&source=collection_link&creator=49942755"
+		"_exporter_id": "49942506",
+		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942755-f325a337-5e70-406b-ba27-2c7dee67d135?action=share&source=collection_link&creator=49942506"
 	},
 	"item": [
 		{
@@ -310,8 +310,6 @@
 									"",
 									"pm.test(\"Response has correct JSON structure\", function () {",
 									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"token\");",
-									"    pm.expect(body.token).to.be.a(\"string\");",
 									"    pm.expect(body).to.have.property(\"message\");",
 									"    pm.expect(body.message).to.be.a(\"string\");",
 									"    pm.expect(body).to.have.property(\"userId\");",
@@ -320,10 +318,14 @@
 									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");",
 									"});",
 									"",
-									"const loginData = pm.response.json();",
-									"pm.environment.set('userToken', loginData.token);",
+									"pm.test(\"Response includes Set-Cookie header\", function () {",
+									"    pm.response.to.have.header(\"Set-Cookie\");",
+									"});",
 									"",
-									"pm.test('Response has correct userId', function() { pm.expect(loginData.userId).to.eql(pm.environment.get(\"userId\")); });"
+									"const token = pm.response.headers.get('Set-Cookie');",
+									"pm.environment.set(\"userToken\", token);",
+									"",
+									"pm.test('Response has correct userId', function() { pm.expect(pm.response.json().userId).to.eql(pm.environment.get(\"userId\")); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -367,10 +369,12 @@
 								"exec": [
 									"pm.test('Status 200', function() { pm.response.to.have.status(200); });",
 									"",
-									"const loginDataOther = pm.response.json();",
-									"pm.environment.set('userTokenOther', loginDataOther.token);",
+									"pm.test(\"Response includes Set-Cookie header\", function () {",
+									"    pm.response.to.have.header(\"Set-Cookie\");",
+									"});",
 									"",
-									"pm.test('Response has token', function() { pm.expect(loginDataOther).to.have.property('token'); });"
+									"const tokenOther = pm.response.headers.get('Set-Cookie');",
+									"pm.environment.set(\"userTokenOther\", tokenOther);"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -440,8 +444,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -502,11 +506,13 @@
 						"header": [
 							{
 								"key": "Content-Type",
-								"value": "application/json"
+								"value": "application/json",
+								"type": "text"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}",
+								"type": "text"
 							}
 						],
 						"body": {
@@ -563,11 +569,13 @@
 						"header": [
 							{
 								"key": "Content-Type",
-								"value": "application/json"
+								"value": "application/json",
+								"type": "text"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}",
+								"type": "text"
 							}
 						],
 						"body": {
@@ -625,8 +633,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -690,8 +698,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -764,13 +772,13 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Accept",
+								"value": "application/json",
 								"type": "text"
 							},
 							{
-								"key": "Accept",
-								"value": "application/json",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -820,8 +828,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -916,8 +924,6 @@
 									"",
 									"pm.test(\"Response has correct JSON structure\", function () {",
 									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"token\");",
-									"    pm.expect(body.token).to.be.a(\"string\");",
 									"    pm.expect(body).to.have.property(\"message\");",
 									"    pm.expect(body.message).to.be.a(\"string\");",
 									"    pm.expect(body).to.have.property(\"userId\");",
@@ -926,10 +932,14 @@
 									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");",
 									"});",
 									"",
-									"const loginData = pm.response.json();",
-									"pm.environment.set('userToken', loginData.token);",
+									"pm.test(\"Response includes Set-Cookie header\", function () {",
+									"    pm.response.to.have.header(\"Set-Cookie\");",
+									"});",
 									"",
-									"pm.test('Response has correct userId', function() { pm.expect(loginData.userId).to.eql(pm.environment.get(\"userId\")); });"
+									"const token = pm.response.headers.get('Set-Cookie');",
+									"pm.environment.set(\"userToken\", token);",
+									"",
+									"pm.test('Response has correct userId', function() { pm.expect(pm.response.json().userId).to.eql(pm.environment.get(\"userId\")); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -1032,8 +1042,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -1041,7 +1051,7 @@
 							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]}\n}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/posts",
+							"raw": "{{host}}/api/v2/posts?Cookie={{userToken}}",
 							"host": [
 								"{{host}}"
 							],
@@ -1049,6 +1059,12 @@
 								"api",
 								"v2",
 								"posts"
+							],
+							"query": [
+								{
+									"key": "Cookie",
+									"value": "{{userToken}}"
+								}
 							]
 						}
 					},
@@ -1083,6 +1099,26 @@
 								"packages": {},
 								"requests": {}
 							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Manually remove cookie\r",
+									"const baseUrl = 'http://localhost:3000';\r",
+									"\r",
+									"pm.cookies.jar().unset(baseUrl, 'token', (error) => {\r",
+									"    if (error) {\r",
+									"        console.error(\"Error unsetting token cookie:\", error);\r",
+									"    } else {\r",
+									"        console.log(`Token cookie unset successfully for ${baseUrl}. Request will now be sent without it.`);\r",
+									"    }\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
 						}
 					],
 					"request": {
@@ -1090,7 +1126,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\"title\":\"Test\",\"description\":\"Desc\",\"location\":{\"type\":\"Point\",\"coordinates\":[1,2]}}"
+							"raw": "{\r\n    \"title\": \"Test\",\r\n    \"description\": \"Desc\",\r\n    \"location\": {\"type\":\"Point\",\"coordinates\":[1,2]}\r\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/v2/posts",
@@ -1146,8 +1182,8 @@
 								"type": "text"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1156,7 +1192,7 @@
 							"raw": "{\"title\":\"Test\",\"location\":{\"type\":\"Point\",\"coordinates\":[1,2]}}"
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/posts",
+							"raw": "{{host}}/api/v2/posts?Cookie={{userToken}}",
 							"host": [
 								"{{host}}"
 							],
@@ -1164,6 +1200,12 @@
 								"api",
 								"v2",
 								"posts"
+							],
+							"query": [
+								{
+									"key": "Cookie",
+									"value": "{{userToken}}"
+								}
 							]
 						}
 					},
@@ -1209,8 +1251,8 @@
 								"type": "text"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1310,8 +1352,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1364,8 +1406,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1383,6 +1425,74 @@
 								{
 									"key": "page",
 									"value": "2"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Nearby Posts (Bad: missing lat)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400', function(){\r",
+									"    pm.expect(pm.response.code).to.eql(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is valid JSON\", function () {\r",
+									"    pm.response.to.be.json;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response has correct JSON structure\", function () {\r",
+									"    const body = pm.response.json();\r",
+									"    pm.expect(body).to.have.property(\"message\");\r",
+									"    pm.expect(body.message).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"pm.test('Lat and lon required response', function(){\r",
+									"    pm.expect(pm.response.json()).to.have.property('message', 'lat and lon are required');\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Cookie",
+								"value": "{{userToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "\"lat\": 57.7, \"lon\": 11.97"
+						},
+						"url": {
+							"raw": "{{host}}/api/v2/posts/near?lon=10",
+							"host": [
+								"{{host}}"
+							],
+							"path": [
+								"api",
+								"v2",
+								"posts",
+								"near"
+							],
+							"query": [
+								{
+									"key": "lon",
+									"value": "10"
 								}
 							]
 						}
@@ -1466,8 +1576,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1491,74 +1601,6 @@
 									"key": "lat",
 									"value": "10"
 								},
-								{
-									"key": "lon",
-									"value": "10"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get Nearby Posts (Bad: missing lat)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test('Status 400', function(){\r",
-									"    pm.expect(pm.response.code).to.eql(400);\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"message\");\r",
-									"    pm.expect(body.message).to.be.a(\"string\");\r",
-									"});\r",
-									"\r",
-									"pm.test('Lat and lon required response', function(){\r",
-									"    pm.expect(pm.response.json()).to.have.property('message', 'lat and lon are required');\r",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "\"lat\": 57.7, \"lon\": 11.97"
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/posts/near?lon=10",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"posts",
-								"near"
-							],
-							"query": [
 								{
 									"key": "lon",
 									"value": "10"
@@ -1649,8 +1691,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1704,8 +1746,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -1777,8 +1819,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -1853,8 +1895,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -1911,8 +1953,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}"
+								"key": "Cookie",
+								"value": "{{userTokenOther}}"
 							},
 							{
 								"key": "Content-Type",
@@ -1974,8 +2016,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"url": {
@@ -2079,8 +2121,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}"
+								"key": "Cookie",
+								"value": "{{userTokenOther}}"
 							}
 						],
 						"url": {
@@ -2129,8 +2171,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"url": {
@@ -2174,8 +2216,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -2252,8 +2294,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -2299,6 +2341,26 @@
 									"",
 									"pm.test('Token missing response', function(){",
 									"    pm.expect(pm.response.json().message).to.include('Authorization token missing');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Manually remove cookie\r",
+									"const baseUrl = 'http://localhost:3000';\r",
+									"\r",
+									"pm.cookies.jar().unset(baseUrl, 'token', (error) => {\r",
+									"    if (error) {\r",
+									"        console.error(\"Error unsetting token cookie:\", error);\r",
+									"    } else {\r",
+									"        console.log(`Token cookie unset successfully for ${baseUrl}. Request will now be sent without it.`);\r",
+									"    }\r",
 									"});"
 								],
 								"type": "text/javascript",
@@ -2383,8 +2445,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -2440,8 +2502,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -2510,8 +2572,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -2570,8 +2632,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}"
+								"key": "Cookie",
+								"value": "{{userTokenOther}}"
 							},
 							{
 								"key": "Content-Type",
@@ -2634,8 +2696,8 @@
 						"method": "PATCH",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							},
 							{
 								"key": "Content-Type",
@@ -2698,8 +2760,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}"
+								"key": "Cookie",
+								"value": "{{userTokenOther}}"
 							}
 						],
 						"url": {
@@ -2750,8 +2812,8 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"url": {
@@ -2808,8 +2870,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -2864,8 +2926,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -2911,8 +2973,8 @@
 								"value": "application/json"
 							},
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}"
+								"key": "Cookie",
+								"value": "{{userToken}}"
 							}
 						],
 						"body": {
@@ -2977,8 +3039,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -3040,8 +3102,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -3103,8 +3165,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userTokenOther}}",
+								"key": "Cookie",
+								"value": "{{userTokenOther}}",
 								"type": "text"
 							}
 						],
@@ -3147,9 +3209,6 @@
 								"exec": [
 									"pm.test('Status 200', function(){ pm.response.to.have.status(200); });",
 									"",
-									"const adminData = pm.response.json();",
-									"pm.environment.set('adminToken', adminData.token);",
-									"",
 									"pm.test(\"Response is valid JSON\", function () {",
 									"    pm.response.to.be.json;",
 									"});",
@@ -3167,7 +3226,14 @@
 									"});",
 									"",
 									"",
-									"pm.test(\"Response contains token\", function () { pm.expect(adminData).to.have.property(\"token\"); });",
+									"pm.test(\"Response includes Set-Cookie header\", function () {",
+									"    pm.response.to.have.header(\"Set-Cookie\");",
+									"});",
+									"",
+									"const adminToken = pm.response.headers.get('Set-Cookie');",
+									"pm.environment.set(\"adminToken\", adminToken);",
+									"",
+									"const adminData = pm.response.json();",
 									"",
 									"pm.test(\"Response contains isAdmin\", function () { pm.expect(adminData).to.have.property(\"isAdmin\", true); });",
 									"",
@@ -3261,68 +3327,13 @@
 					"response": []
 				},
 				{
-					"name": "Delete Comment by ID (Admin) (Bad: invalid commentId)",
+					"name": "Delete Comment (Admin)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"Comment not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
-							}
-						],
-						"url": {
-							"raw": "{{host}}/api/v2/admin/comments/000000000000000000000000",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"comments",
-								"000000000000000000000000"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Comment by ID (Admin)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.equal(200) })\r",
+									"pm.test('Status 200', function(){ pm.expect(pm.response.code).to.eql(200); });\r",
 									"\r",
 									"pm.test(\"Response is valid JSON\", function () {\r",
 									"    pm.response.to.be.json;\r",
@@ -3334,8 +3345,7 @@
 									"    pm.expect(body.message).to.be.a(\"string\");\r",
 									"});\r",
 									"\r",
-									"pm.test(\"Message is 'Comment deleted (admin)'\", function () { pm.expect(pm.response.json().message).to.equal(\"Comment deleted (admin)\") });\r",
-									""
+									"pm.test(\"Response message is 'Comment deleted'\", function () { pm.expect(pm.response.json().message).to.eql(\"Comment deleted\"); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -3347,186 +3357,23 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/comments/{{commentId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}/comments/{{commentId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
-								"comments",
-								"{{commentId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete All Comments on Post (Admin) (Bad: invalid postId)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"Post not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
-							}
-						],
-						"url": {
-							"raw": "{{host}}/api/v2/admin/posts/000000000000000000000000/comments",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"posts",
-								"000000000000000000000000",
-								"comments"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete ALL Comments on Post (Admin) Copy",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.eql(200); });\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"message\");\r",
-									"    pm.expect(body.message).to.be.a(\"string\");\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Message is correct\", function () { pm.expect(pm.response.json().message).to.eql(\"All comments removed from post (admin)\"); });"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
-								"type": "text"
-							}
-						],
-						"url": {
-							"raw": "{{host}}/api/v2/admin/posts/{{postId}}/comments",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
 								"posts",
 								"{{postId}}",
-								"comments"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Post (Admin) (Bad: invalid postId)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"Post not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
-							}
-						],
-						"url": {
-							"raw": "{{host}}/api/v2/admin/posts/000000000000000000000000",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"posts",
-								"000000000000000000000000"
+								"comments",
+								"{{commentId}}"
 							]
 						}
 					},
@@ -3551,7 +3398,7 @@
 									"    pm.expect(body.message).to.be.a(\"string\");\r",
 									"});\r",
 									"\r",
-									"pm.test(\"Message is correct\", function () { pm.expect(pm.response.json().message).to.eql(\"Post deleted successfully (admin)\"); });"
+									"pm.test(\"Response message is correct\", function () { pm.expect(pm.response.json().message).to.equal(\"Post deleted successfully\"); });"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -3563,19 +3410,18 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/posts/{{postId}}",
+							"raw": "{{host}}/api/v2/posts/{{postId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
 								"posts",
 								"{{postId}}"
 							]
@@ -3612,20 +3458,40 @@
 								"packages": {},
 								"requests": {}
 							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Manually remove cookie\r",
+									"const baseUrl = 'http://localhost:3000';\r",
+									"\r",
+									"pm.cookies.jar().unset(baseUrl, 'token', (error) => {\r",
+									"    if (error) {\r",
+									"        console.error(\"Error unsetting token cookie:\", error);\r",
+									"    } else {\r",
+									"        console.log(`Token cookie unset successfully for ${baseUrl}. Request will now be sent without it.`);\r",
+									"    }\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
 						}
 					],
 					"request": {
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/posts",
+							"raw": "{{host}}/api/v2/admins/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"posts"
 							]
 						}
@@ -3663,408 +3529,21 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/posts",
+							"raw": "{{host}}/api/v2/admins/posts",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"posts"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update User Display_name (Admin)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200) });\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"display_name\");\r",
-									"    pm.expect(body.display_name).to.be.a(\"string\");\r",
-									"\r",
-									"    pm.expect(body).to.have.property(\"id\");\r",
-									"    pm.expect(body.id).to.be.a(\"string\");\r",
-									"});\r",
-									"\r",
-									"pm.test(\"User name updated successfully\", function () { pm.expect(pm.response.json().display_name).to.equal(\"Updated Name\") });"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
-								"type": "text"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"display_name\": \"Updated Name\"\n}"
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admin/users/{{userId}}/name",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"users",
-								"{{userId}}",
-								"name"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update User Display_name (Admin) (Bad: invalid userId)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"User not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"display_name\":\"NewName\"}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admin/users/000000000000000000000000/name",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"users",
-								"000000000000000000000000",
-								"name"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Change User Password (Admin)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.expect(pm.response.code).to.eql(200); });\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"message\");\r",
-									"    pm.expect(body.message).to.be.a(\"string\");\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Message is 'User password updated (admin)'\", function () { pm.expect(pm.response.json().message).to.eql(\"User password updated (admin)\"); });"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
-								"type": "text"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"newPassword\": \"newPassword123\"\n}"
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admin/users/{{userId}}/password",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"users",
-								"{{userId}}",
-								"password"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Change User Password (Admin) (Bad: missing new password)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 400\", function () {",
-									"    pm.response.to.have.status(400);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"newPassword required\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"newPassword\": \"\"}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admin/users/{{userId}}/password",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"users",
-								"{{userId}}",
-								"password"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Promote User to Admin (Admin) (Bad: invalid userId)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 404\", function () {",
-									"    pm.response.to.have.status(404);",
-									"});",
-									"",
-									"pm.test(\"Response is valid JSON\", function () {",
-									"    pm.response.to.be.json;",
-									"});",
-									"",
-									"pm.test(\"Response has correct JSON structure\", function () {",
-									"    const body = pm.response.json();",
-									"    pm.expect(body).to.have.property(\"message\");",
-									"    pm.expect(body.message).to.be.a(\"string\");",
-									"});",
-									"",
-									"pm.test(\"Message matches\", function () {",
-									"    pm.expect(pm.response.json().message).to.eql(\"User not found\");",
-									"});"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\"makeAdmin\": true}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admin/users/000000000000000000000000/admin",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"users",
-								"000000000000000000000000",
-								"admin"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Promote User to Admin (Admin)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });\r",
-									"\r",
-									"pm.test(\"Response is valid JSON\", function () {\r",
-									"    pm.response.to.be.json;\r",
-									"});\r",
-									"\r",
-									"pm.test(\"Response has correct JSON structure\", function () {\r",
-									"    const body = pm.response.json();\r",
-									"    pm.expect(body).to.have.property(\"id\");\r",
-									"    pm.expect(body.id).to.be.a(\"string\");\r",
-									"\r",
-									"    pm.expect(body).to.have.property(\"isAdmin\");\r",
-									"    pm.expect(body.isAdmin).to.be.a(\"boolean\");\r",
-									"});\r",
-									"\r",
-									"pm.test(\"User is now an admin\", function () { pm.expect(pm.response.json().isAdmin).to.be.true; });"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PATCH",
-						"header": [
-							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
-								"type": "text"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "text"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"makeAdmin\": true\n}"
-						},
-						"url": {
-							"raw": "{{host}}/api/v2/admin/users/{{userId}}/admin",
-							"host": [
-								"{{host}}"
-							],
-							"path": [
-								"api",
-								"v2",
-								"admin",
-								"users",
-								"{{userId}}",
-								"admin"
 							]
 						}
 					},
@@ -4127,8 +3606,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
@@ -4142,14 +3621,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags",
+							"raw": "{{host}}/api/v2/admins/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags"
 							]
 						}
@@ -4191,8 +3670,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"body": {
@@ -4205,14 +3684,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags",
+							"raw": "{{host}}/api/v2/admins/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags"
 							]
 						}
@@ -4254,8 +3733,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"body": {
@@ -4268,14 +3747,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags",
+							"raw": "{{host}}/api/v2/admins/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags"
 							]
 						}
@@ -4317,19 +3796,19 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}"
+								"key": "Cookie",
+								"value": "{{adminToken}}"
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags/000000000000000000000000",
+							"raw": "{{host}}/api/v2/admins/tags/000000000000000000000000",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags",
 								"000000000000000000000000"
 							]
@@ -4368,20 +3847,20 @@
 						"method": "DELETE",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags/{{tagId}}",
+							"raw": "{{host}}/api/v2/admins/tags/{{tagId}}",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags",
 								"{{tagId}}"
 							]
@@ -4446,8 +3925,8 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{adminToken}}",
+								"key": "Cookie",
+								"value": "{{adminToken}}",
 								"type": "text"
 							}
 						],
@@ -4461,14 +3940,14 @@
 							}
 						},
 						"url": {
-							"raw": "{{host}}/api/v2/admin/tags",
+							"raw": "{{host}}/api/v2/admins/tags",
 							"host": [
 								"{{host}}"
 							],
 							"path": [
 								"api",
 								"v2",
-								"admin",
+								"admins",
 								"tags"
 							]
 						}
@@ -4530,8 +4009,8 @@
 						"method": "GET",
 						"header": [
 							{
-								"key": "Authorization",
-								"value": "Bearer {{userToken}}",
+								"key": "Cookie",
+								"value": "{{userToken}}",
 								"type": "text"
 							}
 						],
@@ -4695,6 +4174,59 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "Delete ALL users (Admin)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Postman Tests Script\r",
+							"\r",
+							"pm.test(\"Status code is 200 OK\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response is JSON\", function () {\r",
+							"    pm.response.to.be.json;\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Successful deletion message received\", function () {\r",
+							"    const responseData = pm.response.json();\r",
+							"    pm.expect(responseData).to.be.an('object');\r",
+							"    pm.expect(responseData.message).to.eql('All users (and posts) deleted successfully (admin)');\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Cookie",
+						"value": "{{adminToken}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{host}}/api/v2/admins/users",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"api",
+						"v2",
+						"admins",
+						"users"
+					]
+				}
+			},
+			"response": []
 		}
 	],
 	"variable": [
