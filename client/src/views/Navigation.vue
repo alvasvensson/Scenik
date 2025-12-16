@@ -15,10 +15,13 @@
 </template>
 
 <script setup>
+import { logOutUser } from '../Api'
 function logout() {
   if (confirm('Are you sure you want to logout?')) {
     localStorage.removeItem('token')
+    localStorage.removeItem('isAdmin')
     localStorage.removeItem('userId')
+    logOutUser()
     window.location.href = '/login'
   }
 }

@@ -8,7 +8,7 @@
   "description": "Template for ExpressJS API with Mongoose for Web and Mobile Engineering (DIT342)",
   "main": "./app.js",
   "scripts": {
-    "start": "node ./app.js",
+    "start": "cross-env NODE_ENV=production node ./app.js",
     "start-test-server": "cross-env PORT=3001 node ./app.js",
     "dev": "nodemon ./app.js",
     "lint": "eslint .",
@@ -30,6 +30,7 @@
     "bcryptjs": "^3.0.3",
     "body-parser": "^1.20.2",
     "connect-history-api-fallback": "^2.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^4.19.2",

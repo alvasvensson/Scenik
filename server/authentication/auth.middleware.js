@@ -10,15 +10,26 @@ function getTokenFromHeader(req) {
   return null;
 }
 
+// Processes JWT and checks if it is valid and extracts 
+// relevant information from it which it attaches to the request.
 async function requireAuth(req, res, next) {
   try {
-    const token = getTokenFromHeader(req);
+    let token = getTokenFromHeader(req);
+
+    if (!token && req.cookies && req.cookies.token) {
+        token = req.cookies.token;
+    }
+
     if (!token) return res.status(401).json({ message: 'Authorization token missing' });
     const decoded = verifyToken(token);
     // decoded should have { id, isAdmin }
     req.user = { id: decoded.id, isAdmin: !!decoded.isAdmin };
     next();
   } catch (err) {
+    // Clear cookie if token is invalid or expired
+    if (req.cookies && req.cookies.token) {
+        res.clearCookie('token');
+    }
     return res.status(401).json({ message: 'Invalid or expired token' });
   }
 }

@@ -13,20 +13,13 @@ router.use(requireAuth);
 router.use(requireAdmin);
 
 // Posts
-router.delete('/posts/:postId', adminController.deletePostByAdmin);
 router.delete('/posts', adminController.deleteAllPostsByAdmin);
 
-// Comments
-router.delete('/posts/:postId/comments', adminController.deleteAllCommentsOnPost);
-router.delete('/comments/:commentId', adminController.deleteCommentByAdmin);
-
-//Tags
+// Tags
 router.post('/tags', adminController.adminCreateTag);
 router.delete('/tags/:tagId', adminController.adminDeleteTag);
 
 // User management by admin
-router.patch('/users/:userId/name', adminController.adminUpdateUserName);
-router.patch('/users/:userId/password', adminController.adminChangeUserPassword);
-router.patch('/users/:userId/admin', adminController.setAdmin);
+router.delete('/users', adminController.deleteAllUsersByAdmin);
 
 module.exports = router;
