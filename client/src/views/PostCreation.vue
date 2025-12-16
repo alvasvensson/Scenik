@@ -11,7 +11,7 @@
         Create another post
       </button>
       <button @click="goToDiscovery" class="btn btn-primary btn-sm w-100 mb-3">
-        Got to Discovery
+        Go to Discovery
       </button>
     </div>
 
