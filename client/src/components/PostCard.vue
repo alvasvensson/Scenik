@@ -4,7 +4,7 @@
       <h3>{{ post.title }}</h3>
       <p class="username">@{{ post.made_by.username }}</p>
 
-      <div class="images"></div>
+      <img :src="post.images && post.images.length ? post.images[0] : ''" alt="Post Image" class="images" />
 
       <p class="coordinates">
         {{ post.location.coordinates[0] }}, {{ post.location.coordinates[1] }}

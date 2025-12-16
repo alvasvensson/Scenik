@@ -1,5 +1,5 @@
 import { PutObjectCommand } from "@aws-sdk/client-s3";
-import s3 from "../s3.js";
+import s3 from "../aws-s3/3s.js";
 import { v4 as uuid } from "uuid";
 
 export const uploadToS3 = async (file) => {

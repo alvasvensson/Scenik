@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const postController = require('../../controllers/v2/post.controller');
 const { requireAuth } = require('../../authentication/auth.middleware');
+const upload = require('../../aws-s3/upload')
 
 router.use(requireAuth);
 
@@ -18,7 +19,7 @@ router.get('/:id/comments/:commentId', postController.getCommentById);
 //posts (requires auth)
 router.post('/', upload.array("images", 10), postController.createPost);
 router.put('/:id', postController.updatePost);
-router.patch('/:id', postController.updatePost);
+router.patch('/:id', upload.array("images", 10), postController.updatePost);
 router.delete('/:id', postController.deletePost);
 
 //like a post (requires auth)

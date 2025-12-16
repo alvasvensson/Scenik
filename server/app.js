@@ -1,10 +1,10 @@
+require("dotenv").config();
 var express = require('express');
 var mongoose = require('mongoose');
 var morgan = require('morgan');
 var path = require('path');
 var cors = require('cors');
 var history = require('connect-history-api-fallback');
-require("dotenv").config();
 
 
 // This makes sure there is an admin and creates one if none exist. This should only run on server start.
