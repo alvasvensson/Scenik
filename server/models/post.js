@@ -8,11 +8,11 @@ const PostSchema = new Schema({
     location: {
         type: {
             type: String,
-            enum: ["Point"],
+            enum: ["Point", "LineString"],
             default: "Point"
         },
         coordinates: {
-            type: [Number], //longitude, latitude
+            type: Array,
             required: true
         }
     },

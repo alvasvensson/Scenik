@@ -4,7 +4,7 @@
       <p class="mb-3">Post created successfully</p>
 
       <button @click="resetForm" class="btn btn-primary btn-sm w-100 mb-3">Create another post</button>
-      <button @click="goToDiscovery" class="btn btn-primary btn-sm w-100 mb-3">Got to Discovery</button>
+      <button @click="goToDiscovery" class="btn btn-primary btn-sm w-100 mb-3">Go to Discovery</button>
     </div>
 
     <div class="row justify-content-center">
@@ -34,8 +34,40 @@
             ></textarea>
           </div>
 
-          <div class="mb-3">
+          <div class="form-check d-flex align-items-center mb-3 gap-2">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              id="hasRoute"
+              v-model="hasRoute"
+            />
+            <label class="form-check-label" for="hasRoute">
+              Add a Route
+            </label>
+          </div>
+
+          <div v-if="!hasRoute" class="mb-3">
+            <label class="form-label">Location</label>
             <LocationPicker v-model="location" />
+          </div>
+
+          <div v-if="hasRoute" class="mb-3">
+            <label class="form-label">Route</label>
+
+            <div
+              v-for="(point, index) in routePoints"
+              :key="index"
+              class="mb-2"
+            >
+              <LocationPicker v-model="routePoints[index]" />
+              <button class="btn btn-danger w-50" @click="removeRoutePoint(index)">
+                Remove
+              </button>
+            </div>
+
+            <button class="btn btn-primary w-50" @click="addRoutePoint">
+              Add Point
+            </button>
           </div>
 
           <div class="mb-3">
@@ -79,6 +111,8 @@ export default {
         latitude: null,
         longitude: null
       },
+      hasRoute: false,
+      routePoints: [],
       isSubmitting: false,
       errorMessage: '',
       success: false
@@ -92,19 +126,29 @@ export default {
       if (this.isSubmitting) return
       this.isSubmitting = true
       try {
-        if (!this.location.latitude || !this.location.longitude) {
-          throw new Error('Location not selected')
-        }
-        const formattedLocation = {
-          type: 'Point',
-          coordinates: [this.location.longitude, this.location.latitude]
-        }
-        await sendPost({
+        const payload = {
           title: this.title,
           description: this.description,
-          location: formattedLocation,
           tags: this.selectedTags
-        })
+        }
+
+        if (this.hasRoute) {
+          if (this.routePoints.length < 2) throw new Error('Route must have at least 2 points')
+
+          payload.location = {
+            type: 'LineString',
+            coordinates: this.routePoints.map(p => [p.longitude, p.latitude])
+          }
+        } else {
+          if (!this.location.latitude || !this.location.longitude) throw new Error('Location not selected')
+
+          payload.location = {
+            type: 'Point',
+            coordinates: [this.location.longitude, this.location.latitude]
+          }
+        }
+
+        await sendPost(payload)
         this.success = true
       } catch (err) {
         console.error('createPost error', err)
@@ -122,6 +166,12 @@ export default {
     },
     goToDiscovery() {
       this.$router.push('/')
+    },
+    addRoutePoint() {
+      this.routePoints.push({ latitude: null, longitude: null })
+    },
+    removeRoutePoint(index) {
+      this.routePoints.splice(index, 1)
     },
     async fetchTags() {
       try {

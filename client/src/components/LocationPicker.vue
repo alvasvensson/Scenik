@@ -1,6 +1,5 @@
 <template>
   <div class="location-picker">
-    <p>{{ label }}</p>
 
     <div class="coords">
       <input v-model="localLongitude" type="number" placeholder="Longitude" />
@@ -26,10 +25,6 @@ export default {
       required: true
       // Expected shape:
       // { longitude: Number|String, latitude: Number|String }
-    },
-    label: {
-      type: String,
-      default: 'Location'
     }
   },
   emits: ['update:modelValue'],

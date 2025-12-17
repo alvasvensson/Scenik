@@ -16,13 +16,26 @@ exports.createPost = async (req, res) => {
         if (!location) {
             return res.status(400).json({ message: "Location is required" });
         }
+        if (!location.type || !["Point", "LineString"].includes(location.type)) {
+            return res.status(400).json({ message: "Invalid location type" });
+        }
+
         if (
-            !location.coordinates ||
-            !Array.isArray(location.coordinates) ||
-            location.coordinates.length !== 2 ||
-            !location.coordinates.every(coord => typeof coord === "number")
+            !location.coordinates || !Array.isArray(location.coordinates)
         ) {
             return res.status(400).json({ message: "Invalid location format" });
+        }
+
+        if (location.type === "Point") {
+            if (location.coordinates.length !== 2 || !location.coordinates.every(c => typeof c === "number")) {
+                return res.status(400).json({ message: "Invalid location format" });
+            }
+        } else if (location.type === "LineString") {
+            if (location.coordinates.length < 2 || !location.coordinates.every(
+                point => Array.isArray(point) && point.length === 2 && point.every(c => typeof c === "number")
+            )) {
+                return res.status(400).json({ message: "Invalid route format" });
+            }
         }
 
 
@@ -384,7 +397,7 @@ function makeGeojson(userId, posts, comments) {
             return {
                 type: "Feature",
                 geometry: {
-                    type: "Point",
+                    type: post.location.type,
                     coordinates: post.location.coordinates // already [lon, lat]
                 },
                 properties: {

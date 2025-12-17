@@ -319,10 +319,6 @@ async function handleDeleteAllUsers() {
 </script>
 
 <style scoped>
-.admin-modal-wrapper {
-  /* Required single root element. No special styles needed here. */
-}
-
 .modal-secondary {
   z-index: 2001;
 }
