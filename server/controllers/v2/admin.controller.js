@@ -52,11 +52,13 @@ exports.adminDeleteTag = async (req, res) => {
       }
     });
   } catch (err) {
-    res.status(400).json({
-      message: "Invalid tag ID",
-      _links: { collection: { href: "/api/tags" } }
-    });
-    res.status(500).json({ message: err.message });
+    if (err.name === 'CastError') {
+      return res.status(400).json({
+        message: "Invalid tag ID",
+        _links: { collection: { href: "/api/tags" } }
+      });
+    }
+    return res.status(500).json({ message: err.message });
   }
 };
 

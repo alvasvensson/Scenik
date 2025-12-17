@@ -7,8 +7,20 @@
 
         <div class="gallery-image" v-if="post.images && post.images.length">
           <img :src="post.images[galleryIndex]" alt="post image" />
-          <button class="arrow left" @click="prevImage">←</button>
-          <button class="arrow right" @click="nextImage">→</button>
+          <button
+            v-if="post.images.length > 1"
+            class="arrow left"
+            @click="prevImage"
+          >
+            <i class="pi pi-chevron-left"></i>
+          </button>
+          <button
+            v-if="post.images.length > 1"
+            class="arrow right"
+            @click="nextImage"
+          >
+            <i class="pi pi-chevron-right"></i>
+          </button>
         </div>
 
         <p class="coords">{{ post.location.coordinates }}</p>
@@ -58,9 +70,15 @@
               <i
                 v-if="userId && (comment.user?._id === userId || isAdmin)"
                 class="pi pi-trash delete-comment-icon"
-                @click.stop="$emit('delete-comment', comment._id || comment.id, post.id || post._id)"
+                @click.stop="
+                  $emit(
+                    'delete-comment',
+                    comment._id || comment.id,
+                    post.id || post._id
+                  )
+                "
               ></i>
-              </div>
+            </div>
             <p>{{ comment.text }}</p>
             <div class="small text-muted">
               {{ formatDate(comment.createdAt) }}
@@ -193,17 +211,31 @@ p {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: white;
-  border: none;
-  padding: 10px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.arrow i {
+  font-size: 1.5rem;
+  color: #444;
 }
 .arrow.left {
   left: 10px;
 }
 .arrow.right {
   right: 10px;
+}
+.arrow:hover {
+  background: white;
+  transform: translateY(-50%) scale(1.05);
 }
 
 .tag-link {
@@ -298,15 +330,15 @@ p {
 
 /* NEW DELETE ICON STYLES */
 .delete-comment-icon {
-    font-size: 0.8rem;
-    color: #dc3545; /* Red color for danger */
-    cursor: pointer;
-    padding: 2px;
-    transition: color 0.2s;
-    flex-shrink: 0; /* Prevents icon from shrinking */
+  font-size: 0.8rem;
+  color: #dc3545; /* Red color for danger */
+  cursor: pointer;
+  padding: 2px;
+  transition: color 0.2s;
+  flex-shrink: 0; /* Prevents icon from shrinking */
 }
 
 .delete-comment-icon:hover {
-    color: #a82020;
+  color: #a82020;
 }
 </style>

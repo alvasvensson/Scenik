@@ -3,58 +3,72 @@
     <div v-if="isLoading" class="loading">Loading...</div>
     <div v-else>
       <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6">
-        <div class="card p-4 shadow-sm">
-          <div class="mb-3">
-            <input
-              v-model="title"
-              type="text"
-              name="title"
-              placeholder="Title"
-              class="form-control"
+        <div class="col-12 col-md-8 col-lg-6">
+          <div class="card p-4 shadow-sm">
+            <div class="mb-3">
+              <input
+                v-model="title"
+                type="text"
+                name="title"
+                placeholder="Title"
+                class="form-control"
+              />
+            </div>
+
+            <div class="mb-3">
+              <textarea
+                class="form-control"
+                style="height: 20vh"
+                v-model="description"
+                type="text"
+                name="description"
+                maxlength="300"
+                placeholder="Description"
+              ></textarea>
+            </div>
+
+            <div class="mb-3">
+              <LocationPicker v-model="location" />
+            </div>
+
+            <div class="mb-3">
+              <Multiselect
+                v-model="selectedTags"
+                :options="
+                  availableTags.map((t) => ({
+                    label: t.name,
+                    value: t.id
+                  }))
+                "
+                placeholder="Select tags"
+                multiple
+                :searchable="true"
+                :clearable="true"
+              />
+            </div>
+            <!-- image handling component -->
+            <ImageUpload
+              v-model="newImages"
+              :existing-images="existingImages"
+              @update:existingImages="existingImages = $event"
             />
-          </div>
-
-          <div class="mb-3">
-            <textarea
-              class="form-control"
-              style="height: 20vh"
-              v-model="description"
-              type="text"
-              name="description"
-              maxlength="300"
-              placeholder="Description"
-            ></textarea>
-          </div>
-
-          <div class="mb-3">
-            <LocationPicker v-model="location" />
-          </div>
-
-          <div class="mb-3">
-            <Multiselect
-            v-model="selectedTags"
-            :options="
-              availableTags.map((t) => ({
-                label: t.name,
-                value: t.id
-              }))
-            "
-            placeholder="Select tags"
-            multiple
-            :searchable="true"
-            :clearable="true"
-            />
-          </div>
-          <div class="actions">
-            <button type="button" class="btn btn-secondary w-100" @click="cancelEdit">
-              Cancel
-            </button>
-            <button type="button" class="btn btn-primary w-100" @click="saveEdit">
-              Save Changes
-            </button>
-          </div>
-          <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
+            <div class="actions">
+              <button
+                type="button"
+                class="btn btn-secondary w-100"
+                @click="cancelEdit"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary w-100"
+                @click="saveEdit"
+              >
+                Save Changes
+              </button>
+            </div>
+            <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
           </div>
         </div>
       </div>
@@ -65,11 +79,13 @@
 <script>
 import Multiselect from '@vueform/multiselect'
 import LocationPicker from '../components/LocationPicker.vue'
+import ImageUpload from '../components/ImageUpload.vue'
 import { getPostById, updatePost, getAllTags, deletePost } from '../Api'
 export default {
   components: {
     Multiselect,
-    LocationPicker
+    LocationPicker,
+    ImageUpload
   },
   data() {
     return {
@@ -82,7 +98,9 @@ export default {
         longitude: '',
         latitude: ''
       },
-      availableTags: []
+      availableTags: [],
+      existingImages: [], // for images already on the server
+      newImages: [] // for images added during edit
     }
   },
   async mounted() {
@@ -120,6 +138,7 @@ export default {
         this.location.longitude = post.location.coordinates[0]
         this.location.latitude = post.location.coordinates[1]
         this.selectedTags = Array.isArray(post.tags) ? post.tags : []
+        this.existingImages = Array.isArray(post.images) ? post.images : []
         this.isLoading = false
       } catch (err) {
         console.error('Error loading post:', err)
@@ -128,18 +147,32 @@ export default {
 
     async saveEdit() {
       try {
-        await updatePost(this.postId, {
-          title: this.title,
-          description: this.description,
-          tags: this.selectedTags,
-          location: {
+        // sends request in form data format to handle file uploads
+        const formData = new FormData()
+
+        formData.append('title', this.title)
+        formData.append('description', this.description)
+        formData.append('tags', JSON.stringify(this.selectedTags))
+        formData.append(
+          'location',
+          JSON.stringify({
             type: 'Point',
             coordinates: [
               Number(this.location.longitude) || 0,
               Number(this.location.latitude) || 0
             ]
-          }
+          })
+        )
+
+        // remaining existing images
+        formData.append('existingImages', JSON.stringify(this.existingImages))
+
+        // new images
+        this.newImages.forEach((file) => {
+          formData.append('images', file)
         })
+
+        await updatePost(this.postId, formData)
 
         this.$router.push('/')
       } catch (err) {
