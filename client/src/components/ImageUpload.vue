@@ -73,6 +73,20 @@ export default {
       previews: []
     }
   },
+  watch: {
+    modelValue(newVal) {
+      if (!newVal || newVal.length === 0) {
+        // Clear previews
+        this.previews.forEach((url) => URL.revokeObjectURL(url))
+        this.previews = []
+
+        // Clear file input
+        if (this.$refs.fileInput) {
+          this.$refs.fileInput.value = ''
+        }
+      }
+    }
+  },
   methods: {
     onFileChange(event) {
       const selectedFiles = Array.from(event.target.files)

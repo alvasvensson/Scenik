@@ -154,6 +154,7 @@ export default {
       this.location = { latitude: null, longitude: null }
       this.selectedTags = []
       this.success = false
+      this.images = []
     },
     goToDiscovery() {
       this.$router.push('/')
