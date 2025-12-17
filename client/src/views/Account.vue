@@ -3,7 +3,7 @@
     <h1 class="text-center mb-4">MY ACCOUNT</h1>
 
     <div class="row justify-content-center">
-      <div class="col-12 col-md-6 col-lg-6">
+      <div class="col-12 col-md-6 col-lg-5">
         <div class="card p-4 shadow-sm">
           <h2 class="text-center mb-4">Account Details</h2>
 
