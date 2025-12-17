@@ -1048,7 +1048,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]}\n}"
+							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"type\":\"Point\",\"coordinates\":[10,10]}\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/v2/posts?Cookie={{userToken}}",
@@ -2222,7 +2222,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]},\n  \"made_by\":\"{{userId}}\"\n}"
+							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"type\":\"Point\",\"coordinates\":[10,10]},\n  \"made_by\":\"{{userId}}\"\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/v2/posts",
