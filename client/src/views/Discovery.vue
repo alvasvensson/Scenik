@@ -17,13 +17,6 @@
         <MapToggle v-model="isMapMode" class="toggle-fixed" />
 
         <div class="filters-group d-flex flex-wrap gap-2 flex-grow-1" :class="{ 'disabled-filters': isMapMode }">
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Search location"
-            class="search-input form-control w-auto"
-          />
-
           <Multiselect
             v-model="sortOption"
             :options="sortOptions"

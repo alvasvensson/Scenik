@@ -46,6 +46,7 @@
             :clearable="true"
             />
           </div>
+
           <div class="actions">
             <button type="button" class="btn btn-secondary w-100" @click="cancelEdit">
               Cancel
@@ -56,6 +57,7 @@
           </div>
           <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
           </div>
+
         </div>
       </div>
     </div>
