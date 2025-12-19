@@ -65,65 +65,7 @@ export default {
 }
 </script>
 
-<style>
-.page-title {
-  text-align: center;
-  margin-bottom: 20px;
-  font-size: 64px;
-  font-family: 'Franklin Gothic Medium', Arial, sans-serif;
-  color: black;
-}
-
-h1 {
-  font-family: 'Franklin Gothic Medium', Arial, sans-serif;
-  margin-bottom: 20px;
-}
-
-label {
-  display: block;
-  text-align: left;
-  margin-top: 15px;
-  font-weight: bold;
-}
-
-input {
-  width: 100%;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  margin-bottom: 5px;
-}
-
-button {
-  width: 50%;
-  padding: 10px;
-  background-color: #80b3ff;
-  border: none;
-  border-radius: 30px;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  background-color: #5a97ff;
-}
-
-.register-text {
-  margin-top: 25px;
-  font-size: 14px;
-}
-
-.register-text a {
-  color: #3b6cff;
-  font-weight: bold;
-  text-decoration: none;
-}
-
-.register-text a:hover {
-  text-decoration: underline;
-}
-
+<style scoped>
 .error {
   color: red;
   margin-top: 10px;

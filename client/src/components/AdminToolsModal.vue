@@ -15,7 +15,7 @@
               placeholder="Enter exact username or ID..."
               @keyup.enter="searchUser"
             />
-            <button @click="searchUser" :disabled="loading">Search</button>
+            <button class="btn btn-primary w-50 mb-3" @click="searchUser" :disabled="loading">Search</button>
           </div>
 
           <div v-if="foundUser" class="found-user-card">
@@ -27,7 +27,7 @@
             </div>
             <div class="user-actions">
               <button
-                class="btn-delete"
+                class="btn btn-danger w-100 mb-3"
                 @click="deleteFoundUser(foundUser._id)"
               >
                 <i class="pi pi-trash"></i> Delete
@@ -57,7 +57,7 @@
               <button
                 @click="handleDeleteTag"
                 :disabled="!selectedTagId || selectedTagId === 'no-tags'"
-                class="btn-delete-tag"
+                class="btn btn-danger w-100 mb-3"
               >
                 <i class="pi pi-trash"></i> Delete Selected
               </button>
@@ -68,10 +68,10 @@
         <div class="tool-section danger-zone">
           <h3>Danger Zone</h3>
           <div class="danger-grid">
-            <button @click="handleDeleteAllPosts" class="danger-btn">
+            <button @click="handleDeleteAllPosts" class="btn btn-danger w-100 mb-3">
               Delete All Posts
             </button>
-            <button @click="handleDeleteAllUsers" class="danger-btn">
+            <button @click="handleDeleteAllUsers" class="btn btn-danger w-100 mb-3">
               Delete All Users
             </button>
           </div>
@@ -108,8 +108,8 @@
         />
 
         <div class="modal-actions">
-          <button class="btn-save" @click="createTag">Create</button>
-          <button class="btn-cancel" @click="closeTagModal">Cancel</button>
+          <button class="btn btn-primary w-75 mb-3" @click="createTag">Create</button>
+          <button class="btn btn-primary w-100 mb-3" @click="closeTagModal">Cancel</button>
         </div>
         <p v-if="tagErrorMessage" class="error-msg">{{ tagErrorMessage }}</p>
         <p v-if="tagSuccessMessage" class="success-msg">

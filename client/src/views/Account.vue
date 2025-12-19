@@ -1,106 +1,109 @@
 <template>
-  <div class="page">
-    <h1 class="page-title">MY ACCOUNT</h1>
+  <div class="container py-4">
+    <h1 class="text-center mb-4">MY ACCOUNT</h1>
 
-    <div class="account-card">
-      <h2>Account Details</h2>
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-6 col-lg-5">
+        <div class="card p-4 shadow-sm">
+          <h2 class="text-center mb-4">Account Details</h2>
 
-      <div class="info-row">
-        <div class="info-label">Username</div>
-        <div class="info-value">{{ user.username }}</div>
-        <div class="info-action"></div>
-      </div>
+          <div class="info-row">
+            <div class="info-label">Username</div>
+            <div class="info-value">{{ user.username }}</div>
+            <div class="info-action"></div>
+          </div>
 
-      <div class="info-row">
-        <div class="info-label">Display Name</div>
-        <div class="info-value">{{ user.display_name }}</div>
-        <div class="info-action">
-          <button class="icon-btn" @click="openNameModal" title="Edit">
-            <i class="pi pi-pencil"></i>
-          </button>
+          <div class="info-row">
+            <div class="info-label">Display Name</div>
+            <div class="info-value">{{ user.display_name }}</div>
+            <div class="info-action">
+              <button class="icon-btn" @click="openNameModal" title="Edit">
+                <i class="pi pi-pencil"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-label">Password</div>
+            <div class="info-value">••••••••</div>
+            <div class="info-action">
+              <button class="icon-btn" @click="openPasswordModal" title="Edit">
+                <i class="pi pi-pencil"></i>
+              </button>
+            </div>
+          </div>
+
+          <div v-if="!isAdmin" class="delete-section">
+            <button class="btn btn-danger w-75 mb-3" @click="deleteAccount">
+              Delete Account
+            </button>
+          </div>
+
+          <div v-if="isAdmin" class="admin-section">
+            <button
+              class="admin-btn"
+              @click="showAdminModal = true"
+              title="Open Admin Tools"
+            >
+              <i class="pi pi-wrench"></i>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div class="info-row">
-        <div class="info-label">Password</div>
-        <div class="info-value">••••••••</div>
-        <div class="info-action">
-          <button class="icon-btn" @click="openPasswordModal" title="Edit">
-            <i class="pi pi-pencil"></i>
-          </button>
+        <div v-if="showNameModal" class="modal-overlay" @click.self="closeModals">
+          <div class="modal-card">
+            <h3>Change Display Name</h3>
+            <label>New Display Name</label>
+            <input
+              v-model="form.display_name"
+              type="text"
+              placeholder="Enter new name"
+            />
+
+            <div class="modal-actions">
+              <button class="btn btn-primary w-100 mb-3" @click="saveDisplayName">Save</button>
+              <button class="btn btn-primary w-100 mb-3" @click="closeModals">Cancel</button>
+            </div>
+            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+            <p v-if="successMessage" class="success">{{ successMessage }}</p>
+          </div>
         </div>
-      </div>
 
-      <div v-if="!isAdmin" class="delete-section">
-        <button class="btn-delete" @click="deleteAccount">
-          Delete Account
-        </button>
-      </div>
-
-      <div v-if="isAdmin" class="admin-section">
-        <button
-          class="admin-btn"
-          @click="showAdminModal = true"
-          title="Open Admin Tools"
+        <div
+          v-if="showPasswordModal"
+          class="modal-overlay"
+          @click.self="closeModals"
         >
-          <i class="pi pi-wrench"></i>
-        </button>
-      </div>
-    </div>
+          <div class="modal-card">
+            <h3>Change Password</h3>
 
-    <div v-if="showNameModal" class="modal-overlay" @click.self="closeModals">
-      <div class="modal-card">
-        <h3>Change Display Name</h3>
-        <label>New Display Name</label>
-        <input
-          v-model="form.display_name"
-          type="text"
-          placeholder="Enter new name"
-        />
+            <label>Old Password</label>
+            <input
+              v-model="form.oldPassword"
+              type="password"
+              placeholder="Current password"
+            />
 
-        <div class="modal-actions">
-          <button class="btn-save" @click="saveDisplayName">Save</button>
-          <button class="btn-cancel" @click="closeModals">Cancel</button>
+            <label>New Password</label>
+            <input
+              v-model="form.newPassword"
+              type="password"
+              placeholder="New password"
+            />
+
+            <div class="modal-actions">
+              <button class="btn btn-primary w-100 mb-3" @click="savePassword">
+                Update Password
+              </button>
+              <button class="btn btn-primary w-100 mb-3" @click="closeModals">Cancel</button>
+            </div>
+            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+            <p v-if="successMessage" class="success">{{ successMessage }}</p>
+          </div>
         </div>
-        <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-        <p v-if="successMessage" class="success">{{ successMessage }}</p>
       </div>
+      <AdminToolsModal v-if="showAdminModal" @close="showAdminModal = false" />
     </div>
-
-    <div
-      v-if="showPasswordModal"
-      class="modal-overlay"
-      @click.self="closeModals"
-    >
-      <div class="modal-card">
-        <h3>Change Password</h3>
-
-        <label>Old Password</label>
-        <input
-          v-model="form.oldPassword"
-          type="password"
-          placeholder="Current password"
-        />
-
-        <label>New Password</label>
-        <input
-          v-model="form.newPassword"
-          type="password"
-          placeholder="New password"
-        />
-
-        <div class="modal-actions">
-          <button class="btn-save" @click="savePassword">
-            Update Password
-          </button>
-          <button class="btn-cancel" @click="closeModals">Cancel</button>
-        </div>
-        <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-        <p v-if="successMessage" class="success">{{ successMessage }}</p>
-      </div>
-    </div>
-
-    <AdminToolsModal v-if="showAdminModal" @close="showAdminModal = false" />
   </div>
 </template>
 
@@ -244,38 +247,6 @@ async function deleteAccount() {
 </script>
 
 <style scoped>
-.page {
-  background-color: #c7d8ff;
-  width: 100%;
-  min-height: 100vh;
-  padding-top: 60px;
-  text-align: center;
-}
-
-.page-title {
-  text-align: center;
-  margin-bottom: 20px;
-  font-size: 64px;
-  font-family: 'Franklin Gothic Medium', Arial, sans-serif;
-  color: black;
-}
-
-/* White Card Style */
-.account-card {
-  background: white;
-  width: 450px;
-  padding: 40px;
-  border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  margin: 10px auto;
-  text-align: left;
-}
-
-h2 {
-  text-align: center;
-  margin-bottom: 30px;
-  color: #333;
-}
 
 /* Info Rows (Flexbox for alignment) */
 .info-row {
@@ -327,19 +298,6 @@ h2 {
 .delete-section {
   margin-top: 40px;
   text-align: center;
-}
-.btn-delete {
-  background-color: #ff6b6b;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 30px;
-  font-weight: bold;
-  cursor: pointer;
-  width: 100%;
-}
-.btn-delete:hover {
-  background-color: #ff4c4c;
 }
 
 /* Admin Section */
@@ -402,26 +360,6 @@ h2 {
   display: flex;
   gap: 10px;
   margin-top: 10px;
-}
-.btn-save {
-  flex: 1;
-  background-color: #80b3ff;
-  color: white;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  width: auto;
-}
-.btn-cancel {
-  flex: 1;
-  background-color: #ccc;
-  color: black;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  width: auto;
 }
 
 .error {

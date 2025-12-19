@@ -1,17 +1,31 @@
 const Post = require('../../models/post');
 const Comment = require('../../models/comment');
+const { uploadToS3 } = require('../../utils/3sUpload');
 const mongoose = require('mongoose');
 
 // Create a new post
 exports.createPost = async (req, res) => {
     try {
-        const { title, description, location, images, tags } = req.body;
+        const { title, description, tags } = req.body;
+        let location = req.body.location;
 
         if (!title) {
             return res.status(400).json({ message: "Title is required" });
         }
         if (!description) {
             return res.status(400).json({ message: "Description is required" });
+        }
+        if (Array.isArray(location)) {
+            location = location[0];
+        }
+        // parse location into correct json format
+        if (typeof location === 'string') {
+            try {
+                location = JSON.parse(location);
+            } catch {
+                console.error('JSON parse failed:', err);
+                return res.status(400).json({ message: "Invalid location JSON" });
+            }
         }
         if (!location) {
             return res.status(400).json({ message: "Location is required" });
@@ -24,6 +38,11 @@ exports.createPost = async (req, res) => {
             !location.coordinates || !Array.isArray(location.coordinates)
         ) {
             return res.status(400).json({ message: "Invalid location format" });
+        }
+        //Upload images to S3 and get URLs
+        let imageUrls = [];
+        if (req.files && req.files.length > 0) {
+            imageUrls = await Promise.all(req.files.map(file => uploadToS3(file)));
         }
 
         if (location.type === "Point") {
@@ -57,8 +76,7 @@ exports.getAllPosts = async (req, res) => {
         excluded.forEach(field => delete queryObj[field]);
 
         let query = Post.find(queryObj)//filters by query 
-            .populate('made_by', 'username')
-            .populate('images');
+            .populate('made_by', 'username');
 
         //sorting
         if (req.query.sort) {
@@ -186,6 +204,40 @@ exports.updatePost = async (req, res) => {
                 filteredUpdates[key] = req.body[key];
                 hasUpdates = true;
             }
+        }
+        //parse location and tags if they are strings
+        if (typeof filteredUpdates.location === 'string') {
+            filteredUpdates.location = JSON.parse(filteredUpdates.location);
+        }
+        if (typeof filteredUpdates.tags === 'string') {
+            filteredUpdates.tags = JSON.parse(filteredUpdates.tags);
+        }
+
+        let finalImages = post.images || [];
+        // Keep existing images (after removals)
+        if (req.body.existingImages) {
+            try {
+                finalImages = JSON.parse(req.body.existingImages);
+            } catch {
+                return res.status(400).json({ message: 'Invalid existing Images JSON' });
+            }
+        }
+
+        // Upload new images
+        if (req.files && req.files.length > 0) {
+            const uploaded = await Promise.all(
+                req.files.map(file => uploadToS3(file))
+            );
+            finalImages = [...finalImages, ...uploaded];
+        }
+
+        // If images changed, include them
+        if (
+            req.body.existingImages !== undefined ||
+            (req.files && req.files.length > 0)
+        ) {
+            filteredUpdates.images = finalImages;
+            hasUpdates = true;
         }
 
         if (!hasUpdates) {

@@ -1,6 +1,10 @@
 <template>
   <div class="container py-4">
-    <div v-if="success" class="alert alert-success text-center p-4 shadow-sm rounded mx-auto mb-4" style="max-width: 450px;">
+    <div
+      v-if="success"
+      class="alert alert-success text-center p-4 shadow-sm rounded mx-auto mb-4"
+      style="max-width: 450px"
+    >
       <p class="mb-3">Post created successfully</p>
 
       <button @click="resetForm" class="btn btn-primary btn-sm w-100 mb-3">Create another post</button>
@@ -80,21 +84,28 @@
 
           <div class="mb-3">
             <Multiselect
-            v-model="selectedTags"
-            :options="
-              availableTags.map((t) => ({
-                label: t.name,
-                value: t.id
-              }))
-            "
-            placeholder="Select tags"
-            multiple
-            :searchable="true"
-            :clearable="true"
+              v-model="selectedTags"
+              :options="
+                availableTags.map((t) => ({
+                  label: t.name,
+                  value: t.id
+                }))
+              "
+              placeholder="Select tags"
+              multiple
+              :searchable="true"
+              :clearable="true"
             />
           </div>
 
-          <button class="btn btn-primary w-100" :disabled="isSubmitting" @click="createPost">
+          <!-- image handling component -->
+          <ImageUpload v-model="images" />
+
+          <button
+            class="btn btn-primary w-100"
+            :disabled="isSubmitting"
+            @click="createPost"
+          >
             {{ isSubmitting ? 'Creating...' : 'Create Post' }}
           </button>
           <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
@@ -107,9 +118,10 @@
 <script>
 import Multiselect from '@vueform/multiselect'
 import LocationPicker from '@/components/LocationPicker.vue'
+import ImageUpload from '@/components/ImageUpload.vue'
 import { sendPost, getAllTags, sendRoute } from '../Api'
 export default {
-  components: { Multiselect, LocationPicker },
+  components: { Multiselect, LocationPicker, ImageUpload },
   data() {
     return {
       availableTags: [],
@@ -120,6 +132,7 @@ export default {
         latitude: null,
         longitude: null
       },
+      images: [],
       hasRoute: false,
       routePoints: [],
       isSubmitting: false,
@@ -136,12 +149,10 @@ export default {
       if (this.isSubmitting) return
       this.isSubmitting = true
       try {
-        if (!this.title || !this.description) { this.errorMessage = 'Missing post title or description.'; return }
-        const payload = {
-          title: this.title,
-          description: this.description,
-          tags: this.selectedTags
-        }
+        // sends request in form data format to handle file uploads
+        const formData = new FormData()
+        formData.append('title', this.title)
+        formData.append('description', this.description)
 
         if (this.hasRoute) {
           // get and save route coordinates to be stored in post location
@@ -151,21 +162,37 @@ export default {
             this.errorMessage = 'Invalid route format or out of website bounds. Please check your points.'
             return
           }
-
-          payload.location = {
+          const routeLocation = {
             type: 'LineString',
             coordinates: routeCoords
           }
+          formData.append('location', JSON.stringify(routeLocation))
         } else {
           if (!this.location.latitude || !this.location.longitude) { this.errorMessage = 'Location not selected'; return }
-
-          payload.location = {
+          const plainLocation = {
             type: 'Point',
-            coordinates: [this.location.longitude, this.location.latitude]
+            coordinates: [
+              Number(this.location.longitude),
+              Number(this.location.latitude)
+            ]
           }
+          formData.append('location', JSON.stringify(plainLocation))
         }
 
-        await sendPost(payload)
+        const tagsArray = Array.isArray(this.selectedTags)
+          ? this.selectedTags
+          : this.selectedTags
+            ? [this.selectedTags]
+            : []
+
+        tagsArray.forEach((tag) => {
+          formData.append('tags[]', tag)
+        })
+
+        this.images.forEach((file) => {
+          formData.append('images', file)
+        })
+        await sendPost(formData)
         this.success = true
       } catch (err) {
         console.error('createPost error', err)
@@ -180,6 +207,7 @@ export default {
       this.location = { latitude: null, longitude: null }
       this.selectedTags = []
       this.success = false
+      this.images = []
     },
     goToDiscovery() {
       this.$router.push('/')
