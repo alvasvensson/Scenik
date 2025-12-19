@@ -64,19 +64,32 @@
       </Transition>
     </div>
 
-    <PostDetailModal
-      v-if="selectedPost"
-      :post="selectedPost"
-      :available-tags="availableTags"
-      :user-id="userId"
-      :is-admin="isAdmin"
-      @close="closePost"
-      @add-comment-click="onAddCommentClick"
-      @like-click="handleLikePost"
-      @delete-comment="handleDeleteComment"
-    />
+    <div v-if="selectedPost" class="d-flex vw-100 vh-100 bg-white position-fixed top-0 start-0" style="z-index: 1050;">
+      <div class="flex-grow-1 h-100 position-relative">
+        <PostMap
+          ref="detailMap"
+          :posts="[selectedPost]"
+          :show-markers="true"
+          @node-click="openPost"
+        />
+      </div>
+
+      <div class="detail-column">
+        <PostDetailModal
+          :post="selectedPost"
+          :available-tags="availableTags"
+          :user-id="userId"
+          :is-admin="isAdmin"
+          @close="closePost"
+          @add-comment-click="onAddCommentClick"
+          @like-click="handleLikePost"
+          @delete-comment="handleDeleteComment"
+        />
+      </div>
+    </div>
 
     <AddCommentModal v-model="showAddCommentModal" @submit="handleAddComment" />
+
   </div>
 </template>
 
@@ -273,6 +286,14 @@ export default {
     openPost(post) {
       this.selectedPost = post
       this.showAddCommentModal = false
+
+      this.$nextTick(() => {
+        if (post.location.type === 'LineString') {
+          this.showRoute(post)
+        } else {
+          this.showPoint(post)
+        }
+      })
     },
 
     closePost() {
@@ -379,6 +400,20 @@ export default {
         this.locationErrorMessage =
           'Geolocation is not supported by your browser.'
       }
+    },
+    async showRoute(post) {
+      this.$nextTick(() => {
+        this.$refs.detailMap.drawRoute(post.location)
+      })
+    },
+    showPoint(post) {
+      this.$nextTick(() => {
+        const map = this.$refs.detailMap
+        if (!map) return
+
+        const [lng, lat] = post.location.coordinates
+        map.showPoint(lat, lng)
+      })
     }
   }
 }
@@ -499,4 +534,34 @@ export default {
   font-size: 14px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
+/* Container for the side-by-side view */
+.split-detail-view {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1050; /* Ensure it stays above other layers */
+  background: white;
+}
+
+.map-column {
+  height: 100%;
+  position: relative;
+}
+
+.detail-column {
+  width: 450px; /* Adjust width as needed */
+  height: 100%;
+  overflow-y: auto;
+  border-left: 1px solid #ddd;
+  background: #fff;
+}
+
+/* Ensure the Map fills the column */
+.map-column .leaflet-container {
+  height: 100% !important;
+  width: 100% !important;
+}
+
 </style>

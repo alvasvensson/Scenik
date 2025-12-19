@@ -54,6 +54,16 @@
           <div v-if="hasRoute" class="mb-3">
             <label class="form-label">Route</label>
 
+            <div class="mb-3">
+              <Multiselect
+              v-model="profile"
+              :options="['bike','foot']"
+              placeholder= "Select means of transport"
+              :clearable="true"
+              :required="true"
+              />
+            </div>
+
             <div
               v-for="(point, index) in routePoints"
               :key="index"
@@ -98,7 +108,7 @@
 <script>
 import Multiselect from '@vueform/multiselect'
 import LocationPicker from '@/components/LocationPicker.vue'
-import { sendPost, getAllTags } from '../Api'
+import { sendPost, getAllTags, getRoute } from '../Api'
 export default {
   components: { Multiselect, LocationPicker },
   data() {
@@ -115,7 +125,8 @@ export default {
       routePoints: [],
       isSubmitting: false,
       errorMessage: '',
-      success: false
+      success: false,
+      profile: null
     }
   },
   async mounted() {
@@ -134,10 +145,24 @@ export default {
 
         if (this.hasRoute) {
           if (this.routePoints.length < 2) throw new Error('Route must have at least 2 points')
+          const routePayload = {
+            points: this.routePoints.map(p => ({
+              lat: p.latitude,
+              lon: p.longitude
+            })),
+            profile: this.profile
+          }
+
+          console.log('routePayload:', routePayload)
+
+          const res = await getRoute(routePayload)
+
+          // save route coordinates to be stored in post location
+          const coords = res?.data?.paths?.[0]?.points?.coordinates
 
           payload.location = {
             type: 'LineString',
-            coordinates: this.routePoints.map(p => [p.longitude, p.latitude])
+            coordinates: coords
           }
         } else {
           if (!this.location.latitude || !this.location.longitude) throw new Error('Location not selected')

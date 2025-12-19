@@ -10,14 +10,16 @@ export default {
   name: 'PostMap',
   props: {
     posts: { type: Array, required: true },
-    showMarkers: { type: Boolean, default: true }
+    showMarkers: { type: Boolean, default: true },
+    selectedPost: { type: Object, default: null }
   },
   emits: ['node-click'],
   data() {
     return {
       map: null,
       postLayers: L.layerGroup(),
-      resizeObserver: null
+      resizeObserver: null,
+      routeLayer: null
     }
   },
   watch: {
@@ -54,10 +56,6 @@ export default {
     this.$nextTick(() => {
       this.initMap()
       this.initResizeObserver()
-
-      if (this.map) {
-        this.map.invalidateSize()
-      }
     })
   },
 
@@ -145,7 +143,13 @@ export default {
       }
 
       this.posts.forEach((post) => {
-        const [lng, lat] = post.location.coordinates
+        let lng, lat
+
+        if (post.location.type === 'LineString') { // for routed posts, shows only first point
+          [lng, lat] = post.location.coordinates[0]
+        } else {
+          [lng, lat] = post.location.coordinates
+        }
 
         const marker = L.marker([lat, lng])
         const tooltipContainer = document.createElement('div')
@@ -196,6 +200,33 @@ export default {
 
       // Force re-projection to fix marker drift
       this.map.setView(currentCenter, currentZoom, { animate: false })
+    },
+    drawRoute(route) {
+      if (this.routeLayer) {
+        this.map.removeLayer(this.routeLayer)
+      }
+
+      this.routeLayer = L.geoJSON(route, {
+        style: {
+          weight: 4,
+          color: '#2c7be5'
+        }
+      }).addTo(this.map)
+
+      const bounds = this.routeLayer.getBounds()
+
+      this.map.fitBounds(bounds, { padding: [40, 40] })
+    },
+    showPoint(lat, lng) {
+      if (!this.map) return
+
+      if (this.routeLayer) {
+        this.map.removeLayer(this.routeLayer)
+      }
+
+      this.routeLayer = L.marker([lat, lng]).addTo(this.map)
+
+      this.map.setView([lat, lng], 14, { animate: true })
     }
   }
 }

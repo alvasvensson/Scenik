@@ -56,6 +56,9 @@ export const adminCreateTag = (data) => Api.post('admins/tags', data)
 
 export const adminDeleteTag = (tagId) => Api.delete(`/admins/tags/${tagId}`)
 
+// Route endpoint
+export const getRoute = (data) => Api.post('/routes', data)
+
 // check response
 Api.interceptors.response.use(
   response => {
