@@ -4,8 +4,8 @@
 		"name": "Scenik v2",
 		"description": "Changes from v1:\n\n- Get All Posts and Get Post by Id now instead test for GeoJSON response instead of raw post object.\n    \n- Routing engine endpoint tests added.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "49942506",
-		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942755-f325a337-5e70-406b-ba27-2c7dee67d135?action=share&source=collection_link&creator=49942506"
+		"_exporter_id": "49942755",
+		"_collection_link": "https://gusnabohe-8690249.postman.co/workspace/HN's-Workspace~7a72c8ad-5e06-455e-8300-10efabe225b2/collection/49942755-f325a337-5e70-406b-ba27-2c7dee67d135?action=share&source=collection_link&creator=49942755"
 	},
 	"item": [
 		{
@@ -999,6 +999,7 @@
 									"    pm.expect(body).to.have.property(\"description\");",
 									"    pm.expect(body.description).to.be.a(\"string\");",
 									"    pm.expect(body).to.have.property(\"location\");",
+									"    pm.expect(body.location).to.have.property(\"type\", \"Point\");",
 									"    pm.expect(body.location).to.have.property(\"coordinates\");",
 									"    pm.expect(body.location.coordinates).to.have.length(2);",
 									"    pm.expect(body.location).to.have.property(\"type\");",
@@ -1032,6 +1033,13 @@
 								"packages": {},
 								"requests": {}
 							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"packages": {},
+								"type": "text/javascript"
+							}
 						}
 					],
 					"request": {
@@ -1048,7 +1056,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]}\n}"
+							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n   \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [10, 10]\n  },\n  \"tags\": []\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/v2/posts?Cookie={{userToken}}",
@@ -2222,7 +2230,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\"coordinates\":[10,10]},\n  \"made_by\":\"{{userId}}\"\n}"
+							"raw": "{\n  \"title\":\"Test Post\",\n  \"description\":\"Test post description\",\n  \"location\":{\n    \"type\": \"Point\",\n    \"coordinates\":[10,10]},\n  \"made_by\":\"{{userId}}\"\n}"
 						},
 						"url": {
 							"raw": "{{host}}/api/v2/posts",
@@ -4084,11 +4092,8 @@
 							}
 						}
 					],
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
 					"request": {
-						"method": "GET",
+						"method": "POST",
 						"header": [],
 						"body": {
 							"mode": "raw",
@@ -4144,11 +4149,8 @@
 							}
 						}
 					],
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
 					"request": {
-						"method": "GET",
+						"method": "POST",
 						"header": [],
 						"body": {
 							"mode": "raw",
