@@ -48,7 +48,7 @@
 
           <div v-if="!hasRoute" class="mb-3">
             <label class="form-label">Location</label>
-            <LocationPicker v-model="location" />
+            <LocationPicker class="mb-2" v-model="location" />
           </div>
 
           <div v-if="hasRoute" class="mb-3">
@@ -69,13 +69,11 @@
               :key="index"
               class="mb-2"
             >
-              <LocationPicker v-model="routePoints[index]" />
-              <button class="btn btn-danger w-50" @click="removeRoutePoint(index)">
-                Remove
-              </button>
+              <LocationPicker class="mb-2" v-model="routePoints[index]" />
+              <button class="close-btn" @click="removeRoutePoint">×</button>
             </div>
 
-            <button class="btn btn-primary w-50" @click="addRoutePoint">
+            <button class="btn btn-primary w-50 mb-2" @click="addRoutePoint">
               Add Point
             </button>
           </div>
@@ -99,6 +97,7 @@
           <button class="btn btn-primary w-100" :disabled="isSubmitting" @click="createPost">
             {{ isSubmitting ? 'Creating...' : 'Create Post' }}
           </button>
+          <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
         </div>
       </div>
     </div>
@@ -137,6 +136,7 @@ export default {
       if (this.isSubmitting) return
       this.isSubmitting = true
       try {
+        if (!this.title || !this.description) { this.errorMessage = 'Missing post title or description.'; return }
         const payload = {
           title: this.title,
           description: this.description,
@@ -148,7 +148,7 @@ export default {
           const routeCoords = await this.getRoute()
 
           if (!routeCoords) {
-            alert('Invalid point format or out of bounds. Please check your points.')
+            this.errorMessage = 'Invalid route format or out of website bounds. Please check your points.'
             return
           }
 
@@ -157,7 +157,7 @@ export default {
             coordinates: routeCoords
           }
         } else {
-          if (!this.location.latitude || !this.location.longitude) throw new Error('Location not selected')
+          if (!this.location.latitude || !this.location.longitude) { this.errorMessage = 'Location not selected'; return }
 
           payload.location = {
             type: 'Point',
@@ -237,5 +237,14 @@ export default {
   padding-top: 30px;
   padding-left: 50px;
   padding-right: 50px;
+}
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #666;
+  cursor: pointer;
+  width: auto;
+  padding: 0;
 }
 </style>
