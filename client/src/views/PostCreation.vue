@@ -108,7 +108,7 @@
 <script>
 import Multiselect from '@vueform/multiselect'
 import LocationPicker from '@/components/LocationPicker.vue'
-import { sendPost, getAllTags, getRoute } from '../Api'
+import { sendPost, getAllTags, sendRoute } from '../Api'
 export default {
   components: { Multiselect, LocationPicker },
   data() {
@@ -144,25 +144,17 @@ export default {
         }
 
         if (this.hasRoute) {
-          if (this.routePoints.length < 2) throw new Error('Route must have at least 2 points')
-          const routePayload = {
-            points: this.routePoints.map(p => ({
-              lat: p.latitude,
-              lon: p.longitude
-            })),
-            profile: this.profile
+          // get and save route coordinates to be stored in post location
+          const routeCoords = await this.getRoute()
+
+          if (!routeCoords) {
+            alert('Invalid point format or out of bounds. Please check your points.')
+            return
           }
-
-          console.log('routePayload:', routePayload)
-
-          const res = await getRoute(routePayload)
-
-          // save route coordinates to be stored in post location
-          const coords = res?.data?.paths?.[0]?.points?.coordinates
 
           payload.location = {
             type: 'LineString',
-            coordinates: coords
+            coordinates: routeCoords
           }
         } else {
           if (!this.location.latitude || !this.location.longitude) throw new Error('Location not selected')
@@ -204,6 +196,33 @@ export default {
         this.availableTags = res.data._embedded?.tags ?? []
       } catch (err) {
         console.error('fetchTags error', err)
+      }
+    },
+    async getRoute() {
+      try {
+        if (this.routePoints.length < 2) {
+          return null
+        }
+
+        const routePayload = {
+          points: this.routePoints.map(p => ({
+            lat: p.latitude,
+            lon: p.longitude
+          })),
+          profile: this.profile
+        }
+
+        const res = await sendRoute(routePayload)
+        const coords = res?.data?.paths?.[0]?.points?.coordinates
+
+        if (!coords || coords.length === 0) {
+          return null
+        }
+
+        return coords
+      } catch (err) {
+        console.error('Get route error', err)
+        return null
       }
     }
   }
