@@ -6,7 +6,9 @@
         <p class="user">@{{ post.made_by.username }}</p>
 
         <div class="gallery-image" v-if="post.images && post.images.length">
-          <img :src="post.images[galleryIndex]" alt="post image" />
+          <div class="image-container">
+            <img :src="post.images[galleryIndex]" alt="post image" />
+          </div>
           <button
             v-if="post.images.length > 1"
             class="arrow left"
@@ -192,20 +194,37 @@ p {
   margin-bottom: 15px;
 }
 .gallery-image {
-  position: relative;
   width: 100%;
-  height: 300px;
-  background: #eee;
   display: flex;
   justify-content: center;
   align-items: center;
-  border-radius: 12px;
-  overflow: hidden;
+  position: relative;
 }
-.gallery-image img {
-  width: 100%;
+.image-container {
+  width: 70%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #eee;
+  position: relative;
+  border-radius: 12px;
+}
+.image-container img {
+  position: absolute;
+  inset: 0;
   height: 100%;
+  width: 100%;
   object-fit: cover;
+  object-position: center center;
+}
+@media (max-width: 650px) {
+  .image-container {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #eee;
+  position: relative;
+  border-radius: 12px;
+}
 }
 .arrow {
   position: absolute;
