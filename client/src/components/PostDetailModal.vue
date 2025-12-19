@@ -26,7 +26,6 @@
       </div>
 
       <div class="modal-sidebar">
-        <button class="close-btn" @click="close">✕</button>
 
         <div class="sidebar-actions">
           <div class="action-item">

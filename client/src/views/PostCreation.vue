@@ -70,7 +70,7 @@
               class="mb-2"
             >
               <LocationPicker class="mb-2" v-model="routePoints[index]" />
-              <button class="close-btn" @click="removeRoutePoint">×</button>
+              <button class="close-btn" @click="removeRoutePoint">x</button>
             </div>
 
             <button class="btn btn-primary w-50 mb-2" @click="addRoutePoint">
