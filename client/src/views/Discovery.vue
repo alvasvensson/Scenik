@@ -13,17 +13,12 @@
     <div class="map-tint" :class="{ active: !isMapMode }"></div>
 
     <div class="content-layer position-relative">
-      <div class="controls-bar d-flex flex-wrap align-items-center gap-2 p-2">
+      <div class="controls-bar d-flex flex-wrap align-items-center gap-2 gap-lg-0 p-2">
         <MapToggle v-model="isMapMode" class="toggle-fixed" />
 
-        <div class="filters-group d-flex flex-wrap gap-2 flex-grow-1" :class="{ 'disabled-filters': isMapMode }">
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Search location"
-            class="search-input form-control w-auto"
-          />
+        <div class="flex-grow-1"></div>
 
+        <div v-if="!isMapMode" class="filters-group d-flex flex-wrap">
           <Multiselect
             v-model="sortOption"
             :options="sortOptions"
@@ -31,7 +26,7 @@
             label="label"
             track-by="value"
             :searchable="false"
-            class="flex-fill"
+            class="flex-grow-0"
           />
 
           <Multiselect
@@ -42,7 +37,7 @@
             placeholder= "Filter by tag"
             label= "label"
             track-by= "value"
-            class="flex-fill"
+            class="flex-grow-0"
           >
           </Multiselect>
         </div>
@@ -455,22 +450,6 @@ export default {
   transition: opacity 0.3s, filter 0.3s;
 }
 
-/* Greyed out state for filters */
-.disabled-filters {
-  opacity: 0.5;
-  pointer-events: none; /* Make unclickable */
-  filter: grayscale(100%);
-}
-
-.search-input {
-  flex: 1;
-  padding: 10px 15px;
-  border-radius: 50px;
-  border: 1px solid #ccc;
-  background: #f5f5f5;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
 /* 6. Grid Styling */
 .posts-grid {
   width: 90%;
@@ -495,8 +474,12 @@ export default {
 
 /* Multiselect override for visibility */
 .multiselect {
-  width: 180px;
+  min-width: 180px;
   font-size: 14px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 576px) {
+
 }
 </style>
