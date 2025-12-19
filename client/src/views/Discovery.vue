@@ -519,7 +519,7 @@ export default {
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 1050; 
+  z-index: 1050;
   background: white;
 }
 
@@ -537,8 +537,8 @@ export default {
 }
 
 .map-column .leaflet-container {
-  height: 100% !important;
-  width: 100% !important;
+  height: 100%;
+  width: 100%;
 }
 
 </style>
