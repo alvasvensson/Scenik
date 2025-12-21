@@ -58,7 +58,7 @@ exports.createPost = async (req, res) => {
         }
 
 
-        const post = new Post({ title, description, location, images, tags, made_by: req.user.id });
+        const post = new Post({ title, description, location, tags, images: imageUrls, made_by: req.user.id });
         await post.save();
         res.status(201).json(post);
     } catch (err) {

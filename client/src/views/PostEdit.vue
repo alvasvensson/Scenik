@@ -72,31 +72,37 @@
 
           <div class="mb-3">
             <Multiselect
-            v-model="selectedTags"
-            :options="
-              availableTags.map((t) => ({
-                label: t.name,
-                value: t.id
-              }))
-            "
-            placeholder="Select tags"
-            multiple
-            :searchable="true"
-            :clearable="true"
+              v-model="selectedTags"
+              :options="
+                availableTags.map((t) => ({
+                  label: t.name,
+                  value: t.id
+                }))
+              "
+              placeholder="Select tags"
+              multiple
+              :searchable="true"
+              :clearable="true"
             />
           </div>
 
           <div class="actions">
-            <button type="button" class="btn btn-secondary w-100" @click="cancelEdit">
+            <button
+              type="button"
+              class="btn btn-secondary w-100"
+              @click="cancelEdit"
+            >
               Cancel
             </button>
-            <button type="button" class="btn btn-primary w-100" @click="saveEdit">
+            <button
+              type="button"
+              class="btn btn-primary w-100"
+              @click="saveEdit"
+            >
               Save Changes
             </button>
           </div>
           <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
-          </div>
-
         </div>
       </div>
     </div>

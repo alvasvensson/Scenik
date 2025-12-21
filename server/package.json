@@ -35,8 +35,6 @@
     "dotenv": "^17.2.3",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "leaflet": "^1.9.4",
-    "leaflet-draw": "^1.0.4",
     "mongoose": "^8.5.4",
     "morgan": "^1.10.0",
     "multer": "^2.0.2",

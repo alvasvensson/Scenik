@@ -232,6 +232,7 @@ export default {
           return null
         }
 
+        // Remaps latitude and longitude to lat and lon to be compatible with backend
         const routePayload = {
           points: this.routePoints.map(p => ({
             lat: p.latitude,
@@ -240,6 +241,7 @@ export default {
           profile: this.profile
         }
 
+        // Gets route from backend and extracts only the coordinates from the response
         const res = await sendRoute(routePayload)
         const coords = res?.data?.paths?.[0]?.points?.coordinates
 
