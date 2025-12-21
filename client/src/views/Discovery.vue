@@ -13,7 +13,9 @@
     <div class="map-tint" :class="{ active: !isMapMode }"></div>
 
     <div class="content-layer position-relative">
-      <div class="controls-bar d-flex flex-wrap align-items-center gap-2 gap-lg-0 p-2">
+      <div
+        class="controls-bar d-flex flex-wrap align-items-center gap-2 gap-lg-0 p-2"
+      >
         <MapToggle v-model="isMapMode" class="toggle-fixed" />
 
         <div class="flex-grow-1"></div>
@@ -34,9 +36,9 @@
             :options="
               availableTags.map((t) => ({ label: t.name, value: t.id }))
             "
-            placeholder= "Filter by tag"
-            label= "label"
-            track-by= "value"
+            placeholder="Filter by tag"
+            label="label"
+            track-by="value"
             class="flex-grow-0"
           >
           </Multiselect>
@@ -59,7 +61,11 @@
       </Transition>
     </div>
 
-    <div v-if="selectedPost" class="d-flex vw-100 vh-100 bg-white position-fixed top-0 start-0" style="z-index: 1050;">
+    <div
+      v-if="selectedPost"
+      class="d-flex vw-100 vh-100 bg-white position-fixed top-0 start-0"
+      style="z-index: 1050"
+    >
       <div class="flex-grow-1 h-100 position-relative">
         <PostMap
           ref="detailMap"
@@ -84,7 +90,6 @@
     </div>
 
     <AddCommentModal v-model="showAddCommentModal" @submit="handleAddComment" />
-
   </div>
 </template>
 
@@ -170,24 +175,21 @@ export default {
     },
 
     selectedPost(newVal) {
-      // Only synchronize if we are actually in Map Mode
-      if (!this.isMapMode || !this.$refs.postMap) {
-        return
-      }
+      if (!this.$refs.postMap) return
 
-      // When newVal is null, the modal has closed, and the layout has stabilized.
-      if (!newVal) {
-        this.$nextTick(() => {
-          // 1. Redraw markers with the latest data (from the 'like' action)
-          this.$refs.postMap.updateMarkers()
-
-          // 2. Force map projection synchronization immediately afterward
-          this.$refs.postMap.unfreezeMap()
-        })
+      if (newVal) {
+        // Freeze the background map.
+        // Stop it from doing any work while the user is in the detail view.
+        this.$refs.postMap.freezeMap()
       } else {
-        // The modal just opened, causing a layout shift. Synchronize the map size immediately.
+        // On closing modal: Wait for DOM to settle, then wake up the background.
         this.$nextTick(() => {
-          this.$refs.postMap.unfreezeMap()
+          setTimeout(() => {
+            if (this.$refs.postMap) {
+              this.$refs.postMap.unfreezeMap()
+              this.$refs.postMap.updateMarkers() // Refresh markers once on exit
+            }
+          }, 300) // 300ms allows the modal transition to finish
         })
       }
     }
@@ -363,14 +365,25 @@ export default {
           }
         }
 
-        const selectedId = String(postId)
         const idx = this.posts.findIndex(
-          (p) => String(p.id ?? p._id) === selectedId
+          (p) => String(p.id ?? p._id) === String(postId)
         )
 
         if (idx !== -1) {
+          // This update will trigger watchers.
           this.posts[idx] = fetchedPost
           this.selectedPost = this.posts[idx]
+
+          this.$nextTick(() => {
+            // Use optional chaining for safety
+            const detailMap = this.$refs.detailMap
+            if (detailMap) {
+              detailMap.refresh()
+              if (this.selectedPost.location.type === 'LineString') {
+                detailMap.drawRoute(this.selectedPost.location)
+              }
+            }
+          })
         }
       } catch (err) {
         console.error('Failed to refresh post data', err)
@@ -540,5 +553,4 @@ export default {
   height: 100%;
   width: 100%;
 }
-
 </style>

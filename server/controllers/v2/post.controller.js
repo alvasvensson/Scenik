@@ -161,7 +161,7 @@ exports.getPostById = async (req, res) => {
         const feature = {
             type: "Feature",
             geometry: {
-                type: "Point",
+                type: post.location.type,
                 coordinates: post.location.coordinates
             },
             properties: {

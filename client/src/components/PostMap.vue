@@ -25,16 +25,21 @@ export default {
   watch: {
     // Watch for the 'posts' prop to receive data.
     posts: {
-      handler(newPosts) {
-        // Run the initial marker drawing when the array is non-empty.
-        if (newPosts && newPosts.length > 0) {
-          this.handleDataReady()
+      handler(newPosts, oldPosts) {
+        if (!this.map || !this.showMarkers) return
 
-          // Stop watching after the first successful draw to prevent unnecessary executions
-          this.$watch('posts', () => {}, { deep: false })
+        // Only rebuild markers if the number of posts changed
+        // or if this is the first load.
+        // Toggling a Like shouldn't destroy and recreate every marker.
+        const newLen = newPosts ? newPosts.length : 0
+        const oldLen = oldPosts ? oldPosts.length : 0
+
+        if (newLen !== oldLen || oldLen === 0) {
+          this.updateMarkers()
         }
       },
-      immediate: true // Run handler immediately upon component creation
+      immediate: true,
+      deep: false
     },
 
     // Handle marker visibility changes on mode toggle
@@ -56,6 +61,10 @@ export default {
     this.$nextTick(() => {
       this.initMap()
       this.initResizeObserver()
+
+      if (this.map) {
+        this.map.invalidateSize()
+      }
     })
   },
 
@@ -99,6 +108,20 @@ export default {
       })
     },
 
+    refresh() {
+      if (this.map) {
+        this.$nextTick(() => {
+          this.map.invalidateSize()
+          // If we have a route, make sure it's still in view
+          if (this.routeLayer) {
+            this.map.fitBounds(this.routeLayer.getBounds(), {
+              padding: [40, 40]
+            })
+          }
+        })
+      }
+    },
+
     initResizeObserver() {
       this.resizeObserver = new ResizeObserver(() => {
         if (this.map) {
@@ -137,37 +160,57 @@ export default {
       // Create a brand new, fresh layer group instance.
       this.postLayers = L.layerGroup()
 
-      if (!this.showMarkers) {
+      if (!this.showMarkers || !this.posts) {
         this.postLayers.addTo(this.map)
         return
       }
 
       this.posts.forEach((post) => {
-        let lng, lat
+        try {
+          let lng, lat
 
-        if (post.location.type === 'LineString') { // for routed posts, shows only first point
-          [lng, lat] = post.location.coordinates[0]
-        } else {
-          [lng, lat] = post.location.coordinates
+          // Ensure location and coordinates exist
+          if (!post.location || !post.location.coordinates) {
+            console.log('Post: ', post)
+            return
+          }
+
+          if (post.location.type === 'LineString') {
+            // Ensure the nested array actually has a first point
+            const firstPoint = post.location.coordinates[0]
+            if (!firstPoint) {
+              console.log('Post: ', post)
+              return
+            }
+            ;[lng, lat] = firstPoint
+          } else {
+            ;[lng, lat] = post.location.coordinates
+          }
+
+          // Leaflet crashes on NaN or undefined
+          if (typeof lat !== 'number' || typeof lng !== 'number') {
+            console.log('Post: ', post)
+            return
+          }
+
+          const marker = L.marker([lat, lng])
+
+          const tooltipContainer = document.createElement('div')
+          tooltipContainer.className = 'map-tooltip'
+          const title = document.createElement('strong')
+          title.innerText = post.title || 'Untitled'
+          tooltipContainer.appendChild(title)
+          marker.bindTooltip(tooltipContainer)
+
+          marker.on('click', () => this.$emit('node-click', post))
+          this.postLayers.addLayer(marker)
+        } catch (err) {
+          console.warn('Skipping marker for post:', post.id, err)
         }
-
-        const marker = L.marker([lat, lng])
-        const tooltipContainer = document.createElement('div')
-        tooltipContainer.className = 'map-tooltip'
-        const title = document.createElement('strong')
-        title.innerText = post.title
-        tooltipContainer.appendChild(title)
-        marker.bindTooltip(tooltipContainer)
-
-        marker.on('click', () => this.$emit('node-click', post))
-
-        this.postLayers.addLayer(marker)
       })
 
-      // Add the fully rebuilt layer group back to the map.
+      // ALWAYS add the layer group back, even if empty or partially filled
       this.postLayers.addTo(this.map)
-
-      // Final sync (safe after rebuilding)
       this.unfreezeMap()
     },
 
@@ -185,37 +228,40 @@ export default {
     unfreezeMap() {
       if (!this.map) return
 
-      const currentCenter = this.map.getCenter()
-      const currentZoom = this.map.getZoom()
+      // Re-enable interactions
+      const map = this.map
+      map.dragging.enable()
+      map.touchZoom.enable()
+      map.doubleClickZoom.enable()
+      map.scrollWheelZoom.enable()
+      map.boxZoom.enable()
+      map.keyboard.enable()
+      if (map.tap) map.tap.enable()
 
-      this.map.dragging.enable()
-      this.map.touchZoom.enable()
-      this.map.doubleClickZoom.enable()
-      this.map.scrollWheelZoom.enable()
-      this.map.boxZoom.enable()
-      this.map.keyboard.enable()
-      if (this.map.tap) this.map.tap.enable()
-
-      this.map.invalidateSize()
-
-      // Force re-projection to fix marker drift
-      this.map.setView(currentCenter, currentZoom, { animate: false })
+      setTimeout(() => {
+        map.invalidateSize({ animate: false })
+      }, 100)
     },
     drawRoute(route) {
+      if (!this.map) return
+
+      // Clear existing
       if (this.routeLayer) {
         this.map.removeLayer(this.routeLayer)
       }
 
       this.routeLayer = L.geoJSON(route, {
-        style: {
-          weight: 4,
-          color: '#2c7be5'
-        }
+        style: { weight: 4, color: '#2c7be5' }
       }).addTo(this.map)
 
-      const bounds = this.routeLayer.getBounds()
-
-      this.map.fitBounds(bounds, { padding: [40, 40] })
+      // CRITICAL: Delay bounds calculation slightly to ensure DOM is stable
+      setTimeout(() => {
+        this.map.invalidateSize()
+        const bounds = this.routeLayer.getBounds()
+        if (bounds.isValid()) {
+          this.map.fitBounds(bounds, { padding: [40, 40], animate: true })
+        }
+      }, 100)
     },
     showPoint(lat, lng) {
       if (!this.map) return

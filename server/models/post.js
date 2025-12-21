@@ -6,15 +6,13 @@ const PostSchema = new Schema({
     title: { type: String, required: true },
     description: { type: String, required: true },
     location: {
+        _id: false, // Prevents Mongoose from adding IDs to the location object
         type: {
             type: String,
-            enum: ["Point", "LineString"],
-            default: "Point"
-        },
-        coordinates: {
-            type: Array,
+            enum: ['Point', 'LineString'],
             required: true
-        }
+        },
+        coordinates: [] // Use an empty array to allow any coordinate depth
     },
     images: [{ type: String, required: false }],
     made_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
