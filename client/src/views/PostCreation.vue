@@ -2,113 +2,121 @@
   <div class="container py-4">
     <div
       v-if="success"
-      class="alert alert-success text-center p-4 shadow-sm rounded mx-auto mb-4"
-      style="max-width: 450px"
+      class="alert alert-success text-center p-4 shadow-sm mb-4 mx-auto"
+      style="max-width: 500px"
     >
-      <p class="mb-3">Post created successfully</p>
-
-      <button @click="resetForm" class="btn btn-primary btn-sm w-100 mb-3">Create another post</button>
-      <button @click="goToDiscovery" class="btn btn-primary btn-sm w-100 mb-3">Go to Discovery</button>
+      <p>Post created successfully!</p>
+      <div class="d-flex gap-2">
+        <button @click="resetForm" class="btn btn-primary btn-sm w-100">
+          Create Another
+        </button>
+        <button
+          @click="goToDiscovery"
+          class="btn btn-outline-primary btn-sm w-100"
+        >
+          Go to Map
+        </button>
+      </div>
     </div>
 
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6">
-        <div class="card p-4 shadow-sm">
-          <div class="mb-3">
-            <input
-              v-model="title"
-              type="text"
-              name="title"
-              placeholder="Title"
-              required
-              class="form-control"
-            />
-          </div>
+    <div class="row g-4">
+      <div class="col-md-5">
+        <div class="card p-3 shadow-sm">
+          <input
+            v-model="title"
+            type="text"
+            class="form-control mb-3"
+            placeholder="Title"
+          />
+          <textarea
+            v-model="description"
+            class="form-control mb-3"
+            placeholder="Description"
+            style="height: 100px"
+          ></textarea>
 
-          <div class="mb-3">
-            <textarea
-              class="form-control"
-              style="height: 20vh"
-              v-model="description"
-              type="text"
-              name="description"
-              maxlength="300"
-              placeholder="Description"
-              required
-            ></textarea>
-          </div>
+          <Multiselect
+            v-model="selectedTags"
+            :options="
+              availableTags.map((t) => ({ label: t.name, value: t.id }))
+            "
+            placeholder="Tags"
+            multiple
+            class="mb-3"
+          />
 
-          <div class="form-check d-flex align-items-center mb-3 gap-2">
+          <div class="form-check form-switch mb-3">
             <input
-              type="checkbox"
               class="form-check-input"
-              id="hasRoute"
+              type="checkbox"
+              id="routeCheck"
               v-model="hasRoute"
             />
-            <label class="form-check-label" for="hasRoute">
-              Add a Route
-            </label>
+            <label class="form-check-label" for="routeCheck"
+              >This is a Route</label
+            >
           </div>
 
-          <div v-if="!hasRoute" class="mb-3">
-            <label class="form-label">Location</label>
-            <LocationPicker class="mb-2" v-model="location" />
-          </div>
-
-          <div v-if="hasRoute" class="mb-3">
-            <label class="form-label">Route</label>
-
-            <div class="mb-3">
-              <Multiselect
+          <div v-if="hasRoute">
+            <Multiselect
               v-model="profile"
-              :options="['bike','foot']"
-              placeholder= "Select means of transport"
-              :clearable="true"
-              :required="true"
-              />
-            </div>
-
+              :options="['foot', 'bike']"
+              placeholder="Transport"
+              class="mb-3"
+            />
             <div
               v-for="(point, index) in routePoints"
               :key="index"
-              class="mb-2"
+              class="mb-2 p-2 border rounded position-relative bg-light"
             >
-              <LocationPicker class="mb-2" v-model="routePoints[index]" />
-              <button class="close-btn" @click="removeRoutePoint">x</button>
+              <LocationPicker v-model="routePoints[index]" />
+              <button
+                class="btn btn-sm text-danger position-absolute top-0 end-0"
+                @click="removeRoutePoint(index)"
+              >
+                ×
+              </button>
             </div>
-
-            <button class="btn btn-primary w-50 mb-2" @click="addRoutePoint">
-              Add Point
+            <button
+              class="btn btn-sm btn-outline-primary w-100 mb-3"
+              @click="addRoutePoint"
+            >
+              + Add Point Manually
             </button>
           </div>
 
-          <div class="mb-3">
-            <Multiselect
-              v-model="selectedTags"
-              :options="
-                availableTags.map((t) => ({
-                  label: t.name,
-                  value: t.id
-                }))
-              "
-              placeholder="Select tags"
-              multiple
-              :searchable="true"
-              :clearable="true"
-            />
+          <div v-else class="mb-3">
+            <label class="small text-muted">Selected Location</label>
+            <LocationPicker v-model="location" />
           </div>
 
-          <!-- image handling component -->
-          <ImageUpload v-model="images" />
+          <ImageUpload v-model="images" class="mb-3" />
 
           <button
             class="btn btn-primary w-100"
             :disabled="isSubmitting"
             @click="createPost"
           >
-            {{ isSubmitting ? 'Creating...' : 'Create Post' }}
+            {{ isSubmitting ? 'Publishing...' : 'Publish Post' }}
           </button>
-          <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+          <p v-if="errorMessage" class="text-danger small mt-2">
+            {{ errorMessage }}
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-7">
+        <div class="card p-2 shadow-sm sticky-top" style="top: 20px">
+          <p class="small text-muted mb-2 px-2">
+            <i class="pi pi-info-circle me-1"></i>
+            Click on the map to set
+            {{ hasRoute ? 'route points' : 'the location' }}
+          </p>
+          <div
+            id="selection-map"
+            class="rounded border"
+            style="height: 600px; width: 100%"
+          ></div>
         </div>
       </div>
     </div>
@@ -120,6 +128,9 @@ import Multiselect from '@vueform/multiselect'
 import LocationPicker from '@/components/LocationPicker.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import { sendPost, getAllTags, sendRoute } from '../Api'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { MAP_CONFIG, createCustomIcon } from '@/utils/mapHelpers'
 export default {
   components: { Multiselect, LocationPicker, ImageUpload },
   data() {
@@ -138,11 +149,34 @@ export default {
       isSubmitting: false,
       errorMessage: '',
       success: false,
-      profile: null
+      profile: null,
+      map: null,
+      selectionLayer: L.layerGroup(),
+      polyline: L.polyline([], { color: '#2c7be5', weight: 4 })
+    }
+  },
+  watch: {
+    hasRoute() {
+      this.location = { latitude: null, longitude: null }
+      this.routePoints = []
+      this.refreshMap()
+    },
+    location: {
+      deep: true,
+      handler() {
+        this.refreshMap()
+      }
+    },
+    routePoints: {
+      deep: true,
+      handler() {
+        this.refreshMap()
+      }
     }
   },
   async mounted() {
     await this.fetchTags()
+    this.initPickerMap()
   },
   methods: {
     async createPost() {
@@ -159,16 +193,22 @@ export default {
           const routeCoords = await this.getRoute()
 
           if (!routeCoords) {
-            this.errorMessage = 'Invalid route format or out of website bounds. Please check your points.'
+            this.errorMessage =
+              'Invalid route format or out of website bounds. Please check your points.'
             return
           }
           const routeLocation = {
             type: 'LineString',
-            coordinates: routeCoords
+            coordinates: routeCoords,
+            profile: this.profile || 'foot'
           }
+          console.log('Frontend profile: ', this.profile)
           formData.append('location', JSON.stringify(routeLocation))
         } else {
-          if (!this.location.latitude || !this.location.longitude) { this.errorMessage = 'Location not selected'; return }
+          if (!this.location.latitude || !this.location.longitude) {
+            this.errorMessage = 'Location not selected'
+            return
+          }
           const plainLocation = {
             type: 'Point',
             coordinates: [
@@ -199,6 +239,61 @@ export default {
         this.errorMessage = 'Failed to create post. Please try again.'
       } finally {
         this.isSubmitting = false
+      }
+    },
+
+    initPickerMap() {
+      // Uses identical config as Discovery map
+      this.map = L.map('selection-map', MAP_CONFIG.options).setView(
+        [45.46, 9.19],
+        12
+      )
+      L.tileLayer(MAP_CONFIG.tileLayer).addTo(this.map)
+      this.map.setMaxBounds(MAP_CONFIG.maxBounds)
+
+      this.selectionLayer.addTo(this.map)
+      this.polyline.addTo(this.map)
+
+      this.map.on('click', (e) => {
+        const { lat, lng } = e.latlng
+        if (this.hasRoute) {
+          this.routePoints.push({ latitude: lat, longitude: lng })
+        } else {
+          this.location = { latitude: lat, longitude: lng }
+        }
+      })
+    },
+
+    refreshMap() {
+      if (!this.map) return
+      this.selectionLayer.clearLayers()
+      const latLngs = []
+
+      if (this.hasRoute) {
+        this.routePoints.forEach((p, index) => {
+          if (p.latitude && p.longitude) {
+            const ll = [p.latitude, p.longitude]
+            latLngs.push(ll)
+
+            // Uses the custom icon for the start point of the route
+            if (index === 0) {
+              L.marker(ll, {
+                icon: createCustomIcon('LineString', this.profile)
+              }).addTo(this.selectionLayer)
+            } else {
+              L.circleMarker(ll, { radius: 5, color: '#28a745' }).addTo(
+                this.selectionLayer
+              )
+            }
+          }
+        })
+        this.polyline.setLatLngs(latLngs).setStyle({ color: '#28a745' })
+      } else if (this.location.latitude && this.location.longitude) {
+        const ll = [this.location.latitude, this.location.longitude]
+        // Uses the standalone point icon for the preview
+        L.marker(ll, { icon: createCustomIcon('Point') }).addTo(
+          this.selectionLayer
+        )
       }
     },
     resetForm() {
@@ -234,7 +329,7 @@ export default {
 
         // Remaps latitude and longitude to lat and lon to be compatible with backend
         const routePayload = {
-          points: this.routePoints.map(p => ({
+          points: this.routePoints.map((p) => ({
             lat: p.latitude,
             lon: p.longitude
           })),

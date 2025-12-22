@@ -7,6 +7,7 @@ import 'bootstrap/dist/css/bootstrap.css'
 import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
 import '@vueform/multiselect/themes/default.css'
 import 'primeicons/primeicons.css'
+import '@mdi/font/css/materialdesignicons.css'
 
 const app = createApp(App)
 app.use(createBootstrap())

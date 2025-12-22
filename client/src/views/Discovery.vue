@@ -275,7 +275,8 @@ export default {
         ...f.properties,
         location: {
           type: f.geometry.type,
-          coordinates: f.geometry.coordinates
+          coordinates: f.geometry.coordinates,
+          profile: f.geometry.profile
         }
       }))
     },

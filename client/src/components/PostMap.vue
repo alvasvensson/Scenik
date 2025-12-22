@@ -5,6 +5,11 @@
 <script>
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import {
+  MAP_CONFIG,
+  createCustomIcon,
+  setupResizeObserver
+} from '@/utils/mapHelpers'
 
 export default {
   name: 'PostMap',
@@ -81,31 +86,26 @@ export default {
   methods: {
     initMap() {
       if (this.map) return
-      const southWest = L.latLng(-70, -170)
-      const northEast = L.latLng(84, 164)
-      const maxBoundsValue = L.latLngBounds(southWest, northEast)
 
-      this.map = L.map(this.$refs.mapContainer, {
-        maxBounds: maxBoundsValue,
-        maxBoundsViscosity: 1,
-        worldCopyJump: true,
-        zoomControl: false,
-        attributionControl: false,
-        minZoom: 3
-      }).setView([48.85, 2.35], 5)
+      this.map = L.map(this.$refs.mapContainer, MAP_CONFIG.options).setView(
+        [48.85, 2.35],
+        5
+      )
 
-      L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        {
-          maxZoom: 19
-        }
-      ).addTo(this.map)
-
+      L.tileLayer(MAP_CONFIG.tileLayer).addTo(this.map)
+      this.map.setMaxBounds(MAP_CONFIG.maxBounds)
       this.postLayers.addTo(this.map)
+    },
 
-      this.map.on('zoomend', () => {
-        this.map.invalidateSize({ pan: false })
-      })
+    initResizeObserver() {
+      this.resizeObserver = setupResizeObserver(
+        this.map,
+        this.$refs.mapContainer
+      )
+    },
+
+    createIcon(post) {
+      return createCustomIcon(post)
     },
 
     refresh() {
@@ -120,15 +120,6 @@ export default {
           }
         })
       }
-    },
-
-    initResizeObserver() {
-      this.resizeObserver = new ResizeObserver(() => {
-        if (this.map) {
-          this.map.invalidateSize()
-        }
-      })
-      this.resizeObserver.observe(this.$refs.mapContainer)
     },
 
     handleDataReady() {
@@ -193,7 +184,7 @@ export default {
             return
           }
 
-          const marker = L.marker([lat, lng])
+          const marker = L.marker([lat, lng], { icon: this.createIcon(post) })
 
           const tooltipContainer = document.createElement('div')
           tooltipContainer.className = 'map-tooltip'
@@ -282,5 +273,48 @@ export default {
 #map-container {
   height: 100%;
   width: 100%;
+}
+</style>
+
+<style>
+.custom-div-icon {
+  background: none !important;
+  border: none !important;
+}
+
+.point-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.point-pin i {
+  font-size: 36px;
+  color: white;
+  text-shadow: -1.5px -1.5px 0 #28a745, 1.5px -1.5px 0 #28a745,
+    -1.5px 1.5px 0 #28a745, 1.5px 1.5px 0 #28a745,
+    0px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.route-pin {
+  background: white;
+  border: 2px solid #28a745;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.route-pin i {
+  transform: rotate(45deg); /* Flips icon back upright */
+  font-size: 18px;
+  color: #28a745;
+  display: flex;
 }
 </style>
