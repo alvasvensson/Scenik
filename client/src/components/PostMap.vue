@@ -92,6 +92,10 @@ export default {
         5
       )
 
+      this.map.on('click', (e) => {
+        this.$emit('map-click', e.latlng) // Send the coordinates up to the parent
+      })
+
       L.tileLayer(MAP_CONFIG.tileLayer).addTo(this.map)
       this.map.setMaxBounds(MAP_CONFIG.maxBounds)
       this.postLayers.addTo(this.map)
@@ -233,37 +237,81 @@ export default {
         map.invalidateSize({ animate: false })
       }, 100)
     },
-    drawRoute(route) {
-      if (!this.map) return
 
-      // Clear existing
-      if (this.routeLayer) {
-        this.map.removeLayer(this.routeLayer)
-      }
+    drawRoute(route, shouldFitBounds = true) {
+      if (!this.map) return
+      if (this.routeLayer) this.map.removeLayer(this.routeLayer)
 
       this.routeLayer = L.geoJSON(route, {
-        style: { weight: 4, color: '#2c7be5' }
+        style: { weight: 4, color: '#28a745' }
       }).addTo(this.map)
 
-      // CRITICAL: Delay bounds calculation slightly to ensure DOM is stable
-      setTimeout(() => {
-        this.map.invalidateSize()
-        const bounds = this.routeLayer.getBounds()
-        if (bounds.isValid()) {
-          this.map.fitBounds(bounds, { padding: [40, 40], animate: true })
-        }
-      }, 100)
+      if (shouldFitBounds) {
+        setTimeout(() => {
+          const bounds = this.routeLayer.getBounds()
+          if (bounds.isValid()) {
+            this.map.fitBounds(bounds, { padding: [40, 40], animate: true })
+          }
+        }, 100)
+      }
     },
-    showPoint(lat, lng) {
+
+    drawPreview(type, points, profile = 'foot') {
       if (!this.map) return
 
-      if (this.routeLayer) {
-        this.map.removeLayer(this.routeLayer)
+      // Clear existing preview layer
+      if (this.routeLayer) this.map.removeLayer(this.routeLayer)
+      this.routeLayer = L.layerGroup().addTo(this.map)
+
+      if (type === 'LineString' && Array.isArray(points)) {
+        // Filter out any point that isn't a valid coordinate pair
+        // This prevents crashes from manual "null" points
+        const validPoints = points.filter(
+          (p) => p && typeof p.latitude === 'number' && typeof p.longitude === 'number'
+        )
+
+        if (validPoints.length === 0) return
+
+        const latLngs = validPoints.map((p) => [p.latitude, p.longitude])
+
+        // Draw the connecting line only if we have at least 2 valid points
+        if (latLngs.length >= 2) {
+          L.polyline(latLngs, { color: '#28a745', weight: 4 }).addTo(this.routeLayer)
+        }
+
+        // Draw Start Pin at the first point
+        L.marker(latLngs[0], {
+          icon: this.createIcon({ location: { type: 'LineString', profile } })
+        }).addTo(this.routeLayer)
+
+        // Draw dots for subsequent points
+        latLngs.slice(1).forEach((ll) => {
+          L.circleMarker(ll, {
+            radius: 5,
+            color: '#28a745',
+            fillOpacity: 1
+          }).addTo(this.routeLayer)
+        })
+      } else if (type === 'Point' && points && typeof points.latitude === 'number') {
+        // Draw standalone marker only if coordinates are valid
+        L.marker([points.latitude, points.longitude], {
+          icon: this.createIcon({ location: { type: 'Point' } })
+        }).addTo(this.routeLayer)
       }
+    },
 
-      this.routeLayer = L.marker([lat, lng]).addTo(this.map)
+    showPoint(lat, lng, shouldZoom = false) {
+      if (!this.map) return
+      if (this.routeLayer) this.map.removeLayer(this.routeLayer)
 
-      this.map.setView([lat, lng], 14, { animate: true })
+      // Creates a temporary marker for the selection preview
+      this.routeLayer = L.marker([lat, lng], {
+        icon: this.createIcon({ location: { type: 'Point' } })
+      }).addTo(this.map)
+
+      if (shouldZoom) {
+        this.map.setView([lat, lng], 14, { animate: true })
+      }
     }
   }
 }

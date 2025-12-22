@@ -112,11 +112,14 @@
             Click on the map to set
             {{ hasRoute ? 'route points' : 'the location' }}
           </p>
-          <div
-            id="selection-map"
-            class="rounded border"
-            style="height: 600px; width: 100%"
-          ></div>
+          <div class="rounded border" style="height: 600px; width: 100%">
+            <PostMap
+              ref="pickerMap"
+              :posts="[]"
+              :show-markers="true"
+              @map-click="handleMapClick"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -128,9 +131,6 @@ import Multiselect from '@vueform/multiselect'
 import LocationPicker from '@/components/LocationPicker.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import { sendPost, getAllTags, sendRoute } from '../Api'
-import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
-import { MAP_CONFIG, createCustomIcon } from '@/utils/mapHelpers'
 export default {
   components: { Multiselect, LocationPicker, ImageUpload },
   data() {
@@ -149,10 +149,7 @@ export default {
       isSubmitting: false,
       errorMessage: '',
       success: false,
-      profile: null,
-      map: null,
-      selectionLayer: L.layerGroup(),
-      polyline: L.polyline([], { color: '#2c7be5', weight: 4 })
+      profile: null
     }
   },
   watch: {
@@ -243,57 +240,40 @@ export default {
     },
 
     initPickerMap() {
-      // Uses identical config as Discovery map
-      this.map = L.map('selection-map', MAP_CONFIG.options).setView(
-        [45.46, 9.19],
-        12
-      )
-      L.tileLayer(MAP_CONFIG.tileLayer).addTo(this.map)
-      this.map.setMaxBounds(MAP_CONFIG.maxBounds)
-
-      this.selectionLayer.addTo(this.map)
-      this.polyline.addTo(this.map)
-
-      this.map.on('click', (e) => {
-        const { lat, lng } = e.latlng
-        if (this.hasRoute) {
-          this.routePoints.push({ latitude: lat, longitude: lng })
-        } else {
-          this.location = { latitude: lat, longitude: lng }
+      this.$nextTick(() => {
+        if (this.$refs.pickerMap?.map) {
+          this.$refs.pickerMap.map.setView([48.85, 2.35], 5)
         }
       })
     },
 
     refreshMap() {
-      if (!this.map) return
-      this.selectionLayer.clearLayers()
-      const latLngs = []
+      const mapComp = this.$refs.pickerMap
+      if (!mapComp) return
 
       if (this.hasRoute) {
-        this.routePoints.forEach((p, index) => {
-          if (p.latitude && p.longitude) {
-            const ll = [p.latitude, p.longitude]
-            latLngs.push(ll)
-
-            // Uses the custom icon for the start point of the route
-            if (index === 0) {
-              L.marker(ll, {
-                icon: createCustomIcon('LineString', this.profile)
-              }).addTo(this.selectionLayer)
-            } else {
-              L.circleMarker(ll, { radius: 5, color: '#28a745' }).addTo(
-                this.selectionLayer
-              )
-            }
-          }
-        })
-        this.polyline.setLatLngs(latLngs).setStyle({ color: '#28a745' })
+        mapComp.drawPreview('LineString', this.routePoints, this.profile)
       } else if (this.location.latitude && this.location.longitude) {
-        const ll = [this.location.latitude, this.location.longitude]
-        // Uses the standalone point icon for the preview
-        L.marker(ll, { icon: createCustomIcon('Point') }).addTo(
-          this.selectionLayer
-        )
+        mapComp.drawPreview('Point', this.location)
+      }
+    },
+
+    handleMapClick(latlng) {
+      const { lat, lng } = latlng
+      if (this.hasRoute) {
+        // Find the first slot that was added manually but hasn't been set yet
+        const emptyIndex = this.routePoints.findIndex((p) => p.latitude === null)
+
+        if (emptyIndex !== -1) {
+          // Fill that specific manual slot
+          this.routePoints[emptyIndex] = { latitude: lat, longitude: lng }
+        } else {
+          // Otherwise, just append a new point as usual
+          this.routePoints.push({ latitude: lat, longitude: lng })
+        }
+      } else {
+        // Point mode: just update the single location
+        this.location = { latitude: lat, longitude: lng }
       }
     },
     resetForm() {
@@ -323,20 +303,25 @@ export default {
     },
     async getRoute() {
       try {
-        if (this.routePoints.length < 2) {
+        // Filter out any incomplete points before communicating with the API
+        const validPoints = this.routePoints.filter(
+          (p) => p.latitude !== null && p.longitude !== null
+        )
+
+        if (validPoints.length < 2) {
           return null
         }
 
-        // Remaps latitude and longitude to lat and lon to be compatible with backend
+        // Remaps latitude and longitude to lat and lon for backend compatibility
         const routePayload = {
-          points: this.routePoints.map((p) => ({
+          points: validPoints.map((p) => ({
             lat: p.latitude,
             lon: p.longitude
           })),
-          profile: this.profile
+          profile: this.profile || 'foot'
         }
 
-        // Gets route from backend and extracts only the coordinates from the response
+        // Gets route from backend
         const res = await sendRoute(routePayload)
         const coords = res?.data?.paths?.[0]?.points?.coordinates
 
