@@ -211,7 +211,7 @@ export default {
 
     async fetchInitialPosts() {
       try {
-        const res = await getPosts()
+        const res = await getPosts({ limit: 30 })
         this.normalizeAndSetPosts(res)
       } catch (err) {
         console.error('fetchInitialPosts error', err)
@@ -256,6 +256,8 @@ export default {
             : this.tagFilterOption?.value || this.tagFilterOption?.label
         if (tagValue) p.tags = tagValue
 
+        p.limit = 30 // Returns 30 posts
+
         let res = null
         if (p.sort === 'distance') {
           res = await getNearbyPosts(p)
@@ -271,6 +273,7 @@ export default {
     normalizeAndSetPosts(res) {
       const features = res?.data?.features || []
 
+      // Create a brand new array reference to ensure reactivity triggers
       this.posts = features.map((f) => ({
         ...f.properties,
         location: {
@@ -279,18 +282,29 @@ export default {
           profile: f.geometry.profile
         }
       }))
+
+      // Debug: confirm data reached Discovery
+      console.log(`Loaded ${this.posts.length} posts.`)
     },
 
     openPost(post) {
       this.selectedPost = post
       this.showAddCommentModal = false
 
+      // Waits for the v-if="selectedPost" to render the new PostMap
       this.$nextTick(() => {
-        if (post.location.type === 'LineString') {
-          this.showRoute(post)
-        } else {
-          this.showPoint(post)
-        }
+        // Small delay to ensure Leaflet has finished its internal initMap setView
+        setTimeout(() => {
+          const detailMap = this.$refs.detailMap
+          if (!detailMap) return
+
+          if (post.location.type === 'LineString') {
+            detailMap.drawRoute(post.location, true) // true = fitBounds
+          } else {
+            const [lng, lat] = post.location.coordinates
+            detailMap.showPoint(lat, lng, true) // true = zoom in
+          }
+        }, 50)
       })
     },
 

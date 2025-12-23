@@ -30,21 +30,15 @@ export default {
   watch: {
     // Watch for the 'posts' prop to receive data.
     posts: {
-      handler(newPosts, oldPosts) {
-        if (!this.map || !this.showMarkers) return
-
-        // Only rebuild markers if the number of posts changed
-        // or if this is the first load.
-        // Toggling a Like shouldn't destroy and recreate every marker.
-        const newLen = newPosts ? newPosts.length : 0
-        const oldLen = oldPosts ? oldPosts.length : 0
-
-        if (newLen !== oldLen || oldLen === 0) {
+      handler(newPosts) {
+        // If map isn't ready yet, initMap() will handle the first draw.
+        // If map is ready, we update markers immediately.
+        if (this.map && this.showMarkers) {
           this.updateMarkers()
         }
       },
       immediate: true,
-      deep: false
+      deep: true
     },
 
     // Handle marker visibility changes on mode toggle
@@ -63,14 +57,15 @@ export default {
   },
 
   mounted() {
-    this.$nextTick(() => {
-      this.initMap()
-      this.initResizeObserver()
+    this.initMap()
+    this.initResizeObserver()
 
-      if (this.map) {
+    // Ensure the map container is correctly sized after DOM insertion
+    if (this.map) {
+      setTimeout(() => {
         this.map.invalidateSize()
-      }
-    })
+      }, 100)
+    }
   },
 
   beforeUnmount() {
@@ -99,6 +94,10 @@ export default {
       L.tileLayer(MAP_CONFIG.tileLayer).addTo(this.map)
       this.map.setMaxBounds(MAP_CONFIG.maxBounds)
       this.postLayers.addTo(this.map)
+
+      if (this.posts && this.posts.length > 0) {
+        this.updateMarkers()
+      }
     },
 
     initResizeObserver() {
@@ -149,13 +148,13 @@ export default {
     updateMarkers() {
       if (!this.map) return
 
-      // Full Marker Replacement: Remove the old layer group from the map entirely.
+      // Remove the old layer group from the map
       this.map.removeLayer(this.postLayers)
 
-      // Create a brand new, fresh layer group instance.
+      // Create a fresh layer group
       this.postLayers = L.layerGroup()
 
-      if (!this.showMarkers || !this.posts) {
+      if (!this.showMarkers || !this.posts || this.posts.length === 0) {
         this.postLayers.addTo(this.map)
         return
       }
@@ -163,30 +162,17 @@ export default {
       this.posts.forEach((post) => {
         try {
           let lng, lat
-
-          // Ensure location and coordinates exist
-          if (!post.location || !post.location.coordinates) {
-            console.log('Post: ', post)
-            return
-          }
+          if (!post.location || !post.location.coordinates) return
 
           if (post.location.type === 'LineString') {
-            // Ensure the nested array actually has a first point
             const firstPoint = post.location.coordinates[0]
-            if (!firstPoint) {
-              console.log('Post: ', post)
-              return
-            }
+            if (!firstPoint) return
             ;[lng, lat] = firstPoint
           } else {
             ;[lng, lat] = post.location.coordinates
           }
 
-          // Leaflet crashes on NaN or undefined
-          if (typeof lat !== 'number' || typeof lng !== 'number') {
-            console.log('Post: ', post)
-            return
-          }
+          if (typeof lat !== 'number' || typeof lng !== 'number') return
 
           const marker = L.marker([lat, lng], { icon: this.createIcon(post) })
 
@@ -204,9 +190,10 @@ export default {
         }
       })
 
-      // ALWAYS add the layer group back, even if empty or partially filled
       this.postLayers.addTo(this.map)
-      this.unfreezeMap()
+
+      // Force a map refresh to ensure visibility
+      this.map.invalidateSize()
     },
 
     freezeMap() {
@@ -252,7 +239,7 @@ export default {
           if (bounds.isValid()) {
             this.map.fitBounds(bounds, { padding: [40, 40], animate: true })
           }
-        }, 100)
+        }, 50)
       }
     },
 
@@ -267,7 +254,10 @@ export default {
         // Filter out any point that isn't a valid coordinate pair
         // This prevents crashes from manual "null" points
         const validPoints = points.filter(
-          (p) => p && typeof p.latitude === 'number' && typeof p.longitude === 'number'
+          (p) =>
+            p &&
+            typeof p.latitude === 'number' &&
+            typeof p.longitude === 'number'
         )
 
         if (validPoints.length === 0) return
@@ -276,7 +266,9 @@ export default {
 
         // Draw the connecting line only if we have at least 2 valid points
         if (latLngs.length >= 2) {
-          L.polyline(latLngs, { color: '#28a745', weight: 4 }).addTo(this.routeLayer)
+          L.polyline(latLngs, { color: '#28a745', weight: 4 }).addTo(
+            this.routeLayer
+          )
         }
 
         // Draw Start Pin at the first point
@@ -292,7 +284,11 @@ export default {
             fillOpacity: 1
           }).addTo(this.routeLayer)
         })
-      } else if (type === 'Point' && points && typeof points.latitude === 'number') {
+      } else if (
+        type === 'Point' &&
+        points &&
+        typeof points.latitude === 'number'
+      ) {
         // Draw standalone marker only if coordinates are valid
         L.marker([points.latitude, points.longitude], {
           icon: this.createIcon({ location: { type: 'Point' } })
@@ -300,7 +296,7 @@ export default {
       }
     },
 
-    showPoint(lat, lng, shouldZoom = false) {
+    showPoint(lat, lng, shouldZoom = true) {
       if (!this.map) return
       if (this.routeLayer) this.map.removeLayer(this.routeLayer)
 
@@ -310,7 +306,8 @@ export default {
       }).addTo(this.map)
 
       if (shouldZoom) {
-        this.map.setView([lat, lng], 14, { animate: true })
+        // Uses a high zoom (15) to ensure it focuses on the post
+        this.map.setView([lat, lng], 15, { animate: true })
       }
     }
   }

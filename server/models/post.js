@@ -12,6 +12,11 @@ const PostSchema = new Schema({
             enum: ['Point', 'LineString'],
             required: true
         },
+        profile: {
+            type: String,
+            enum: ['foot', 'bike'],
+            default: 'foot'
+        },
         coordinates: [] // Use an empty array to allow any coordinate depth
     },
     images: [{ type: String, required: false }],

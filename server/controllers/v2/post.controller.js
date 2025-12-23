@@ -6,8 +6,9 @@ const mongoose = require('mongoose');
 // Create a new post
 exports.createPost = async (req, res) => {
     try {
-        const { title, description, tags } = req.body;
+        const { title, description, tags} = req.body;
         let location = req.body.location;
+        console.log("Backend Location: ", location)
 
         if (!title) {
             return res.status(400).json({ message: "Title is required" });
@@ -56,6 +57,8 @@ exports.createPost = async (req, res) => {
                 return res.status(400).json({ message: "Invalid route format" });
             }
         }
+
+        console.log("Profile: ", location.profile)
 
 
         const post = new Post({ title, description, location, tags, images: imageUrls, made_by: req.user.id });
@@ -450,7 +453,8 @@ function makeGeojson(userId, posts, comments) {
                 type: "Feature",
                 geometry: {
                     type: post.location.type,
-                    coordinates: post.location.coordinates // already [lon, lat]
+                    coordinates: post.location.coordinates, // already [lon, lat]
+                    profile: post.location.profile
                 },
                 properties: {
                     id: post._id,
