@@ -18,7 +18,7 @@ export default {
     showMarkers: { type: Boolean, default: true },
     selectedPost: { type: Object, default: null }
   },
-  emits: ['node-click'],
+  emits: ['node-click', 'map-click'],
   data() {
     return {
       map: null,

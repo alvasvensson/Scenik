@@ -179,6 +179,21 @@ export default {
     async createPost() {
       if (this.isSubmitting) return
       this.isSubmitting = true
+      this.errorMessage = ''
+
+      // Check for title and desciption
+      if (!this.title?.trim()) {
+        this.errorMessage = 'Title is required.'
+        this.isSubmitting = false
+        return
+      }
+
+      if (!this.description?.trim()) {
+        this.errorMessage = 'Description is required.'
+        this.isSubmitting = false
+        return
+      }
+
       try {
         // sends request in form data format to handle file uploads
         const formData = new FormData()
@@ -186,12 +201,19 @@ export default {
         formData.append('description', this.description)
 
         if (this.hasRoute) {
+          // Check that user has selected atleast 2 points
+          if (!Array.isArray(this.routePoints) || this.routePoints.length < 2) {
+            this.errorMessage =
+              'Routes require at least two points. Please try again.'
+            this.isSubmitting = false
+            return
+          }
           // get and save route coordinates to be stored in post location
           const routeCoords = await this.getRoute()
 
           if (!routeCoords) {
             this.errorMessage =
-              'Invalid route format or out of website bounds. Please check your points.'
+              'Routes can only be added inside of Sweden. Please try again.'
             return
           }
           const routeLocation = {
