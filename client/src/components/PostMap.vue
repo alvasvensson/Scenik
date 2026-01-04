@@ -95,6 +95,8 @@ export default {
       this.map.setMaxBounds(MAP_CONFIG.maxBounds)
       this.postLayers.addTo(this.map)
 
+      this.routeLayer = L.featureGroup().addTo(this.map)
+
       if (this.posts && this.posts.length > 0) {
         this.updateMarkers()
       }
@@ -112,17 +114,11 @@ export default {
     },
 
     refresh() {
-      if (this.map) {
-        this.$nextTick(() => {
-          this.map.invalidateSize()
-          // If we have a route, make sure it's still in view
-          if (this.routeLayer) {
-            this.map.fitBounds(this.routeLayer.getBounds(), {
-              padding: [40, 40]
-            })
-          }
-        })
-      }
+      if (!this.map) return
+
+      this.$nextTick(() => {
+        this.map.invalidateSize()
+      })
     },
 
     handleDataReady() {
@@ -226,29 +222,33 @@ export default {
     },
 
     drawRoute(route, shouldFitBounds = true) {
-      if (!this.map) return
-      if (this.routeLayer) this.map.removeLayer(this.routeLayer)
+      if (!this.map || !this.routeLayer) return
 
-      this.routeLayer = L.geoJSON(route, {
+      this.routeLayer.clearLayers()
+
+      const geo = L.geoJSON(route, {
         style: { weight: 4, color: '#28a745' }
-      }).addTo(this.map)
+      })
+
+      this.routeLayer.addLayer(geo)
 
       if (shouldFitBounds) {
-        setTimeout(() => {
+        this.$nextTick(() => {
           const bounds = this.routeLayer.getBounds()
           if (bounds.isValid()) {
-            this.map.fitBounds(bounds, { padding: [40, 40], animate: true })
+            this.map.fitBounds(bounds, {
+              padding: [40, 40],
+              animate: true
+            })
           }
-        }, 50)
+        })
       }
     },
 
     drawPreview(type, points, profile = 'foot') {
       if (!this.map) return
 
-      // Clear existing preview layer
-      if (this.routeLayer) this.map.removeLayer(this.routeLayer)
-      this.routeLayer = L.layerGroup().addTo(this.map)
+      this.routeLayer.clearLayers()
 
       if (type === 'LineString' && Array.isArray(points)) {
         // Filter out any point that isn't a valid coordinate pair
@@ -298,12 +298,13 @@ export default {
 
     showPoint(lat, lng, shouldZoom = true) {
       if (!this.map) return
-      if (this.routeLayer) this.map.removeLayer(this.routeLayer)
+
+      this.routeLayer.clearLayers()
 
       // Creates a temporary marker for the selection preview
-      this.routeLayer = L.marker([lat, lng], {
+      L.marker([lat, lng], {
         icon: this.createIcon({ location: { type: 'Point' } })
-      }).addTo(this.map)
+      }).addTo(this.routeLayer)
 
       if (shouldZoom) {
         // Uses a high zoom (15) to ensure it focuses on the post
