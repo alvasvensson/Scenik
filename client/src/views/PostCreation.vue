@@ -45,16 +45,24 @@
             class="mb-3"
           />
 
-          <div class="form-check form-switch mb-3">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              id="routeCheck"
-              v-model="hasRoute"
-            />
-            <label class="form-check-label" for="routeCheck"
-              >This is a Route</label
+          <div class="btn-group mb-3 w-100" role="group">
+            <button
+              type="button"
+              class="btn"
+              :class="!hasRoute ? 'btn-primary' : 'btn-outline-primary'"
+              @click="hasRoute = false"
             >
+              Point
+            </button>
+
+            <button
+              type="button"
+              class="btn"
+              :class="hasRoute ? 'btn-primary' : 'btn-outline-primary'"
+              @click="hasRoute = true"
+            >
+              Route
+            </button>
           </div>
 
           <div v-if="hasRoute">
@@ -149,7 +157,7 @@ export default {
       isSubmitting: false,
       errorMessage: '',
       success: false,
-      profile: null
+      profile: 'foot'
     }
   },
   watch: {
