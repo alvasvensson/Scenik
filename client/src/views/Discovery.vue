@@ -13,33 +13,42 @@
     <div class="map-tint" :class="{ active: !isMapMode }"></div>
 
     <div class="content-layer position-relative">
-      <div class="controls-bar d-flex flex-wrap align-items-center gap-2 gap-lg-0 p-2">
+      <div
+        class="controls-bar d-flex flex-wrap align-items-center gap-2 gap-lg-0 p-2"
+      >
         <MapToggle v-model="isMapMode" class="toggle-fixed" />
 
         <div class="flex-grow-1"></div>
-
-        <div v-if="!isMapMode" class="filters-group d-flex flex-wrap">
-          <Multiselect
-            v-model="sortOption"
-            :options="sortOptions"
-            placeholder="Sort by"
-            label="label"
-            track-by="value"
-            :searchable="false"
-            class="flex-grow-0"
-          />
-
-          <Multiselect
-            v-model="tagFilterOption"
-            :options="
-              availableTags.map((t) => ({ label: t.name, value: t.id }))
-            "
-            placeholder= "Filter by tag"
-            label= "label"
-            track-by= "value"
-            class="flex-grow-0"
+        <div class="navigation-wrapper">
+          <div
+            v-if="!isMapMode"
+            class="filters-group d-flex align-items-center"
           >
-          </Multiselect>
+            <Multiselect
+              v-model="sortOption"
+              :options="sortOptions"
+              placeholder="Sort by"
+              label="label"
+              track-by="value"
+              :searchable="false"
+              class="flex-grow-0"
+            />
+
+            <Multiselect
+              v-model="tagFilterOption"
+              :options="
+                availableTags.map((t) => ({ label: t.name, value: t.id }))
+              "
+              placeholder="Filter by tag"
+              label="label"
+              track-by="value"
+              class="flex-grow-0"
+            >
+            </Multiselect>
+          </div>
+          <div>
+            <Navigation />
+          </div>
         </div>
       </div>
 
@@ -91,6 +100,7 @@ import PostCard from '../components/PostCard.vue'
 import PostDetailModal from '../components/PostDetailModal.vue'
 import MapToggle from '../components/MapToggle.vue'
 import PostMap from '../components/PostMap.vue'
+import Navigation from './Navigation.vue'
 
 export default {
   name: 'Discovery',
@@ -105,7 +115,8 @@ export default {
     PostCard,
     PostDetailModal,
     MapToggle,
-    PostMap
+    PostMap,
+    Navigation
   },
   data() {
     return {
@@ -445,6 +456,7 @@ export default {
 /* Filter Group Styling */
 .filters-group {
   display: flex;
+  flex-direction: row;
   gap: 15px;
   flex: 1;
   transition: opacity 0.3s, filter 0.3s;
@@ -479,7 +491,12 @@ export default {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-@media (max-width: 576px) {
+.navigation-wrapper {
+  display: flex;
+  align-items: space-between;
+  gap: 15px;
+}
 
+@media (max-width: 576px) {
 }
 </style>

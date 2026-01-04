@@ -67,6 +67,8 @@ function logout() {
 .menu-label {
   font-weight: bold;
   padding: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 8px;
 }
 
 .dropdown-menu {
