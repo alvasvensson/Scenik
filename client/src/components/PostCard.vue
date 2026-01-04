@@ -11,7 +11,10 @@
         />
       </div>
 
-      <p class="coordinates">
+      <p v-if="post.location.type === 'LineString'" class="coordinates">
+        {{ post.location.coordinates[0][0] }}, {{ post.location.coordinates[0][1] }}
+      </p>
+      <p v-else class="coordinates">
         {{ post.location.coordinates[0] }}, {{ post.location.coordinates[1] }}
       </p>
 

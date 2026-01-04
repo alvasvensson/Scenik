@@ -1,9 +1,12 @@
 <template>
-  <div class="modal-overlay" @click.self="close">
-    <div class="modal-container">
-      <div class="modal-gallery">
-        <h2>{{ post.title }}</h2>
-        <p class="user">@{{ post.made_by.username }}</p>
+  <div class="h-100 w-100">
+    <div class="d-flex flex-column p-3">
+      <div class="w-100 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h4 mb-0">{{ post.title }}</h2>
+          <button class="btn-close" @click="close"></button>
+        </div>
+        <p class="text-muted small">@{{ post.made_by.username }}</p>
 
         <div class="gallery-image" v-if="post.images && post.images.length">
           <div class="image-container">
@@ -25,7 +28,6 @@
           </button>
         </div>
 
-        <p class="coords">{{ post.location.coordinates }}</p>
         <p class="description">{{ post.description }}</p>
 
         <p class="tags">
@@ -38,7 +40,6 @@
       </div>
 
       <div class="modal-sidebar">
-        <button class="close-btn" @click="close">✕</button>
 
         <div class="sidebar-actions">
           <div class="action-item">
@@ -108,7 +109,7 @@ export default {
     userId: { type: String, default: null },
     isAdmin: { type: Boolean, default: false }
   },
-  emits: ['close', 'add-comment-click', 'like-click', 'delete-comment'],
+  emits: ['close', 'add-comment-click', 'like-click', 'delete-comment', 'show-route'],
   data() {
     return {
       galleryIndex: 0
@@ -150,31 +151,15 @@ export default {
     formatDate(dateStr) {
       if (!dateStr) return ''
       return new Date(dateStr).toLocaleString()
+    },
+    showRoute() {
+      this.$emit('show-route', this.post._id || this.post.id)
     }
   }
 }
 </script>
 
 <style scoped>
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  backdrop-filter: blur(2px);
-  z-index: 1000;
-}
-.modal-container {
-  background: white;
-  display: flex;
-  gap: 25px;
-  width: 900px;
-  height: 550px;
-  border-radius: 20px;
-  padding: 20px;
-}
 .modal-gallery {
   flex: 3;
   position: relative;
@@ -360,4 +345,18 @@ p {
 .delete-comment-icon:hover {
   color: #a82020;
 }
+
+/* On smaller screens like and comment icons are displayed horizontally */
+@media (max-width: 768px) {
+  .sidebar-actions {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .sidebar-actions .action-item {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
 </style>
