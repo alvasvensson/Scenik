@@ -3,8 +3,13 @@
     <div class="post-header">
       <h3>{{ post.title }}</h3>
       <p class="username">@{{ post.made_by.username }}</p>
-
-      <img :src="post.images && post.images.length ? post.images[0] : ''" alt="Post Image" class="images" />
+      <div v-if="post.images.length > 0" class="image-container">
+        <img
+          :src="post.images && post.images.length ? post.images[0] : ''"
+          alt="Post Image"
+          class="images"
+        />
+      </div>
 
       <p class="coordinates">
         {{ post.location.coordinates[0] }}, {{ post.location.coordinates[1] }}
@@ -35,7 +40,7 @@
       <div class="right-actions">
         <i
           class="pi pi-pencil action-item"
-          v-if="userId && post.made_by?._id === userId || isAdmin"
+          v-if="(userId && post.made_by?._id === userId) || isAdmin"
           @click.stop="$emit('edit-post', post)"
         >
         </i>
@@ -93,12 +98,23 @@ export default {
   color: #444;
   text-align: left;
 }
-.images {
+
+.image-container {
   width: 100%;
-  height: 150px;
-  background: #eee;
+  aspect-ratio: 4/3;
   border-radius: 10px;
+  overflow: hidden;
+  background: #eee;
   margin: 15px 0;
+  position: relative;
+}
+img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
 }
 .coordinates {
   font-family: 'Lato', sans-serif;
