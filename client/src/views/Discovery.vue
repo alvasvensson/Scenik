@@ -568,4 +568,23 @@ export default {
   height: 100%;
   width: 100%;
 }
+
+/* Change layout of post detail view if on small screen */
+@media (max-width: 768px) {
+  .d-flex.vw-100.vh-100 {
+    flex-direction: column;
+  }
+
+  .d-flex.vw-100.vh-100 > .flex-grow-1 {
+    flex-grow: 0;
+    height: 30vh !important;
+  }
+
+  .detail-column {
+    width: 100%;
+    height: auto;
+    overflow-y: auto;
+  }
+
+}
 </style>

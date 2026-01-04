@@ -326,4 +326,18 @@ p {
 .delete-comment-icon:hover {
   color: #a82020;
 }
+
+/* On smaller screens like and comment icons are displayed horizontally */
+@media (max-width: 768px) {
+  .sidebar-actions {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .sidebar-actions .action-item {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
 </style>
