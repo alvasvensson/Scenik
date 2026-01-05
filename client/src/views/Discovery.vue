@@ -583,6 +583,7 @@ export default {
   .detail-column {
     width: 100%;
     height: auto;
+    max-height: 60vh;
     overflow-y: auto;
   }
 
