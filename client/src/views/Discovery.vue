@@ -13,15 +13,17 @@
     <div class="map-tint" :class="{ active: !isMapMode }"></div>
 
     <div class="content-layer position-relative">
+          <div class="menu-wrapper">
+            <Navigation />
+          </div>
       <div
         class="controls-bar d-flex flex-wrap align-items-center gap-2 gap-lg-0 p-2"
       >
         <MapToggle v-model="isMapMode" class="toggle-fixed" />
 
         <div class="flex-grow-1"></div>
-        <div class="navigation-wrapper">
           <div
-            v-if="!isMapMode"
+            v-show="!isMapMode"
             class="filters-group d-flex align-items-center"
           >
             <Multiselect
@@ -46,10 +48,6 @@
             >
             </Multiselect>
           </div>
-          <div>
-            <Navigation />
-          </div>
-        </div>
       </div>
 
       <Transition name="fade-grid">
@@ -499,14 +497,22 @@ export default {
   overflow-y: auto; /* Allow scrolling for the grid */
   pointer-events: none; /* Let clicks fall through to the map */
 }
+.menu-wrapper {
+  pointer-events: auto; /* Re-enable clicks for navigation */
+  position: relative;
+  top: 0;
+  width: 100%;
+  z-index: 11;
+}
 
 /* 5. Controls Bar */
 .controls-bar {
   position: sticky;
   top: 20px;
   width: 90%;
+  min-height: 64px;
   max-width: 1600px;
-  margin: 20px auto;
+  margin: 0 auto;
   display: flex;
   gap: 20px;
   align-items: center;

@@ -55,7 +55,7 @@ function logout() {
   justify-content: flex-end;
   display: flex;
   align-items: center;
-  padding: 0 20px;
+  padding: 10px 20px 0 20px;
 }
 
 .menu-container {
@@ -67,8 +67,12 @@ function logout() {
 .menu-label {
   font-weight: bold;
   padding: 10px;
-  background: rgba(255, 255, 255, 0.6);
+  background: none;
   border-radius: 8px;
+}
+
+i.pi-bars {
+  font-size: 24px;
 }
 
 .dropdown-menu {
@@ -80,7 +84,7 @@ function logout() {
   border-radius: 8px;
   min-width: 150px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  z-index: 100;
+  z-index: 999;
 }
 .menu-container.open .dropdown-menu {
   display: block;
