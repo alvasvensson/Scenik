@@ -84,7 +84,7 @@ i.pi-bars {
   border-radius: 8px;
   min-width: 150px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  z-index: 999;
+  z-index: 2000;
 }
 .menu-container.open .dropdown-menu {
   display: block;

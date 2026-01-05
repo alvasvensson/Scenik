@@ -1,132 +1,135 @@
 <template>
-  <div class="container py-4">
-    <div
-      v-if="success"
-      class="alert alert-success text-center p-4 shadow-sm mb-4 mx-auto"
-      style="max-width: 500px"
-    >
-      <p>Post created successfully!</p>
-      <div class="d-flex gap-2">
-        <button @click="resetForm" class="btn btn-primary btn-sm w-100">
-          Create Another
-        </button>
-        <button
-          @click="goToDiscovery"
-          class="btn btn-outline-primary btn-sm w-100"
-        >
-          Go to Map
-        </button>
-      </div>
-    </div>
-
-    <div class="row g-4">
-      <div class="col-md-5">
-        <div class="card p-3 shadow-sm">
-          <input
-            v-model="title"
-            type="text"
-            class="form-control mb-3"
-            placeholder="Title"
-          />
-          <textarea
-            v-model="description"
-            class="form-control mb-3"
-            placeholder="Description"
-            style="height: 100px"
-          ></textarea>
-
-          <Multiselect
-            v-model="selectedTags"
-            :options="
-              availableTags.map((t) => ({ label: t.name, value: t.id }))
-            "
-            placeholder="Tags"
-            multiple
-            class="mb-3"
-          />
-
-          <div class="btn-group mb-3 w-100" role="group">
-            <button
-              type="button"
-              class="btn"
-              :class="!hasRoute ? 'btn-primary' : 'btn-outline-primary'"
-              @click="hasRoute = false"
-            >
-              Point
-            </button>
-
-            <button
-              type="button"
-              class="btn"
-              :class="hasRoute ? 'btn-primary' : 'btn-outline-primary'"
-              @click="hasRoute = true"
-            >
-              Route
-            </button>
-          </div>
-
-          <div v-if="hasRoute">
-            <Multiselect
-              v-model="profile"
-              :options="['foot', 'bike']"
-              placeholder="Transport"
-              class="mb-3"
-            />
-            <div
-              v-for="(point, index) in routePoints"
-              :key="index"
-              class="mb-2 p-2 border rounded position-relative bg-light"
-            >
-              <LocationPicker v-model="routePoints[index]" />
-              <button
-                class="btn btn-sm text-danger position-absolute top-0 end-0"
-                @click="removeRoutePoint(index)"
-              >
-                ×
-              </button>
-            </div>
-            <button
-              class="btn btn-sm btn-outline-primary w-100 mb-3"
-              @click="addRoutePoint"
-            >
-              + Add Point Manually
-            </button>
-          </div>
-
-          <div v-else class="mb-3">
-            <label class="small text-muted">Selected Location</label>
-            <LocationPicker v-model="location" />
-          </div>
-
-          <ImageUpload v-model="images" class="mb-3" />
-
-          <button
-            class="btn btn-primary w-100"
-            :disabled="isSubmitting"
-            @click="createPost"
-          >
-            {{ isSubmitting ? 'Publishing...' : 'Publish Post' }}
+  <div>
+    <Navigation />
+    <div class="container py-4">
+      <div
+        v-if="success"
+        class="alert alert-success text-center p-4 shadow-sm mb-4 mx-auto"
+        style="max-width: 500px"
+      >
+        <p>Post created successfully!</p>
+        <div class="d-flex gap-2">
+          <button @click="resetForm" class="btn btn-primary btn-sm w-100">
+            Create Another
           </button>
-          <p v-if="errorMessage" class="text-danger small mt-2">
-            {{ errorMessage }}
-          </p>
+          <button
+            @click="goToDiscovery"
+            class="btn btn-outline-primary btn-sm w-100"
+          >
+            Go to Map
+          </button>
         </div>
       </div>
 
-      <div class="col-md-7">
-        <div class="card p-2 shadow-sm sticky-top" style="top: 20px">
-          <p class="small text-muted mb-2 px-2">
-            <i class="pi pi-info-circle me-1"></i>
-            Click on the map to set
-            {{ hasRoute ? 'route points' : 'the location' }}
-          </p>
-          <div class="rounded border" style="height: 600px; width: 100%">
-            <PostMap
-              ref="pickerMap"
-              :posts="[]"
-              :show-markers="true"
-              @map-click="handleMapClick"
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="card p-3 shadow-sm">
+            <input
+              v-model="title"
+              type="text"
+              class="form-control mb-3"
+              placeholder="Title"
             />
+            <textarea
+              v-model="description"
+              class="form-control mb-3"
+              placeholder="Description"
+              style="height: 100px"
+            ></textarea>
+
+            <Multiselect
+              v-model="selectedTags"
+              :options="
+                availableTags.map((t) => ({ label: t.name, value: t.id }))
+              "
+              placeholder="Tags"
+              multiple
+              class="mb-3"
+            />
+
+            <div class="btn-group mb-3 w-100" role="group">
+              <button
+                type="button"
+                class="btn"
+                :class="!hasRoute ? 'btn-primary' : 'btn-outline-primary'"
+                @click="hasRoute = false"
+              >
+                Point
+              </button>
+
+              <button
+                type="button"
+                class="btn"
+                :class="hasRoute ? 'btn-primary' : 'btn-outline-primary'"
+                @click="hasRoute = true"
+              >
+                Route
+              </button>
+            </div>
+
+            <div v-if="hasRoute">
+              <Multiselect
+                v-model="profile"
+                :options="['foot', 'bike']"
+                placeholder="Transport"
+                class="mb-3"
+              />
+              <div
+                v-for="(point, index) in routePoints"
+                :key="index"
+                class="mb-2 p-2 border rounded position-relative bg-light"
+              >
+                <LocationPicker v-model="routePoints[index]" />
+                <button
+                  class="btn btn-sm text-danger position-absolute top-0 end-0"
+                  @click="removeRoutePoint(index)"
+                >
+                  ×
+                </button>
+              </div>
+              <button
+                class="btn btn-sm btn-outline-primary w-100 mb-3"
+                @click="addRoutePoint"
+              >
+                + Add Point Manually
+              </button>
+            </div>
+
+            <div v-else class="mb-3">
+              <label class="small text-muted">Selected Location</label>
+              <LocationPicker v-model="location" />
+            </div>
+
+            <ImageUpload v-model="images" class="mb-3" />
+
+            <button
+              class="btn btn-primary w-100"
+              :disabled="isSubmitting"
+              @click="createPost"
+            >
+              {{ isSubmitting ? 'Publishing...' : 'Publish Post' }}
+            </button>
+            <p v-if="errorMessage" class="text-danger small mt-2">
+              {{ errorMessage }}
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-7">
+          <div class="card p-2 shadow-sm sticky-top" style="top: 20px">
+            <p class="small text-muted mb-2 px-2">
+              <i class="pi pi-info-circle me-1"></i>
+              Click on the map to set
+              {{ hasRoute ? 'route points' : 'the location' }}
+            </p>
+            <div class="rounded border" style="height: 600px; width: 100%">
+              <PostMap
+                ref="pickerMap"
+                :posts="[]"
+                :show-markers="true"
+                @map-click="handleMapClick"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -138,9 +141,10 @@
 import Multiselect from '@vueform/multiselect'
 import LocationPicker from '@/components/LocationPicker.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
+import Navigation from './Navigation.vue'
 import { sendPost, getAllTags, sendRoute } from '../Api'
 export default {
-  components: { Multiselect, LocationPicker, ImageUpload },
+  components: { Multiselect, LocationPicker, ImageUpload, Navigation },
   data() {
     return {
       availableTags: [],
@@ -292,7 +296,9 @@ export default {
       const { lat, lng } = latlng
       if (this.hasRoute) {
         // Find the first slot that was added manually but hasn't been set yet
-        const emptyIndex = this.routePoints.findIndex((p) => p.latitude === null)
+        const emptyIndex = this.routePoints.findIndex(
+          (p) => p.latitude === null
+        )
 
         if (emptyIndex !== -1) {
           // Fill that specific manual slot
