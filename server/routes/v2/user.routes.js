@@ -6,7 +6,8 @@ const {
   authenticateUser,
   getUserById,
   logOutUser,
-  deleteUser
+  deleteUser,
+  getUserByUsername
 } = require('../../controllers/v2/user.controller');
 const { requireAuth } = require('../../authentication/auth.middleware');
 
@@ -25,6 +26,7 @@ router.post('/logOut', logOutUser);
 router.use(requireAuth);
 
 // Get User 
+router.get('/@:username', getUserByUsername);
 router.get('/:userId', getUserById);
 
 // Update username (requires auth)

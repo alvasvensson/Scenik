@@ -123,7 +123,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import {
-  getUserById,
+  getUserByUsername,
   adminDeleteAllPosts,
   adminDeleteAllUsers,
   deleteUser,
@@ -187,15 +187,18 @@ async function searchUser() {
   foundUser.value = null
 
   try {
-    const user = await getUserById(searchQuery.value)
-    if (user && user.data) {
-      foundUser.value = user.data
+    const response = await getUserByUsername(searchQuery.value)
+    if (response.data) {
+      foundUser.value = response.data
     } else {
       searchError.value = 'User not found'
     }
   } catch (err) {
-    searchError.value = err.response?.data?.message || 'Error searching user'
-    console.error(err)
+    if (err.response && err.response.status === 404) {
+      searchError.value = 'User not found'
+    } else {
+      searchError.value = err.response?.data?.message || 'Error searching user'
+    }
   } finally {
     loading.value = false
   }
