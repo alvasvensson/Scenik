@@ -28,10 +28,6 @@
             </div>
 
             <div class="mb-3">
-              <LocationPicker v-model="location" />
-            </div>
-
-            <div class="mb-3">
               <Multiselect
                 v-model="selectedTags"
                 :options="
@@ -51,38 +47,6 @@
               v-model="newImages"
               :existing-images="existingImages"
               @update:existingImages="existingImages = $event"
-            />
-          </div>
-
-          <div class="mb-3">
-            <textarea
-              class="form-control"
-              style="height: 20vh"
-              v-model="description"
-              type="text"
-              name="description"
-              maxlength="300"
-              placeholder="Description"
-            ></textarea>
-          </div>
-
-          <div class="mb-3">
-            <LocationPicker v-model="location" />
-          </div>
-
-          <div class="mb-3">
-            <Multiselect
-              v-model="selectedTags"
-              :options="
-                availableTags.map((t) => ({
-                  label: t.name,
-                  value: t.id
-                }))
-              "
-              placeholder="Select tags"
-              multiple
-              :searchable="true"
-              :clearable="true"
             />
           </div>
 
@@ -111,13 +75,11 @@
 
 <script>
 import Multiselect from '@vueform/multiselect'
-import LocationPicker from '../components/LocationPicker.vue'
 import ImageUpload from '../components/ImageUpload.vue'
 import { getPostById, updatePost, getAllTags, deletePost } from '../Api'
 export default {
   components: {
     Multiselect,
-    LocationPicker,
     ImageUpload
   },
   data() {
@@ -127,10 +89,6 @@ export default {
       title: '',
       description: '',
       selectedTags: [],
-      location: {
-        longitude: '',
-        latitude: ''
-      },
       availableTags: [],
       existingImages: [], // for images already on the server
       newImages: [] // for images added during edit
@@ -160,16 +118,10 @@ export default {
         if (!feature) throw new Error('Post not found')
 
         const post = {
-          ...feature.properties,
-          location: {
-            type: feature.geometry.type,
-            coordinates: feature.geometry.coordinates
-          }
+          ...feature.properties
         }
         this.title = post.title
         this.description = post.description
-        this.location.longitude = post.location.coordinates[0]
-        this.location.latitude = post.location.coordinates[1]
         this.selectedTags = Array.isArray(post.tags) ? post.tags : []
         this.existingImages = Array.isArray(post.images) ? post.images : []
         this.isLoading = false
@@ -186,16 +138,6 @@ export default {
         formData.append('title', this.title)
         formData.append('description', this.description)
         formData.append('tags', JSON.stringify(this.selectedTags))
-        formData.append(
-          'location',
-          JSON.stringify({
-            type: 'Point',
-            coordinates: [
-              Number(this.location.longitude) || 0,
-              Number(this.location.latitude) || 0
-            ]
-          })
-        )
 
         // remaining existing images
         formData.append('existingImages', JSON.stringify(this.existingImages))

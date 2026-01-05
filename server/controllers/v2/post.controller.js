@@ -6,8 +6,9 @@ const mongoose = require('mongoose');
 // Create a new post
 exports.createPost = async (req, res) => {
     try {
-        const { title, description, tags } = req.body;
+        const { title, description, tags} = req.body;
         let location = req.body.location;
+        console.log("Backend Location: ", location)
 
         if (!title) {
             return res.status(400).json({ message: "Title is required" });
@@ -30,12 +31,12 @@ exports.createPost = async (req, res) => {
         if (!location) {
             return res.status(400).json({ message: "Location is required" });
         }
+        if (!location.type || !["Point", "LineString"].includes(location.type)) {
+            return res.status(400).json({ message: "Invalid location type" });
+        }
+
         if (
-            !location.coordinates ||
-            location.type !== "Point" ||
-            !Array.isArray(location.coordinates) ||
-            location.coordinates.length !== 2 ||
-            !location.coordinates.every(coord => typeof coord === "number")
+            !location.coordinates || !Array.isArray(location.coordinates)
         ) {
             return res.status(400).json({ message: "Invalid location format" });
         }
@@ -44,6 +45,21 @@ exports.createPost = async (req, res) => {
         if (req.files && req.files.length > 0) {
             imageUrls = await Promise.all(req.files.map(file => uploadToS3(file)));
         }
+
+        if (location.type === "Point") {
+            if (location.coordinates.length !== 2 || !location.coordinates.every(c => typeof c === "number")) {
+                return res.status(400).json({ message: "Invalid location format" });
+            }
+        } else if (location.type === "LineString") {
+            if (location.coordinates.length < 2 || !location.coordinates.every(
+                point => Array.isArray(point) && point.length === 2 && point.every(c => typeof c === "number")
+            )) {
+                return res.status(400).json({ message: "Invalid route format" });
+            }
+        }
+
+        console.log("Profile: ", location.profile)
+
 
         const post = new Post({ title, description, location, tags, images: imageUrls, made_by: req.user.id });
         await post.save();
@@ -148,7 +164,7 @@ exports.getPostById = async (req, res) => {
         const feature = {
             type: "Feature",
             geometry: {
-                type: "Point",
+                type: post.location.type,
                 coordinates: post.location.coordinates
             },
             properties: {
@@ -436,8 +452,9 @@ function makeGeojson(userId, posts, comments) {
             return {
                 type: "Feature",
                 geometry: {
-                    type: "Point",
-                    coordinates: post.location.coordinates // already [lon, lat]
+                    type: post.location.type,
+                    coordinates: post.location.coordinates, // already [lon, lat]
+                    profile: post.location.profile
                 },
                 properties: {
                     id: post._id,

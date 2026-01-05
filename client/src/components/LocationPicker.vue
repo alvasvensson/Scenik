@@ -1,19 +1,23 @@
 <template>
   <div class="location-picker">
-    <p>{{ label }}</p>
-
-    <div class="coords">
-      <input v-model="localLongitude" type="number" placeholder="Longitude" />
-      <input v-model="localLatitude" type="number" placeholder="Latitude" />
-
-      <button
-        class="btn btn-primary w-100 mb-3"
-        :disabled="isLoadingLocation"
-        @click="fetchLocation"
-      >
-        {{ isLoadingLocation ? 'Locating...' : 'Use current location' }}
-      </button>
+    <div class="coords d-flex gap-2 mb-2">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text">Lon</span>
+        <input v-model.number="localLongitude" type="number" step="any" class="form-control" placeholder="0.00" />
+      </div>
+      <div class="input-group input-group-sm">
+        <span class="input-group-text">Lat</span>
+        <input v-model.number="localLatitude" type="number" step="any" class="form-control" placeholder="0.00" />
+      </div>
     </div>
+    <button
+      class="btn btn-outline-secondary btn-sm w-100"
+      :disabled="isLoadingLocation"
+      @click="fetchLocation"
+    >
+      <i class="pi pi-map-marker me-1"></i>
+      {{ isLoadingLocation ? 'Locating...' : 'My Location' }}
+    </button>
   </div>
 </template>
 
@@ -26,10 +30,6 @@ export default {
       required: true
       // Expected shape:
       // { longitude: Number|String, latitude: Number|String }
-    },
-    label: {
-      type: String,
-      default: 'Location'
     }
   },
   emits: ['update:modelValue'],

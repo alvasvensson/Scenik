@@ -5,34 +5,40 @@
 <script>
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import {
+  MAP_CONFIG,
+  createCustomIcon,
+  setupResizeObserver
+} from '@/utils/mapHelpers'
 
 export default {
   name: 'PostMap',
   props: {
     posts: { type: Array, required: true },
-    showMarkers: { type: Boolean, default: true }
+    showMarkers: { type: Boolean, default: true },
+    selectedPost: { type: Object, default: null }
   },
-  emits: ['node-click'],
+  emits: ['node-click', 'map-click'],
   data() {
     return {
       map: null,
       postLayers: L.layerGroup(),
-      resizeObserver: null
+      resizeObserver: null,
+      routeLayer: null
     }
   },
   watch: {
     // Watch for the 'posts' prop to receive data.
     posts: {
       handler(newPosts) {
-        // Run the initial marker drawing when the array is non-empty.
-        if (newPosts && newPosts.length > 0) {
-          this.handleDataReady()
-
-          // Stop watching after the first successful draw to prevent unnecessary executions
-          this.$watch('posts', () => {}, { deep: false })
+        // If map isn't ready yet, initMap() will handle the first draw.
+        // If map is ready, we update markers immediately.
+        if (this.map && this.showMarkers) {
+          this.updateMarkers()
         }
       },
-      immediate: true // Run handler immediately upon component creation
+      immediate: true,
+      deep: true
     },
 
     // Handle marker visibility changes on mode toggle
@@ -51,14 +57,15 @@ export default {
   },
 
   mounted() {
-    this.$nextTick(() => {
-      this.initMap()
-      this.initResizeObserver()
+    this.initMap()
+    this.initResizeObserver()
 
-      if (this.map) {
+    // Ensure the map container is correctly sized after DOM insertion
+    if (this.map) {
+      setTimeout(() => {
         this.map.invalidateSize()
-      }
-    })
+      }, 100)
+    }
   },
 
   beforeUnmount() {
@@ -74,40 +81,44 @@ export default {
   methods: {
     initMap() {
       if (this.map) return
-      const southWest = L.latLng(-70, -170)
-      const northEast = L.latLng(84, 164)
-      const maxBoundsValue = L.latLngBounds(southWest, northEast)
 
-      this.map = L.map(this.$refs.mapContainer, {
-        maxBounds: maxBoundsValue,
-        maxBoundsViscosity: 1,
-        worldCopyJump: true,
-        zoomControl: false,
-        attributionControl: false,
-        minZoom: 3
-      }).setView([48.85, 2.35], 5)
+      this.map = L.map(this.$refs.mapContainer, MAP_CONFIG.options).setView(
+        [48.85, 2.35],
+        5
+      )
 
-      L.tileLayer(
-        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        {
-          maxZoom: 19
-        }
-      ).addTo(this.map)
+      this.map.on('click', (e) => {
+        this.$emit('map-click', e.latlng) // Send the coordinates up to the parent
+      })
 
+      L.tileLayer(MAP_CONFIG.tileLayer).addTo(this.map)
+      this.map.setMaxBounds(MAP_CONFIG.maxBounds)
       this.postLayers.addTo(this.map)
 
-      this.map.on('zoomend', () => {
-        this.map.invalidateSize({ pan: false })
-      })
+      this.routeLayer = L.featureGroup().addTo(this.map)
+
+      if (this.posts && this.posts.length > 0) {
+        this.updateMarkers()
+      }
     },
 
     initResizeObserver() {
-      this.resizeObserver = new ResizeObserver(() => {
-        if (this.map) {
-          this.map.invalidateSize()
-        }
+      this.resizeObserver = setupResizeObserver(
+        this.map,
+        this.$refs.mapContainer
+      )
+    },
+
+    createIcon(post) {
+      return createCustomIcon(post)
+    },
+
+    refresh() {
+      if (!this.map) return
+
+      this.$nextTick(() => {
+        this.map.invalidateSize()
       })
-      this.resizeObserver.observe(this.$refs.mapContainer)
     },
 
     handleDataReady() {
@@ -133,38 +144,52 @@ export default {
     updateMarkers() {
       if (!this.map) return
 
-      // Full Marker Replacement: Remove the old layer group from the map entirely.
+      // Remove the old layer group from the map
       this.map.removeLayer(this.postLayers)
 
-      // Create a brand new, fresh layer group instance.
+      // Create a fresh layer group
       this.postLayers = L.layerGroup()
 
-      if (!this.showMarkers) {
+      if (!this.showMarkers || !this.posts || this.posts.length === 0) {
         this.postLayers.addTo(this.map)
         return
       }
 
       this.posts.forEach((post) => {
-        const [lng, lat] = post.location.coordinates
+        try {
+          let lng, lat
+          if (!post.location || !post.location.coordinates) return
 
-        const marker = L.marker([lat, lng])
-        const tooltipContainer = document.createElement('div')
-        tooltipContainer.className = 'map-tooltip'
-        const title = document.createElement('strong')
-        title.innerText = post.title
-        tooltipContainer.appendChild(title)
-        marker.bindTooltip(tooltipContainer)
+          if (post.location.type === 'LineString') {
+            const firstPoint = post.location.coordinates[0]
+            if (!firstPoint) return
+            ;[lng, lat] = firstPoint
+          } else {
+            ;[lng, lat] = post.location.coordinates
+          }
 
-        marker.on('click', () => this.$emit('node-click', post))
+          if (typeof lat !== 'number' || typeof lng !== 'number') return
 
-        this.postLayers.addLayer(marker)
+          const marker = L.marker([lat, lng], { icon: this.createIcon(post) })
+
+          const tooltipContainer = document.createElement('div')
+          tooltipContainer.className = 'map-tooltip'
+          const title = document.createElement('strong')
+          title.innerText = post.title || 'Untitled'
+          tooltipContainer.appendChild(title)
+          marker.bindTooltip(tooltipContainer)
+
+          marker.on('click', () => this.$emit('node-click', post))
+          this.postLayers.addLayer(marker)
+        } catch (err) {
+          console.warn('Skipping marker for post:', post.id, err)
+        }
       })
 
-      // Add the fully rebuilt layer group back to the map.
       this.postLayers.addTo(this.map)
 
-      // Final sync (safe after rebuilding)
-      this.unfreezeMap()
+      // Force a map refresh to ensure visibility
+      this.map.invalidateSize()
     },
 
     freezeMap() {
@@ -181,21 +206,110 @@ export default {
     unfreezeMap() {
       if (!this.map) return
 
-      const currentCenter = this.map.getCenter()
-      const currentZoom = this.map.getZoom()
+      // Re-enable interactions
+      const map = this.map
+      map.dragging.enable()
+      map.touchZoom.enable()
+      map.doubleClickZoom.enable()
+      map.scrollWheelZoom.enable()
+      map.boxZoom.enable()
+      map.keyboard.enable()
+      if (map.tap) map.tap.enable()
 
-      this.map.dragging.enable()
-      this.map.touchZoom.enable()
-      this.map.doubleClickZoom.enable()
-      this.map.scrollWheelZoom.enable()
-      this.map.boxZoom.enable()
-      this.map.keyboard.enable()
-      if (this.map.tap) this.map.tap.enable()
+      setTimeout(() => {
+        map.invalidateSize({ animate: false })
+      }, 100)
+    },
 
-      this.map.invalidateSize()
+    drawRoute(route, shouldFitBounds = true) {
+      if (!this.map || !this.routeLayer) return
 
-      // Force re-projection to fix marker drift
-      this.map.setView(currentCenter, currentZoom, { animate: false })
+      this.routeLayer.clearLayers()
+
+      const geo = L.geoJSON(route, {
+        style: { weight: 4, color: '#28a745' }
+      })
+
+      this.routeLayer.addLayer(geo)
+
+      if (shouldFitBounds) {
+        this.$nextTick(() => {
+          const bounds = this.routeLayer.getBounds()
+          if (bounds.isValid()) {
+            this.map.fitBounds(bounds, {
+              padding: [40, 40],
+              animate: true
+            })
+          }
+        })
+      }
+    },
+
+    drawPreview(type, points, profile = 'foot') {
+      if (!this.map) return
+
+      this.routeLayer.clearLayers()
+
+      if (type === 'LineString' && Array.isArray(points)) {
+        // Filter out any point that isn't a valid coordinate pair
+        // This prevents crashes from manual "null" points
+        const validPoints = points.filter(
+          (p) =>
+            p &&
+            typeof p.latitude === 'number' &&
+            typeof p.longitude === 'number'
+        )
+
+        if (validPoints.length === 0) return
+
+        const latLngs = validPoints.map((p) => [p.latitude, p.longitude])
+
+        // Draw the connecting line only if we have at least 2 valid points
+        if (latLngs.length >= 2) {
+          L.polyline(latLngs, { color: '#28a745', weight: 4 }).addTo(
+            this.routeLayer
+          )
+        }
+
+        // Draw Start Pin at the first point
+        L.marker(latLngs[0], {
+          icon: this.createIcon({ location: { type: 'LineString', profile } })
+        }).addTo(this.routeLayer)
+
+        // Draw dots for subsequent points
+        latLngs.slice(1).forEach((ll) => {
+          L.circleMarker(ll, {
+            radius: 5,
+            color: '#28a745',
+            fillOpacity: 1
+          }).addTo(this.routeLayer)
+        })
+      } else if (
+        type === 'Point' &&
+        points &&
+        typeof points.latitude === 'number'
+      ) {
+        // Draw standalone marker only if coordinates are valid
+        L.marker([points.latitude, points.longitude], {
+          icon: this.createIcon({ location: { type: 'Point' } })
+        }).addTo(this.routeLayer)
+      }
+    },
+
+    showPoint(lat, lng, shouldZoom = true) {
+      if (!this.map) return
+
+      this.routeLayer.clearLayers()
+
+      // Creates a temporary marker for the selection preview
+      L.marker([lat, lng], {
+        icon: this.createIcon({ location: { type: 'Point' } })
+      }).addTo(this.routeLayer)
+
+      if (shouldZoom) {
+        // Uses a high zoom (15) to ensure it focuses on the post
+        this.map.setView([lat, lng], 15, { animate: true })
+      }
     }
   }
 }
@@ -205,5 +319,48 @@ export default {
 #map-container {
   height: 100%;
   width: 100%;
+}
+</style>
+
+<style>
+.custom-div-icon {
+  background: none !important;
+  border: none !important;
+}
+
+.point-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.point-pin i {
+  font-size: 36px;
+  color: white;
+  text-shadow: -1.5px -1.5px 0 #28a745, 1.5px -1.5px 0 #28a745,
+    -1.5px 1.5px 0 #28a745, 1.5px 1.5px 0 #28a745,
+    0px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.route-pin {
+  background: white;
+  border: 2px solid #28a745;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.route-pin i {
+  transform: rotate(45deg); /* Flips icon back upright */
+  font-size: 18px;
+  color: #28a745;
+  display: flex;
 }
 </style>

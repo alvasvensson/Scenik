@@ -68,17 +68,33 @@
       </Transition>
     </div>
 
-    <PostDetailModal
+    <div
       v-if="selectedPost"
-      :post="selectedPost"
-      :available-tags="availableTags"
-      :user-id="userId"
-      :is-admin="isAdmin"
-      @close="closePost"
-      @add-comment-click="onAddCommentClick"
-      @like-click="handleLikePost"
-      @delete-comment="handleDeleteComment"
-    />
+      class="d-flex vw-100 vh-100 bg-white position-fixed top-0 start-0"
+      style="z-index: 1050"
+    >
+      <div class="flex-grow-1 h-100 position-relative">
+        <PostMap
+          ref="detailMap"
+          :posts="[selectedPost]"
+          :show-markers="true"
+          @node-click="openPost"
+        />
+      </div>
+
+      <div class="detail-column">
+        <PostDetailModal
+          :post="selectedPost"
+          :available-tags="availableTags"
+          :user-id="userId"
+          :is-admin="isAdmin"
+          @close="closePost"
+          @add-comment-click="onAddCommentClick"
+          @like-click="handleLikePost"
+          @delete-comment="handleDeleteComment"
+        />
+      </div>
+    </div>
 
     <AddCommentModal v-model="showAddCommentModal" @submit="handleAddComment" />
   </div>
@@ -168,24 +184,21 @@ export default {
     },
 
     selectedPost(newVal) {
-      // Only synchronize if we are actually in Map Mode
-      if (!this.isMapMode || !this.$refs.postMap) {
-        return
-      }
+      if (!this.$refs.postMap) return
 
-      // When newVal is null, the modal has closed, and the layout has stabilized.
-      if (!newVal) {
-        this.$nextTick(() => {
-          // 1. Redraw markers with the latest data (from the 'like' action)
-          this.$refs.postMap.updateMarkers()
-
-          // 2. Force map projection synchronization immediately afterward
-          this.$refs.postMap.unfreezeMap()
-        })
+      if (newVal) {
+        // Freeze the background map.
+        // Stop it from doing any work while the user is in the detail view.
+        this.$refs.postMap.freezeMap()
       } else {
-        // The modal just opened, causing a layout shift. Synchronize the map size immediately.
+        // On closing modal: Wait for DOM to settle, then wake up the background.
         this.$nextTick(() => {
-          this.$refs.postMap.unfreezeMap()
+          setTimeout(() => {
+            if (this.$refs.postMap) {
+              this.$refs.postMap.unfreezeMap()
+              this.$refs.postMap.updateMarkers() // Refresh markers once on exit
+            }
+          }, 300) // 300ms allows the modal transition to finish
         })
       }
     }
@@ -207,7 +220,7 @@ export default {
 
     async fetchInitialPosts() {
       try {
-        const res = await getPosts()
+        const res = await getPosts({ limit: 30 })
         this.normalizeAndSetPosts(res)
       } catch (err) {
         console.error('fetchInitialPosts error', err)
@@ -252,6 +265,8 @@ export default {
             : this.tagFilterOption?.value || this.tagFilterOption?.label
         if (tagValue) p.tags = tagValue
 
+        p.limit = 30 // Returns 30 posts
+
         let res = null
         if (p.sort === 'distance') {
           res = await getNearbyPosts(p)
@@ -267,18 +282,39 @@ export default {
     normalizeAndSetPosts(res) {
       const features = res?.data?.features || []
 
+      // Create a brand new array reference to ensure reactivity triggers
       this.posts = features.map((f) => ({
         ...f.properties,
         location: {
           type: f.geometry.type,
-          coordinates: f.geometry.coordinates
+          coordinates: f.geometry.coordinates,
+          profile: f.geometry.profile
         }
       }))
+
+      // Debug: confirm data reached Discovery
+      console.log(`Loaded ${this.posts.length} posts.`)
     },
 
     openPost(post) {
       this.selectedPost = post
       this.showAddCommentModal = false
+
+      // Waits for the v-if="selectedPost" to render the new PostMap
+      this.$nextTick(() => {
+        // Small delay to ensure Leaflet has finished its internal initMap setView
+        setTimeout(() => {
+          const detailMap = this.$refs.detailMap
+          if (!detailMap) return
+
+          if (post.location.type === 'LineString') {
+            detailMap.drawRoute(post.location, true) // true = fitBounds
+          } else {
+            const [lng, lat] = post.location.coordinates
+            detailMap.showPoint(lat, lng, true) // true = zoom in
+          }
+        }, 50)
+      })
     },
 
     closePost() {
@@ -353,14 +389,25 @@ export default {
           }
         }
 
-        const selectedId = String(postId)
         const idx = this.posts.findIndex(
-          (p) => String(p.id ?? p._id) === selectedId
+          (p) => String(p.id ?? p._id) === String(postId)
         )
 
         if (idx !== -1) {
+          // This update will trigger watchers.
           this.posts[idx] = fetchedPost
           this.selectedPost = this.posts[idx]
+
+          this.$nextTick(() => {
+            // Use optional chaining for safety
+            const detailMap = this.$refs.detailMap
+            if (detailMap) {
+              detailMap.refresh()
+              if (this.selectedPost.location.type === 'LineString') {
+                detailMap.drawRoute(this.selectedPost.location)
+              }
+            }
+          })
         }
       } catch (err) {
         console.error('Failed to refresh post data', err)
@@ -385,6 +432,20 @@ export default {
         this.locationErrorMessage =
           'Geolocation is not supported by your browser.'
       }
+    },
+    async showRoute(post) {
+      this.$nextTick(() => {
+        this.$refs.detailMap.drawRoute(post.location)
+      })
+    },
+    showPoint(post) {
+      this.$nextTick(() => {
+        const map = this.$refs.detailMap
+        if (!map) return
+
+        const [lng, lat] = post.location.coordinates
+        map.showPoint(lat, lng)
+      })
     }
   }
 }
@@ -491,12 +552,7 @@ export default {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.navigation-wrapper {
-  display: flex;
-  align-items: space-between;
-  gap: 15px;
-}
-
 @media (max-width: 576px) {
+
 }
 </style>
