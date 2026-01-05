@@ -44,12 +44,13 @@
 
           <Multiselect
             v-model="selectedTags"
-            :options="
-              availableTags.map((t) => ({ label: t.name, value: t.id }))
-            "
-            placeholder="Tags"
-            multiple
-            class="mb-3"
+            :key="tagStore.availableTags.length"
+            :options="tagStore.availableTags"
+            value-prop="value"
+            label="label"
+            placeholder="Select tags"
+            mode="tags"
+            :searchable="true"
           />
 
           <div class="btn-group mb-3 w-100" role="group">
@@ -142,15 +143,16 @@
 </template>
 
 <script>
+import { tagStore } from '@/store/tagStore'
 import Multiselect from '@vueform/multiselect'
 import LocationPicker from '@/components/LocationPicker.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
-import { sendPost, getAllTags, sendRoute } from '../Api'
+import { sendPost, sendRoute } from '../Api'
 export default {
   components: { Multiselect, LocationPicker, ImageUpload },
   data() {
     return {
-      availableTags: [],
+      tagStore,
       selectedTags: [],
       title: '',
       description: '',
@@ -187,7 +189,7 @@ export default {
     }
   },
   async mounted() {
-    await this.fetchTags()
+    await this.tagStore.fetchTags()
     this.initPickerMap()
   },
   methods: {
@@ -331,14 +333,6 @@ export default {
     },
     removeRoutePoint(index) {
       this.routePoints.splice(index, 1)
-    },
-    async fetchTags() {
-      try {
-        const res = await getAllTags()
-        this.availableTags = res.data._embedded?.tags ?? []
-      } catch (err) {
-        console.error('fetchTags error', err)
-      }
     },
     async getRoute() {
       try {

@@ -33,15 +33,12 @@
 
           <Multiselect
             v-model="tagFilterOption"
-            :options="
-              availableTags.map((t) => ({ label: t.name, value: t.id }))
-            "
-            placeholder="Filter by tag"
+            :options="tagStore.availableTags"
+            value-prop="value"
             label="label"
-            track-by="value"
+            placeholder="Filter by tag"
             class="flex-grow-0"
-          >
-          </Multiselect>
+          />
         </div>
       </div>
 
@@ -51,7 +48,7 @@
             v-for="post in posts"
             :key="post.id"
             :post="post"
-            :available-tags="availableTags"
+            :available-tags="tagStore.availableTags"
             :user-id="userId"
             :is-Admin="isAdmin"
             @click="openPost(post)"
@@ -78,7 +75,7 @@
       <div class="detail-column">
         <PostDetailModal
           :post="selectedPost"
-          :available-tags="availableTags"
+          :available-tags="tagStore.availableTags"
           :user-id="userId"
           :is-admin="isAdmin"
           @close="closePost"
@@ -97,7 +94,6 @@
 import Multiselect from '@vueform/multiselect'
 import {
   getPosts,
-  getAllTags,
   getNearbyPosts,
   addComment,
   getPostById,
@@ -109,6 +105,7 @@ import PostCard from '../components/PostCard.vue'
 import PostDetailModal from '../components/PostDetailModal.vue'
 import MapToggle from '../components/MapToggle.vue'
 import PostMap from '../components/PostMap.vue'
+import { tagStore } from '@/store/tagStore'
 
 export default {
   name: 'Discovery',
@@ -136,7 +133,7 @@ export default {
         { label: 'Closest', value: 'distance' },
         { label: 'Newest', value: 'newest' }
       ],
-      availableTags: [],
+      tagStore,
       userLongitude: null,
       userLatitude: null,
       locationErrorMessage: null,
@@ -150,7 +147,8 @@ export default {
   },
 
   async mounted() {
-    await this.fetchTags()
+    await tagStore.fetchTags()
+    console.log(this.tagStore.availableTags)
     await this.fetchInitialPosts()
     this.getGeoLocation()
   },
@@ -196,19 +194,6 @@ export default {
   },
 
   methods: {
-    async fetchTags() {
-      try {
-        const res = await getAllTags()
-        const tags = res.data._embedded?.tags || res.data || []
-
-        this.availableTags = tags.map((tag) => ({
-          ...tag
-        }))
-      } catch (err) {
-        console.error('fetchTags error', err)
-      }
-    },
-
     async fetchInitialPosts() {
       try {
         const res = await getPosts({ limit: 30 })
@@ -585,6 +570,5 @@ export default {
     height: auto;
     overflow-y: auto;
   }
-
 }
 </style>

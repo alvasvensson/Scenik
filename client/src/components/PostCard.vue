@@ -12,7 +12,8 @@
       </div>
 
       <p v-if="post.location.type === 'LineString'" class="coordinates">
-        {{ post.location.coordinates[0][0] }}, {{ post.location.coordinates[0][1] }}
+        {{ post.location.coordinates[0][0] }},
+        {{ post.location.coordinates[0][1] }}
       </p>
       <p v-else class="coordinates">
         {{ post.location.coordinates[0] }}, {{ post.location.coordinates[1] }}
@@ -68,8 +69,10 @@ export default {
   },
   methods: {
     getTagName(id) {
-      const tag = this.availableTags.find((t) => t.id === id)
-      return tag ? tag.name : id
+      if (!id) return ''
+      const searchId = String(id)
+      const tag = this.availableTags.find((t) => String(t.value) === searchId)
+      return tag ? tag.label : 'loading...'
     }
   }
 }

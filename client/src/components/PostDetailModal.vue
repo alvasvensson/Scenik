@@ -40,7 +40,6 @@
       </div>
 
       <div class="modal-sidebar">
-
         <div class="sidebar-actions">
           <div class="action-item">
             <i
@@ -109,7 +108,13 @@ export default {
     userId: { type: String, default: null },
     isAdmin: { type: Boolean, default: false }
   },
-  emits: ['close', 'add-comment-click', 'like-click', 'delete-comment', 'show-route'],
+  emits: [
+    'close',
+    'add-comment-click',
+    'like-click',
+    'delete-comment',
+    'show-route'
+  ],
   data() {
     return {
       galleryIndex: 0
@@ -141,12 +146,14 @@ export default {
         this.post.images.length
     },
     getTagName(id) {
-      const tag = this.availableTags.find((t) => t.id === id)
-      return tag ? tag.name : id
+      if (!id) return ''
+      const searchId = String(id)
+      const tag = this.availableTags.find((t) => String(t.value) === searchId)
+      return tag ? tag.label : 'loading...'
     },
     getTagLink(id) {
-      const tag = this.availableTags.find((t) => t.id === id)
-      return tag ? tag.link : id
+      const tag = this.availableTags.find((t) => t.value === id)
+      return tag ? tag.value : id
     },
     formatDate(dateStr) {
       if (!dateStr) return ''
@@ -203,13 +210,13 @@ p {
 }
 @media (max-width: 650px) {
   .image-container {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: #eee;
-  position: relative;
-  border-radius: 12px;
-}
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #eee;
+    position: relative;
+    border-radius: 12px;
+  }
 }
 .arrow {
   position: absolute;
@@ -358,5 +365,4 @@ p {
     flex-direction: column;
   }
 }
-
 </style>
