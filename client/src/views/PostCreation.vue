@@ -216,14 +216,18 @@ export default {
             this.isSubmitting = false
             return
           }
-          // get and save route coordinates to be stored in post location
-          const routeCoords = await this.getRoute()
 
-          if (!routeCoords) {
+          const routeInSweden = this.routePoints.every(this.checkPointInSweden)
+
+          if (!routeInSweden) {
             this.errorMessage =
               'Routes can only be added inside of Sweden. Please try again.'
             return
           }
+
+          // get and save route coordinates to be stored in post location
+          const routeCoords = await this.getRoute()
+
           const routeLocation = {
             type: 'LineString',
             coordinates: routeCoords,
@@ -268,7 +272,23 @@ export default {
         this.isSubmitting = false
       }
     },
+    checkPointInSweden(point) {
+      const SWEDEN_BOUNDS = {
+        minLat: 55.0,
+        maxLat: 69.1,
+        minLng: 10.5,
+        maxLng: 24.2
+      }
 
+      const { lat, lng } = point
+
+      return (
+        lat >= SWEDEN_BOUNDS.minLat &&
+        lat <= SWEDEN_BOUNDS.maxLat &&
+        lng >= SWEDEN_BOUNDS.minLng &&
+        lng <= SWEDEN_BOUNDS.maxLng
+      )
+    },
     initPickerMap() {
       this.$nextTick(() => {
         if (this.$refs.pickerMap?.map) {
