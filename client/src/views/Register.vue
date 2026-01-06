@@ -1,37 +1,55 @@
 <template>
+  <div class="register-page">
+    <Navigation />
     <div class="container py-4">
-        <h1 class="text-center mb-4">SCENIK</h1>
+      <h1 class="text-center mb-4">SCENIK</h1>
 
-        <div class="row justify-content-center">
-          <div class="col-12 col-md-6 col-lg-4">
-            <div class="card p-4 shadow-sm">
-                <h2 class="text-center mb-4">REGISTER</h2>
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card p-4 shadow-sm">
+            <h2 class="text-center mb-4">REGISTER</h2>
 
-                <label class="form-label">Username</label>
-                <input v-model="username" type="text" class="form-control mb-3"/>
+            <label class="form-label">Username</label>
+            <input v-model="username" type="text" class="form-control mb-3" />
 
-                <label class="form-label">Display Name</label>
-                <input v-model="display_name" type="text" class="form-control mb-3"/>
+            <label class="form-label">Display Name</label>
+            <input
+              v-model="display_name"
+              type="text"
+              class="form-control mb-3"
+            />
 
-                <label class="form-label">Password</label>
-                <input v-model="password" type="password" placeholder="Enter password" class="form-control mb-3"/>
+            <label class="form-label">Password</label>
+            <input
+              v-model="password"
+              type="password"
+              placeholder="Enter password"
+              class="form-control mb-3"
+            />
 
-                <button @click="createUser" class="btn btn-primary w-100 mb-3">REGISTER</button>
-                <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-                <p class="text-center">Have an account? <a href="/login">Login here</a></p>
-            </div>
+            <button @click="createUser" class="btn btn-primary w-100 mb-3">
+              REGISTER
+            </button>
+            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+            <p class="text-center">
+              Have an account? <a href="/login">Login here</a>
+            </p>
           </div>
         </div>
+      </div>
     </div>
+  </div>
 </template>
 
 <script>
-import {
-  createAccount
-} from '../Api'
+import { createAccount } from '../Api'
+import Navigation from './Navigation.vue'
 
 export default {
   name: 'users',
+  components: {
+    Navigation
+  },
   data() {
     return {
       username: '',

@@ -1,72 +1,75 @@
 <template>
-  <div class="container py-4">
-    <div v-if="isLoading" class="loading">Loading...</div>
-    <div v-else>
-      <div class="row justify-content-center">
-        <div class="col-12 col-md-8 col-lg-6">
-          <div class="card p-4 shadow-sm">
-            <div class="mb-3">
-              <input
-                v-model="title"
-                type="text"
-                name="title"
-                placeholder="Title"
-                class="form-control"
+  <div>
+    <Navigation />
+    <div class="container py-4">
+      <div v-if="isLoading" class="loading">Loading...</div>
+      <div v-else>
+        <div class="row justify-content-center">
+          <div class="col-12 col-md-8 col-lg-6">
+            <div class="card p-4 shadow-sm">
+              <div class="mb-3">
+                <input
+                  v-model="title"
+                  type="text"
+                  name="title"
+                  placeholder="Title"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="mb-3">
+                <textarea
+                  class="form-control"
+                  style="height: 20vh"
+                  v-model="description"
+                  type="text"
+                  name="description"
+                  maxlength="300"
+                  placeholder="Description"
+                ></textarea>
+              </div>
+
+              <div class="mb-3">
+                <Multiselect
+                  v-model="selectedTags"
+                  :options="
+                    availableTags.map((t) => ({
+                      label: t.name,
+                      value: t.id
+                    }))
+                  "
+                  placeholder="Select tags"
+                  multiple
+                  :searchable="true"
+                  :clearable="true"
+                />
+              </div>
+              <!-- image handling component -->
+              <ImageUpload
+                v-model="newImages"
+                :existing-images="existingImages"
+                @update:existingImages="existingImages = $event"
               />
             </div>
 
-            <div class="mb-3">
-              <textarea
-                class="form-control"
-                style="height: 20vh"
-                v-model="description"
-                type="text"
-                name="description"
-                maxlength="300"
-                placeholder="Description"
-              ></textarea>
+            <div class="actions">
+              <button
+                type="button"
+                class="btn btn-secondary w-100"
+                @click="cancelEdit"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary w-100"
+                @click="saveEdit"
+              >
+                Save Changes
+              </button>
             </div>
-
-            <div class="mb-3">
-              <Multiselect
-                v-model="selectedTags"
-                :options="
-                  availableTags.map((t) => ({
-                    label: t.name,
-                    value: t.id
-                  }))
-                "
-                placeholder="Select tags"
-                multiple
-                :searchable="true"
-                :clearable="true"
-              />
-            </div>
-            <!-- image handling component -->
-            <ImageUpload
-              v-model="newImages"
-              :existing-images="existingImages"
-              @update:existingImages="existingImages = $event"
-            />
+            <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
           </div>
-
-          <div class="actions">
-            <button
-              type="button"
-              class="btn btn-secondary w-100"
-              @click="cancelEdit"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              class="btn btn-primary w-100"
-              @click="saveEdit"
-            >
-              Save Changes
-            </button>
-          </div>
-          <i class="pi pi-trash action-item" @click="wantDeletePost"></i>
         </div>
       </div>
     </div>
@@ -76,11 +79,13 @@
 <script>
 import Multiselect from '@vueform/multiselect'
 import ImageUpload from '../components/ImageUpload.vue'
+import Navigation from './Navigation.vue'
 import { getPostById, updatePost, getAllTags, deletePost } from '../Api'
 export default {
   components: {
     Multiselect,
-    ImageUpload
+    ImageUpload,
+    Navigation
   },
   data() {
     return {

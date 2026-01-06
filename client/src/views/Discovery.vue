@@ -13,36 +13,41 @@
     <div class="map-tint" :class="{ active: !isMapMode }"></div>
 
     <div class="content-layer position-relative">
+          <div class="menu-wrapper">
+            <Navigation />
+          </div>
       <div
         class="controls-bar d-flex flex-wrap align-items-center gap-2 gap-lg-0 p-2"
       >
         <MapToggle v-model="isMapMode" class="toggle-fixed" />
 
         <div class="flex-grow-1"></div>
-
-        <div v-if="!isMapMode" class="filters-group d-flex flex-wrap">
-          <Multiselect
-            v-model="sortOption"
-            :options="sortOptions"
-            placeholder="Sort by"
-            label="label"
-            track-by="value"
-            :searchable="false"
-            class="flex-grow-0"
-          />
-
-          <Multiselect
-            v-model="tagFilterOption"
-            :options="
-              availableTags.map((t) => ({ label: t.name, value: t.id }))
-            "
-            placeholder="Filter by tag"
-            label="label"
-            track-by="value"
-            class="flex-grow-0"
+          <div
+            v-show="!isMapMode"
+            class="filters-group d-flex align-items-center"
           >
-          </Multiselect>
-        </div>
+            <Multiselect
+              v-model="sortOption"
+              :options="sortOptions"
+              placeholder="Sort by"
+              label="label"
+              track-by="value"
+              :searchable="false"
+              class="flex-grow-0"
+            />
+
+            <Multiselect
+              v-model="tagFilterOption"
+              :options="
+                availableTags.map((t) => ({ label: t.name, value: t.id }))
+              "
+              placeholder="Filter by tag"
+              label="label"
+              track-by="value"
+              class="flex-grow-0"
+            >
+            </Multiselect>
+          </div>
       </div>
 
       <Transition name="fade-grid">
@@ -109,6 +114,7 @@ import PostCard from '../components/PostCard.vue'
 import PostDetailModal from '../components/PostDetailModal.vue'
 import MapToggle from '../components/MapToggle.vue'
 import PostMap from '../components/PostMap.vue'
+import Navigation from './Navigation.vue'
 
 export default {
   name: 'Discovery',
@@ -123,7 +129,8 @@ export default {
     PostCard,
     PostDetailModal,
     MapToggle,
-    PostMap
+    PostMap,
+    Navigation
   },
   data() {
     return {
@@ -490,14 +497,22 @@ export default {
   overflow-y: auto; /* Allow scrolling for the grid */
   pointer-events: none; /* Let clicks fall through to the map */
 }
+.menu-wrapper {
+  pointer-events: auto; /* Re-enable clicks for navigation */
+  position: relative;
+  top: 0;
+  width: 100%;
+  z-index: 11;
+}
 
 /* 5. Controls Bar */
 .controls-bar {
   position: sticky;
   top: 20px;
   width: 90%;
+  min-height: 64px;
   max-width: 1600px;
-  margin: 20px auto;
+  margin: 0 auto;
   display: flex;
   gap: 20px;
   align-items: center;
@@ -508,6 +523,7 @@ export default {
 /* Filter Group Styling */
 .filters-group {
   display: flex;
+  flex-direction: row;
   gap: 15px;
   flex: 1;
   transition: opacity 0.3s, filter 0.3s;
@@ -541,50 +557,8 @@ export default {
   font-size: 14px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
-.split-detail-view {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 1050;
-  background: white;
-}
 
-.map-column {
-  height: 100%;
-  position: relative;
-}
-
-.detail-column {
-  width: 450px;
-  height: 100%;
-  overflow-y: auto;
-  border-left: 1px solid #ddd;
-  background: #fff;
-}
-
-.map-column .leaflet-container {
-  height: 100%;
-  width: 100%;
-}
-
-/* Change layout of post detail view if on small screen */
-@media (max-width: 768px) {
-  .d-flex.vw-100.vh-100 {
-    flex-direction: column;
-  }
-
-  .d-flex.vw-100.vh-100 > .flex-grow-1 {
-    flex-grow: 0;
-    height: 30vh !important;
-  }
-
-  .detail-column {
-    width: 100%;
-    height: auto;
-    overflow-y: auto;
-  }
+@media (max-width: 576px) {
 
 }
 </style>
