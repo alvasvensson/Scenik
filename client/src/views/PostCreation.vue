@@ -229,20 +229,23 @@ export default {
             this.isSubmitting = false
             return
           }
+
+          const routeInSweden = this.routePoints.flat().every(this.checkPointInSweden)
+
+          if (!routeInSweden) {
+            this.errorMessage =
+              'Routes must be inside of Sweden. Please try again.'
+            return
+          }
+
           // get and save route coordinates to be stored in post location
           const routeCoords = await this.getRoute()
 
-          if (!routeCoords) {
-            this.errorMessage =
-              'Routes can only be added inside of Sweden. Please try again.'
-            return
-          }
           const routeLocation = {
             type: 'LineString',
             coordinates: routeCoords,
             profile: this.profile || 'foot'
           }
-          console.log('Frontend profile: ', this.profile)
           formData.append('location', JSON.stringify(routeLocation))
         } else {
           if (!this.location.latitude || !this.location.longitude) {
@@ -275,13 +278,33 @@ export default {
         await sendPost(formData)
         this.success = true
       } catch (err) {
-        console.error('createPost error', err)
-        this.errorMessage = 'Failed to create post. Please try again.'
+        if (err.response?.status === 400) {
+          this.errorMessage = 'Route must be inside Sweden. Please try again.'
+        } else {
+          console.error('createPost error', err)
+          this.errorMessage = err.response?.data?.message || err.message || 'Failed to create post. Please try again.'
+        }
       } finally {
         this.isSubmitting = false
       }
     },
+    checkPointInSweden(point) {
+      const SWEDEN_BOUNDS = {
+        minLat: 55.0,
+        maxLat: 69.1,
+        minLng: 10.5,
+        maxLng: 24.2
+      }
 
+      const { latitude, longitude } = point
+
+      return (
+        latitude >= SWEDEN_BOUNDS.minLat &&
+        latitude <= SWEDEN_BOUNDS.maxLat &&
+        longitude >= SWEDEN_BOUNDS.minLng &&
+        longitude <= SWEDEN_BOUNDS.maxLng
+      )
+    },
     initPickerMap() {
       this.$nextTick(() => {
         if (this.$refs.pickerMap?.map) {
@@ -339,38 +362,33 @@ export default {
       this.routePoints.splice(index, 1)
     },
     async getRoute() {
-      try {
-        // Filter out any incomplete points before communicating with the API
-        const validPoints = this.routePoints.filter(
-          (p) => p.latitude !== null && p.longitude !== null
-        )
+      // Filter out any incomplete points before communicating with the API
+      const validPoints = this.routePoints.filter(
+        (p) => p.latitude !== null && p.longitude !== null
+      )
 
-        if (validPoints.length < 2) {
-          return null
-        }
-
-        // Remaps latitude and longitude to lat and lon for backend compatibility
-        const routePayload = {
-          points: validPoints.map((p) => ({
-            lat: p.latitude,
-            lon: p.longitude
-          })),
-          profile: this.profile || 'foot'
-        }
-
-        // Gets route from backend
-        const res = await sendRoute(routePayload)
-        const coords = res?.data?.paths?.[0]?.points?.coordinates
-
-        if (!coords || coords.length === 0) {
-          return null
-        }
-
-        return coords
-      } catch (err) {
-        console.error('Get route error', err)
-        return null
+      if (validPoints.length < 2) {
+        throw new Error('Must have atleast two route points')
       }
+
+      // Remaps latitude and longitude to lat and lon for backend compatibility
+      const routePayload = {
+        points: validPoints.map((p) => ({
+          lat: p.latitude,
+          lon: p.longitude
+        })),
+        profile: this.profile || 'foot'
+      }
+
+      // Gets route from backend
+      const res = await sendRoute(routePayload)
+      const coords = res?.data?.paths?.[0]?.points?.coordinates
+
+      if (!coords || coords.length === 0) {
+        throw new Error('Get route failed')
+      }
+
+      return coords
     }
   }
 }
