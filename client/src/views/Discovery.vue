@@ -140,8 +140,7 @@ export default {
       tagFilterOption: null,
       sortOptions: [
         { label: 'Most Liked', value: 'likes' },
-        { label: 'Closest', value: 'distance' },
-        { label: 'Newest', value: 'newest' }
+        { label: 'Closest', value: 'distance' }
       ],
       tagStore,
       userLongitude: null,
