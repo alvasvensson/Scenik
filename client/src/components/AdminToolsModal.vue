@@ -47,7 +47,7 @@
               <select v-model="selectedTagId" class="tag-select">
                 <option value="" disabled>Select Tag to Delete</option>
                 <option
-                  v-for="tag in availableTags"
+                  v-for="tag in tagStore.availableTags"
                   :key="tag._id"
                   :value="tag._id"
                 >
@@ -122,12 +122,12 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { tagStore } from '@/store/tagStore'
 import {
   getUserByUsername,
   adminDeleteAllPosts,
   adminDeleteAllUsers,
   deleteUser,
-  getAllTags,
   adminCreateTag,
   adminDeleteTag
 } from '@/Api'
@@ -218,27 +218,7 @@ async function deleteFoundUser(userId) {
 // Tag Management Actions
 
 async function fetchTags() {
-  try {
-    const response = await getAllTags()
-    const fetchedTags = response.data._embedded.tags || []
-    availableTags.value = fetchedTags.map((tag) => ({
-      _id: tag.id,
-      name: tag.name
-    }))
-
-    console.log('Tags: ', availableTags.value)
-
-    if (availableTags.value.length === 0) {
-      availableTags.value = [{ _id: 'no-tags', name: 'No tags available' }]
-      selectedTagId.value = 'no-tags'
-    } else {
-      selectedTagId.value = ''
-    }
-  } catch (err) {
-    availableTags.value = [{ _id: 'no-tags', name: 'Failed to load tags' }]
-    selectedTagId.value = 'no-tags'
-    setStatus('Failed to load tags for management.', false)
-  }
+  await tagStore.fetchTags()
 }
 
 function openCreateTagModal() {

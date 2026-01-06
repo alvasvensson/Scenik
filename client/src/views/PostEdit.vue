@@ -32,16 +32,13 @@
               <div class="mb-3">
                 <Multiselect
                   v-model="selectedTags"
-                  :options="
-                    availableTags.map((t) => ({
-                      label: t.name,
-                      value: t.id
-                    }))
-                  "
+                  :key="tagStore.availableTags.length"
+                  :options="tagStore.availableTags"
+                  value-prop="value"
+                  label="label"
                   placeholder="Select tags"
-                  multiple
+                  mode="tags"
                   :searchable="true"
-                  :clearable="true"
                 />
               </div>
               <!-- image handling component -->
@@ -77,10 +74,11 @@
 </template>
 
 <script>
+import { tagStore } from '@/store/tagStore'
 import Multiselect from '@vueform/multiselect'
 import ImageUpload from '../components/ImageUpload.vue'
+import { getPostById, updatePost, deletePost } from '../Api'
 import Navigation from './Navigation.vue'
-import { getPostById, updatePost, getAllTags, deletePost } from '../Api'
 export default {
   components: {
     Multiselect,
@@ -94,28 +92,20 @@ export default {
       title: '',
       description: '',
       selectedTags: [],
-      availableTags: [],
+      tagStore,
       existingImages: [], // for images already on the server
       newImages: [] // for images added during edit
     }
   },
   async mounted() {
     this.postId = this.$route.params.id
-    await this.fetchTags()
+    await tagStore.fetchTags()
     await this.fetchPost()
     this.$nextTick(() => {
       this.selectedTags = [...this.selectedTags]
     })
   },
   methods: {
-    async fetchTags() {
-      try {
-        const res = await getAllTags()
-        this.availableTags = res.data._embedded?.tags ?? []
-      } catch (err) {
-        console.error('fetchTags error', err)
-      }
-    },
     async fetchPost() {
       try {
         const res = await getPostById(this.postId)
@@ -127,7 +117,9 @@ export default {
         }
         this.title = post.title
         this.description = post.description
-        this.selectedTags = Array.isArray(post.tags) ? post.tags : []
+        this.selectedTags = (post.tags || []).map((tag) => {
+          return typeof tag === 'object' ? tag.id || tag._id : tag
+        })
         this.existingImages = Array.isArray(post.images) ? post.images : []
         this.isLoading = false
       } catch (err) {

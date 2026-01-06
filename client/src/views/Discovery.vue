@@ -13,41 +13,39 @@
     <div class="map-tint" :class="{ active: !isMapMode }"></div>
 
     <div class="content-layer position-relative">
-          <div class="menu-wrapper">
-            <Navigation />
-          </div>
+      <div class="menu-wrapper">
+        <Navigation />
+      </div>
       <div
         class="controls-bar d-flex flex-wrap align-items-center gap-2 gap-lg-0 p-2"
       >
         <MapToggle v-model="isMapMode" class="toggle-fixed" />
 
         <div class="flex-grow-1"></div>
-          <div
+
+        <div
             v-show="!isMapMode"
             class="filters-group d-flex align-items-center"
           >
-            <Multiselect
-              v-model="sortOption"
-              :options="sortOptions"
-              placeholder="Sort by"
-              label="label"
-              track-by="value"
-              :searchable="false"
-              class="flex-grow-0"
-            />
+          <Multiselect
+            v-model="sortOption"
+            :options="sortOptions"
+            placeholder="Sort by"
+            label="label"
+            track-by="value"
+            :searchable="false"
+            class="flex-grow-0"
+          />
 
-            <Multiselect
-              v-model="tagFilterOption"
-              :options="
-                availableTags.map((t) => ({ label: t.name, value: t.id }))
-              "
-              placeholder="Filter by tag"
-              label="label"
-              track-by="value"
-              class="flex-grow-0"
-            >
-            </Multiselect>
-          </div>
+          <Multiselect
+            v-model="tagFilterOption"
+            :options="tagStore.availableTags"
+            value-prop="value"
+            label="label"
+            placeholder="Filter by tag"
+            class="flex-grow-0"
+          />
+        </div>
       </div>
 
       <Transition name="fade-grid">
@@ -56,7 +54,7 @@
             v-for="post in posts"
             :key="post.id"
             :post="post"
-            :available-tags="availableTags"
+            :available-tags="tagStore.availableTags"
             :user-id="userId"
             :is-Admin="isAdmin"
             @click="openPost(post)"
@@ -83,7 +81,7 @@
       <div class="detail-column">
         <PostDetailModal
           :post="selectedPost"
-          :available-tags="availableTags"
+          :available-tags="tagStore.availableTags"
           :user-id="userId"
           :is-admin="isAdmin"
           @close="closePost"
@@ -102,7 +100,6 @@
 import Multiselect from '@vueform/multiselect'
 import {
   getPosts,
-  getAllTags,
   getNearbyPosts,
   addComment,
   getPostById,
@@ -114,6 +111,7 @@ import PostCard from '../components/PostCard.vue'
 import PostDetailModal from '../components/PostDetailModal.vue'
 import MapToggle from '../components/MapToggle.vue'
 import PostMap from '../components/PostMap.vue'
+import { tagStore } from '@/store/tagStore'
 import Navigation from './Navigation.vue'
 
 export default {
@@ -143,7 +141,7 @@ export default {
         { label: 'Closest', value: 'distance' },
         { label: 'Newest', value: 'newest' }
       ],
-      availableTags: [],
+      tagStore,
       userLongitude: null,
       userLatitude: null,
       locationErrorMessage: null,
@@ -157,7 +155,8 @@ export default {
   },
 
   async mounted() {
-    await this.fetchTags()
+    await tagStore.fetchTags()
+    console.log(this.tagStore.availableTags)
     await this.fetchInitialPosts()
     this.getGeoLocation()
   },
@@ -203,19 +202,6 @@ export default {
   },
 
   methods: {
-    async fetchTags() {
-      try {
-        const res = await getAllTags()
-        const tags = res.data._embedded?.tags || res.data || []
-
-        this.availableTags = tags.map((tag) => ({
-          ...tag
-        }))
-      } catch (err) {
-        console.error('fetchTags error', err)
-      }
-    },
-
     async fetchInitialPosts() {
       try {
         const res = await getPosts({ limit: 30 })
@@ -558,7 +544,39 @@ export default {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-@media (max-width: 576px) {
+.map-column {
+  height: 100%;
+  position: relative;
+}
 
+.detail-column {
+  width: 450px;
+  height: 100%;
+  overflow-y: auto;
+  border-left: 1px solid #ddd;
+  background: #fff;
+}
+
+.map-column .leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
+/* Change layout of post detail view if on small screen */
+@media (max-width: 768px) {
+  .d-flex.vw-100.vh-100 {
+    flex-direction: column;
+  }
+
+  .d-flex.vw-100.vh-100 > .flex-grow-1 {
+    flex-grow: 0;
+    height: 30vh !important;
+  }
+
+  .detail-column {
+    width: 100%;
+    height: auto;
+    overflow-y: auto;
+  }
 }
 </style>
