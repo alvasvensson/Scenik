@@ -15,7 +15,13 @@
               placeholder="Enter exact username or ID..."
               @keyup.enter="searchUser"
             />
-            <button class="btn btn-primary w-50 mb-3" @click="searchUser" :disabled="loading">Search</button>
+            <button
+              class="btn btn-primary w-50 mb-3"
+              @click="searchUser"
+              :disabled="loading"
+            >
+              Search
+            </button>
           </div>
 
           <div v-if="foundUser" class="found-user-card">
@@ -48,10 +54,10 @@
                 <option value="" disabled>Select Tag to Delete</option>
                 <option
                   v-for="tag in tagStore.availableTags"
-                  :key="tag._id"
-                  :value="tag._id"
+                  :key="tag.value"
+                  :value="tag.value"
                 >
-                  {{ tag.name }}
+                  {{ tag.label }}
                 </option>
               </select>
               <button
@@ -68,10 +74,16 @@
         <div class="tool-section danger-zone">
           <h3>Danger Zone</h3>
           <div class="danger-grid">
-            <button @click="handleDeleteAllPosts" class="btn btn-danger w-100 mb-3">
+            <button
+              @click="handleDeleteAllPosts"
+              class="btn btn-danger w-100 mb-3"
+            >
               Delete All Posts
             </button>
-            <button @click="handleDeleteAllUsers" class="btn btn-danger w-100 mb-3">
+            <button
+              @click="handleDeleteAllUsers"
+              class="btn btn-danger w-100 mb-3"
+            >
               Delete All Users
             </button>
           </div>
@@ -108,8 +120,12 @@
         />
 
         <div class="modal-actions">
-          <button class="btn btn-primary w-75 mb-3" @click="createTag">Create</button>
-          <button class="btn btn-primary w-100 mb-3" @click="closeTagModal">Cancel</button>
+          <button class="btn btn-primary w-75 mb-3" @click="createTag">
+            Create
+          </button>
+          <button class="btn btn-primary w-100 mb-3" @click="closeTagModal">
+            Cancel
+          </button>
         </div>
         <p v-if="tagErrorMessage" class="error-msg">{{ tagErrorMessage }}</p>
         <p v-if="tagSuccessMessage" class="success-msg">
@@ -144,7 +160,6 @@ const success = ref(false)
 
 // Tag Management State
 const showCreateTagModal = ref(false)
-const availableTags = ref([])
 const selectedTagId = ref('')
 const newTag = ref({
   name: '',
@@ -257,9 +272,10 @@ async function createTag() {
 async function handleDeleteTag() {
   if (!selectedTagId.value || selectedTagId.value === 'no-tags') return
 
+  // Changed t._id to t.value and t.name to t.label
   const tagName =
-    availableTags.value.find((t) => t._id === selectedTagId.value)?.name ||
-    'the selected tag'
+    tagStore.availableTags.find((t) => t.value === selectedTagId.value)
+      ?.label || 'the selected tag'
 
   if (
     confirm(
@@ -281,7 +297,11 @@ async function handleDeleteTag() {
 
 // --- Danger Zone Actions ---
 async function handleDeleteAllPosts() {
-  if (!confirm('WARNING: This will delete ALL posts and comments. Are you absolutely sure?')) return
+  if (
+    !confirm(
+      'WARNING: This will delete ALL posts and comments. Are you absolutely sure?'
+    )
+  ) { return }
   try {
     await adminDeleteAllPosts()
     setStatus('All posts and comments deleted.', true)
@@ -291,7 +311,11 @@ async function handleDeleteAllPosts() {
 }
 
 async function handleDeleteAllUsers() {
-  if (!confirm('WARNING: This will delete ALL users, posts, and comments. Are you absolutely sure?')) return
+  if (
+    !confirm(
+      'WARNING: This will delete ALL users, posts, and comments. Are you absolutely sure?'
+    )
+  ) { return }
   try {
     await adminDeleteAllUsers()
     setStatus('All users, posts, and comments deleted.', true)
