@@ -1,6 +1,5 @@
 <template>
   <div id="app">
-    <Navigation></Navigation>
     <!-- Render the content of the current page view -->
     <router-view v-slot="{ Component }">
       <keep-alive include="Discovery">
@@ -11,7 +10,6 @@
 </template>
 
 <script setup>
-import Navigation from './views/Navigation.vue'
 </script>
 
 <style>

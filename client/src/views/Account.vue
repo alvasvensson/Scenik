@@ -1,108 +1,134 @@
 <template>
-  <div class="container py-4">
-    <h1 class="text-center mb-4">MY ACCOUNT</h1>
+  <div class="account-page">
+    <Navigation />
+    <div class="container py-4">
+      <h1 class="text-center mb-4">MY ACCOUNT</h1>
 
-    <div class="row justify-content-center">
-      <div class="col-12 col-md-6 col-lg-5">
-        <div class="card p-4 shadow-sm">
-          <h2 class="text-center mb-4">Account Details</h2>
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-6 col-lg-5">
+          <div class="card p-4 shadow-sm">
+            <h2 class="text-center mb-4">Account Details</h2>
 
-          <div class="info-row">
-            <div class="info-label">Username</div>
-            <div class="info-value">{{ user.username }}</div>
-            <div class="info-action"></div>
-          </div>
+            <div class="info-row">
+              <div class="info-label">Username</div>
+              <div class="info-value">{{ user.username }}</div>
+              <div class="info-action"></div>
+            </div>
 
-          <div class="info-row">
-            <div class="info-label">Display Name</div>
-            <div class="info-value">{{ user.display_name }}</div>
-            <div class="info-action">
-              <button class="icon-btn" @click="openNameModal" title="Edit">
-                <i class="pi pi-pencil"></i>
+            <div class="info-row">
+              <div class="info-label">Display Name</div>
+              <div class="info-value">{{ user.display_name }}</div>
+              <div class="info-action">
+                <button class="icon-btn" @click="openNameModal" title="Edit">
+                  <i class="pi pi-pencil"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="info-row">
+              <div class="info-label">Password</div>
+              <div class="info-value">••••••••</div>
+              <div class="info-action">
+                <button
+                  class="icon-btn"
+                  @click="openPasswordModal"
+                  title="Edit"
+                >
+                  <i class="pi pi-pencil"></i>
+                </button>
+              </div>
+            </div>
+
+            <div v-if="!isAdmin" class="delete-section">
+              <button class="btn btn-danger w-75 mb-3" @click="deleteAccount">
+                Delete Account
+              </button>
+            </div>
+
+            <div v-if="isAdmin" class="admin-section">
+              <button
+                class="admin-btn"
+                @click="showAdminModal = true"
+                title="Open Admin Tools"
+              >
+                <i class="pi pi-wrench"></i>
               </button>
             </div>
           </div>
 
-          <div class="info-row">
-            <div class="info-label">Password</div>
-            <div class="info-value">••••••••</div>
-            <div class="info-action">
-              <button class="icon-btn" @click="openPasswordModal" title="Edit">
-                <i class="pi pi-pencil"></i>
-              </button>
+          <div
+            v-if="showNameModal"
+            class="modal-overlay"
+            @click.self="closeModals"
+          >
+            <div class="modal-card">
+              <h3>Change Display Name</h3>
+              <label>New Display Name</label>
+              <input
+                v-model="form.display_name"
+                type="text"
+                placeholder="Enter new name"
+              />
+
+              <div class="modal-actions">
+                <button
+                  class="btn btn-primary w-100 mb-3"
+                  @click="saveDisplayName"
+                >
+                  Save
+                </button>
+                <button class="btn btn-primary w-100 mb-3" @click="closeModals">
+                  Cancel
+                </button>
+              </div>
+              <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+              <p v-if="successMessage" class="success">{{ successMessage }}</p>
             </div>
           </div>
 
-          <div v-if="!isAdmin" class="delete-section">
-            <button class="btn btn-danger w-75 mb-3" @click="deleteAccount">
-              Delete Account
-            </button>
-          </div>
+          <div
+            v-if="showPasswordModal"
+            class="modal-overlay"
+            @click.self="closeModals"
+          >
+            <div class="modal-card">
+              <h3>Change Password</h3>
 
-          <div v-if="isAdmin" class="admin-section">
-            <button
-              class="admin-btn"
-              @click="showAdminModal = true"
-              title="Open Admin Tools"
-            >
-              <i class="pi pi-wrench"></i>
-            </button>
-          </div>
-        </div>
+              <label>Old Password</label>
+              <input
+                v-model="form.oldPassword"
+                type="password"
+                placeholder="Current password"
+              />
 
-        <div v-if="showNameModal" class="modal-overlay" @click.self="closeModals">
-          <div class="modal-card">
-            <h3>Change Display Name</h3>
-            <label>New Display Name</label>
-            <input
-              v-model="form.display_name"
-              type="text"
-              placeholder="Enter new name"
-            />
+              <label>New Password</label>
+              <input
+                v-model="form.newPassword"
+                type="password"
+                placeholder="New password"
+              />
 
-            <div class="modal-actions">
-              <button class="btn btn-primary w-100 mb-3" @click="saveDisplayName">Save</button>
-              <button class="btn btn-primary w-100 mb-3" @click="closeModals">Cancel</button>
+              <div class="modal-actions">
+                <button
+                  class="btn btn-primary w-100 mb-3"
+                  @click="savePassword"
+                >
+                  Update Password
+                </button>
+                <button class="btn btn-primary w-100 mb-3" @click="closeModals">
+                  Cancel
+                </button>
+              </div>
+              <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+              <p v-if="successMessage" class="success">{{ successMessage }}</p>
             </div>
-            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-            <p v-if="successMessage" class="success">{{ successMessage }}</p>
           </div>
         </div>
-
-        <div
-          v-if="showPasswordModal"
-          class="modal-overlay"
-          @click.self="closeModals"
-        >
-          <div class="modal-card">
-            <h3>Change Password</h3>
-
-            <label>Old Password</label>
-            <input
-              v-model="form.oldPassword"
-              type="password"
-              placeholder="Current password"
-            />
-
-            <label>New Password</label>
-            <input
-              v-model="form.newPassword"
-              type="password"
-              placeholder="New password"
-            />
-
-            <div class="modal-actions">
-              <button class="btn btn-primary w-100 mb-3" @click="savePassword">
-                Update Password
-              </button>
-              <button class="btn btn-primary w-100 mb-3" @click="closeModals">Cancel</button>
-            </div>
-            <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
-            <p v-if="successMessage" class="success">{{ successMessage }}</p>
-          </div>
-        </div>
+        <AdminToolsModal
+          v-if="showAdminModal"
+          @close="showAdminModal = false"
+        />
       </div>
-      <AdminToolsModal v-if="showAdminModal" @close="showAdminModal = false" />
     </div>
   </div>
 </template>
@@ -117,6 +143,7 @@ import {
   deleteUser,
   logOutUser
 } from '../Api'
+import Navigation from './Navigation.vue'
 
 // --- State ---
 const user = ref({})
@@ -247,7 +274,6 @@ async function deleteAccount() {
 </script>
 
 <style scoped>
-
 /* Info Rows (Flexbox for alignment) */
 .info-row {
   display: flex;

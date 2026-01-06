@@ -13,6 +13,9 @@
     <div class="map-tint" :class="{ active: !isMapMode }"></div>
 
     <div class="content-layer position-relative">
+      <div class="menu-wrapper">
+        <Navigation />
+      </div>
       <div
         class="controls-bar d-flex flex-wrap align-items-center gap-2 gap-lg-0 p-2"
       >
@@ -20,7 +23,10 @@
 
         <div class="flex-grow-1"></div>
 
-        <div v-if="!isMapMode" class="filters-group d-flex flex-wrap">
+        <div
+            v-show="!isMapMode"
+            class="filters-group d-flex align-items-center"
+          >
           <Multiselect
             v-model="sortOption"
             :options="sortOptions"
@@ -106,6 +112,8 @@ import PostDetailModal from '../components/PostDetailModal.vue'
 import MapToggle from '../components/MapToggle.vue'
 import PostMap from '../components/PostMap.vue'
 import { tagStore } from '@/store/tagStore'
+import Navigation from './Navigation.vue'
+
 
 export default {
   name: 'Discovery',
@@ -120,7 +128,8 @@ export default {
     PostCard,
     PostDetailModal,
     MapToggle,
-    PostMap
+    PostMap,
+    Navigation
   },
   data() {
     return {
@@ -475,14 +484,22 @@ export default {
   overflow-y: auto; /* Allow scrolling for the grid */
   pointer-events: none; /* Let clicks fall through to the map */
 }
+.menu-wrapper {
+  pointer-events: auto; /* Re-enable clicks for navigation */
+  position: relative;
+  top: 0;
+  width: 100%;
+  z-index: 11;
+}
 
 /* 5. Controls Bar */
 .controls-bar {
   position: sticky;
   top: 20px;
   width: 90%;
+  min-height: 64px;
   max-width: 1600px;
-  margin: 20px auto;
+  margin: 0 auto;
   display: flex;
   gap: 20px;
   align-items: center;
@@ -493,6 +510,7 @@ export default {
 /* Filter Group Styling */
 .filters-group {
   display: flex;
+  flex-direction: row;
   gap: 15px;
   flex: 1;
   transition: opacity 0.3s, filter 0.3s;
@@ -526,16 +544,8 @@ export default {
   font-size: 14px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
-.split-detail-view {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 1050;
-  background: white;
-}
 
+<<<<<<< client/src/views/Discovery.vue
 .map-column {
   height: 100%;
   position: relative;
@@ -570,5 +580,9 @@ export default {
     height: auto;
     overflow-y: auto;
   }
+=======
+@media (max-width: 576px) {
+
+>>>>>>> client/src/views/Discovery.vue
 }
 </style>

@@ -121,7 +121,7 @@ exports.getAllPosts = async (req, res) => {
 
 exports.getNearbyPosts = async (req, res) => {
     try {
-        const { lat, lon, maxDistance = 5000 } = req.query; // meters
+        const { lat, lon, maxDistance = 20000 } = req.query; // meters
 
         if (!lat || !lon) {
             return res.status(400).json({ message: "lat and lon are required" });
