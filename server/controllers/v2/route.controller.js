@@ -31,12 +31,23 @@ exports.getRoute = async (req, res) => {
     console.error(error);
 
     if (error.response) {
+      const dataStr = JSON.stringify(error.response.data).toLowerCase();
+
+      const isOutOfBounds =
+        dataStr.includes("cannot find point") ||
+        dataStr.includes("point not found")
+
+      if (isOutOfBounds) {
+        return res.status(400).json({
+          message: "One or more route points are outside Sweden."
+        });
+      }
+
       return res.status(500).json({
         message: "GraphHopper error",
         details: error.response.data
       });
     }
-
     res.status(500).json({ message: "Server error" });
   }
 };

@@ -217,11 +217,11 @@ export default {
             return
           }
 
-          const routeInSweden = this.routePoints.every(this.checkPointInSweden)
+          const routeInSweden = this.routePoints.flat().every(this.checkPointInSweden)
 
           if (!routeInSweden) {
             this.errorMessage =
-              'Routes can only be added inside of Sweden. Please try again.'
+              'Routes must be inside of Sweden. Please try again.'
             return
           }
 
@@ -233,7 +233,6 @@ export default {
             coordinates: routeCoords,
             profile: this.profile || 'foot'
           }
-          console.log('Frontend profile: ', this.profile)
           formData.append('location', JSON.stringify(routeLocation))
         } else {
           if (!this.location.latitude || !this.location.longitude) {
@@ -266,8 +265,12 @@ export default {
         await sendPost(formData)
         this.success = true
       } catch (err) {
-        console.error('createPost error', err)
-        this.errorMessage = 'Failed to create post. Please try again.'
+        if (err.response?.status === 400) {
+          this.errorMessage = 'Route must be inside Sweden. Please try again.'
+        } else {
+          console.error('createPost error', err)
+          this.errorMessage = err.response?.data?.message || err.message || 'Failed to create post. Please try again.'
+        }
       } finally {
         this.isSubmitting = false
       }
@@ -280,13 +283,13 @@ export default {
         maxLng: 24.2
       }
 
-      const { lat, lng } = point
+      const { latitude, longitude } = point
 
       return (
-        lat >= SWEDEN_BOUNDS.minLat &&
-        lat <= SWEDEN_BOUNDS.maxLat &&
-        lng >= SWEDEN_BOUNDS.minLng &&
-        lng <= SWEDEN_BOUNDS.maxLng
+        latitude >= SWEDEN_BOUNDS.minLat &&
+        latitude <= SWEDEN_BOUNDS.maxLat &&
+        longitude >= SWEDEN_BOUNDS.minLng &&
+        longitude <= SWEDEN_BOUNDS.maxLng
       )
     },
     initPickerMap() {
@@ -352,38 +355,33 @@ export default {
       }
     },
     async getRoute() {
-      try {
-        // Filter out any incomplete points before communicating with the API
-        const validPoints = this.routePoints.filter(
-          (p) => p.latitude !== null && p.longitude !== null
-        )
+      // Filter out any incomplete points before communicating with the API
+      const validPoints = this.routePoints.filter(
+        (p) => p.latitude !== null && p.longitude !== null
+      )
 
-        if (validPoints.length < 2) {
-          return null
-        }
-
-        // Remaps latitude and longitude to lat and lon for backend compatibility
-        const routePayload = {
-          points: validPoints.map((p) => ({
-            lat: p.latitude,
-            lon: p.longitude
-          })),
-          profile: this.profile || 'foot'
-        }
-
-        // Gets route from backend
-        const res = await sendRoute(routePayload)
-        const coords = res?.data?.paths?.[0]?.points?.coordinates
-
-        if (!coords || coords.length === 0) {
-          return null
-        }
-
-        return coords
-      } catch (err) {
-        console.error('Get route error', err)
-        return null
+      if (validPoints.length < 2) {
+        throw new Error('Must have atleast two route points')
       }
+
+      // Remaps latitude and longitude to lat and lon for backend compatibility
+      const routePayload = {
+        points: validPoints.map((p) => ({
+          lat: p.latitude,
+          lon: p.longitude
+        })),
+        profile: this.profile || 'foot'
+      }
+
+      // Gets route from backend
+      const res = await sendRoute(routePayload)
+      const coords = res?.data?.paths?.[0]?.points?.coordinates
+
+      if (!coords || coords.length === 0) {
+        throw new Error('Get route failed')
+      }
+
+      return coords
     }
   }
 }
