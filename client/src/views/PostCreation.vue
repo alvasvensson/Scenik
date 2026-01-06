@@ -1,32 +1,32 @@
 <template>
   <div>
-    <Navigation/>
-  <div class="container py-4">
-    <div v-if="success" class="modal-overlay">
-      <div class="modal-card text-center p-4">
-        <div class="success-icon mb-3">
-          <i
-            class="pi pi-check-circle"
-            style="font-size: 3rem; color: #28a745"
-          ></i>
-        </div>
-        <h2 class="mb-3">Post Created Successfully!</h2>
-        <p class="text-muted mb-4">
-          Your post is now visible to everyone on the discovery map.
-        </p>
-        <div class="d-flex flex-column gap-2">
-          <button @click="goToDiscovery" class="btn btn-primary w-100">
-            Continue to Discovery
-          </button>
-          <button
-            @click="resetForm"
-            class="btn btn-link btn-sm text-decoration-none"
-          >
-            Create another post
-          </button>
+    <Navigation />
+    <div class="container py-4">
+      <div v-if="success" class="modal-overlay">
+        <div class="modal-card text-center p-4">
+          <div class="success-icon mb-3">
+            <i
+              class="pi pi-check-circle"
+              style="font-size: 3rem; color: #28a745"
+            ></i>
+          </div>
+          <h2 class="mb-3">Post Created Successfully!</h2>
+          <p class="text-muted mb-4">
+            Your post is now visible to everyone on the discovery map.
+          </p>
+          <div class="d-flex flex-column gap-2">
+            <button @click="goToDiscovery" class="btn btn-primary w-100">
+              Continue to Discovery
+            </button>
+            <button
+              @click="resetForm"
+              class="btn btn-link btn-sm text-decoration-none"
+            >
+              Create another post
+            </button>
+          </div>
         </div>
       </div>
-    </div>
 
       <div class="row g-4">
         <div class="col-md-5">
@@ -122,20 +122,21 @@
           </div>
         </div>
 
-      <div class="col-md-7">
-        <div class="card p-2 shadow-sm sticky-top" style="top: 20px">
-          <p class="small text-muted mb-2 px-2">
-            <i class="pi pi-info-circle me-1"></i>
-            Click on the map to set
-            {{ hasRoute ? 'route points' : 'the location' }}
-          </p>
-          <div class="rounded border" style="height: 600px; width: 100%">
-            <PostMap
-              ref="pickerMap"
-              :posts="[]"
-              :show-markers="true"
-              @map-click="handleMapClick"
-            />
+        <div class="col-md-7">
+          <div class="card p-2 shadow-sm sticky-top" style="top: 20px">
+            <p class="small text-muted mb-2 px-2">
+              <i class="pi pi-info-circle me-1"></i>
+              Click on the map to set
+              {{ hasRoute ? 'route points' : 'the location' }}
+            </p>
+            <div class="rounded border" style="height: 600px; width: 100%">
+              <PostMap
+                ref="pickerMap"
+                :posts="[]"
+                :show-markers="true"
+                @map-click="handleMapClick"
+              />
+            </div>
           </div>
         </div>
       </div>
