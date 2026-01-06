@@ -114,7 +114,6 @@ import PostMap from '../components/PostMap.vue'
 import { tagStore } from '@/store/tagStore'
 import Navigation from './Navigation.vue'
 
-
 export default {
   name: 'Discovery',
   beforeRouteEnter(to, from, next) {
@@ -545,7 +544,6 @@ export default {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-<<<<<<< client/src/views/Discovery.vue
 .map-column {
   height: 100%;
   position: relative;
@@ -580,9 +578,5 @@ export default {
     height: auto;
     overflow-y: auto;
   }
-=======
-@media (max-width: 576px) {
-
->>>>>>> client/src/views/Discovery.vue
 }
 </style>
