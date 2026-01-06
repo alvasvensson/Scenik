@@ -66,7 +66,6 @@ export default {
         password: this.password
       })
         .then((response) => {
-          console.log('User created:', response.status)
           if (response.status === 201) {
             this.errorMessage = ''
             this.$router.push('/login')
@@ -76,7 +75,7 @@ export default {
           this.errorMessage =
             error.response?.data?.message + '. Please try again.' ||
             'Registration failed. Please try again.'
-          console.log('Error', error)
+          console.error('Error', error)
         })
     }
   }

@@ -150,10 +150,6 @@ exports.deleteUser = async (req, res) => {
     // If deleteId is provided it will use that (if an admin tries to delete another user)
     // otherwise this will use the userId of the user that made the request.
     const userToDeleteId = req.params.userId || req.user.id;
-
-    console.log("params: ", req.params.userId);
-    console.log("token: ", req.user.id);
-
     const user = await User.findById(userToDeleteId);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
@@ -168,8 +164,7 @@ exports.deleteUser = async (req, res) => {
     await Post.deleteMany({ made_by: userToDeleteId });
     await Comment.deleteMany({ user: userToDeleteId });
     const testDeleteResult = await User.findByIdAndDelete(userToDeleteId);
-    console.log("Delete Test Result:", testDeleteResult);
-
+    
     res.json({ message: 'Account deleted successfully' });
   } catch (err) {
     res.status(500).json({ message: err.message });

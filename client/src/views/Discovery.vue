@@ -24,18 +24,20 @@
         <div class="flex-grow-1"></div>
 
         <div
-            v-show="!isMapMode"
-            class="filters-group d-flex align-items-center"
-          >
-          <Multiselect
-            v-model="sortOption"
-            :options="sortOptions"
-            placeholder="Sort by"
-            label="label"
-            track-by="value"
-            :searchable="false"
-            class="flex-grow-0"
-          />
+          v-show="!isMapMode"
+          class="filters-group d-flex align-items-center"
+        >
+          <div v-if="!isMapMode">
+            <Multiselect
+              v-model="sortOption"
+              :options="sortOptions"
+              placeholder="Sort by"
+              label="label"
+              track-by="value"
+              :searchable="false"
+              class="flex-grow-0"
+            />
+          </div>
 
           <Multiselect
             v-model="tagFilterOption"
@@ -156,7 +158,6 @@ export default {
 
   async mounted() {
     await tagStore.fetchTags()
-    console.log(this.tagStore.availableTags)
     await this.fetchInitialPosts()
     this.getGeoLocation()
   },
@@ -275,9 +276,6 @@ export default {
           profile: f.geometry.profile
         }
       }))
-
-      // Debug: confirm data reached Discovery
-      console.log(`Loaded ${this.posts.length} posts.`)
     },
 
     openPost(post) {

@@ -71,7 +71,7 @@ export default {
         this.errorMessage =
           error.response?.data?.message + '. Please try again.' ||
           'Login failed. Please try again.'
-        console.log('Error', error)
+        console.error('Error', error)
       }
     }
   }
