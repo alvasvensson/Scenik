@@ -116,15 +116,27 @@ exports.authenticateUser = async (req, res) => {
 exports.getUserById = async (req, res) => {
   try {
     const user = await User.findById(req.params.userId)
-      .populate('username', 'display_name')
+        .select('-password')
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     return res.json(user);
 
-  } catch (err) {
-    res.status(400).json({ message: err.message });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
   }
 };
+
+exports.getUserByUsername = async (req, res) => {
+  try {
+    const user = await User.findOne({ username: req.params.username })
+        .select('-password');
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    return res.json(user);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+}
 
 exports.logOutUser = (req, res) => {
     // Clear the HttpOnly cookie

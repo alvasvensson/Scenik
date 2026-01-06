@@ -1,25 +1,32 @@
 <template>
   <div>
-    <Navigation />
-    <div class="container py-4">
-      <div
-        v-if="success"
-        class="alert alert-success text-center p-4 shadow-sm mb-4 mx-auto"
-        style="max-width: 500px"
-      >
-        <p>Post created successfully!</p>
-        <div class="d-flex gap-2">
-          <button @click="resetForm" class="btn btn-primary btn-sm w-100">
-            Create Another
+    <Navigation/>
+  <div class="container py-4">
+    <div v-if="success" class="modal-overlay">
+      <div class="modal-card text-center p-4">
+        <div class="success-icon mb-3">
+          <i
+            class="pi pi-check-circle"
+            style="font-size: 3rem; color: #28a745"
+          ></i>
+        </div>
+        <h2 class="mb-3">Post Created Successfully!</h2>
+        <p class="text-muted mb-4">
+          Your post is now visible to everyone on the discovery map.
+        </p>
+        <div class="d-flex flex-column gap-2">
+          <button @click="goToDiscovery" class="btn btn-primary w-100">
+            Continue to Discovery
           </button>
           <button
-            @click="goToDiscovery"
-            class="btn btn-outline-primary btn-sm w-100"
+            @click="resetForm"
+            class="btn btn-link btn-sm text-decoration-none"
           >
-            Go to Map
+            Create another post
           </button>
         </div>
       </div>
+    </div>
 
       <div class="row g-4">
         <div class="col-md-5">
@@ -115,21 +122,20 @@
           </div>
         </div>
 
-        <div class="col-md-7">
-          <div class="card p-2 shadow-sm sticky-top" style="top: 20px">
-            <p class="small text-muted mb-2 px-2">
-              <i class="pi pi-info-circle me-1"></i>
-              Click on the map to set
-              {{ hasRoute ? 'route points' : 'the location' }}
-            </p>
-            <div class="rounded border" style="height: 600px; width: 100%">
-              <PostMap
-                ref="pickerMap"
-                :posts="[]"
-                :show-markers="true"
-                @map-click="handleMapClick"
-              />
-            </div>
+      <div class="col-md-7">
+        <div class="card p-2 shadow-sm sticky-top" style="top: 20px">
+          <p class="small text-muted mb-2 px-2">
+            <i class="pi pi-info-circle me-1"></i>
+            Click on the map to set
+            {{ hasRoute ? 'route points' : 'the location' }}
+          </p>
+          <div class="rounded border" style="height: 600px; width: 100%">
+            <PostMap
+              ref="pickerMap"
+              :posts="[]"
+              :show-markers="true"
+              @map-click="handleMapClick"
+            />
           </div>
         </div>
       </div>
@@ -374,7 +380,41 @@ export default {
   }
 }
 </script>
-<style>
+<style scoped>
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6); /* Dims the background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* Ensures it is on top of everything */
+}
+
+.modal-card {
+  background: white;
+  width: 90%;
+  max-width: 400px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .post-creation-page {
   display: flex;
   flex-direction: column;

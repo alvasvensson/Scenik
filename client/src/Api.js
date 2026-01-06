@@ -35,6 +35,13 @@ export const updateDisplayName = (userId, payload) => Api.patch(`/users/${userId
 
 export const getUserById = (userId) => Api.get(`/users/${userId}`)
 
+export const getUserByUsername = (username) => {
+  // Remove @ if the user typed it, then manually add it to ensure
+  // we hit the /users/@username endpoint correctly
+  const cleanName = username.startsWith('@') ? username.slice(1) : username
+  return Api.get(`/users/@${cleanName}`)
+}
+
 export const updatePassword = (userId, payload) => Api.patch(`/users/${userId}/password`, payload)
 
 export const deleteUser = (userId) => Api.delete(`/users/${userId}`, userId)
