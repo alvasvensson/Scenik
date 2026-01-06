@@ -63,18 +63,20 @@ Open the `server` and `client` in separate VSCode workspaces or open the combine
 ### Purpose
 
 Scenik is an interactive social media centered around exploring others and documenting your own outdoor experiences.
-Users create posts, visible for everyone else, in which they describe a point of interest. 
-Posts will include relevant information of the point allowing users to interact with and filter posts. 
+Users create posts, visible for everyone else, in which they describe a point or route of interest.
+Posts include title, description, location, tags, and images. Users can interact with, sort and filter posts. 
 
 ### Pages
 
-* My Profile: This page displays the user's profile and all relevant information. The user can edit the information on this page and adjust options/settings.
-* Discovery: This page lists posts that users can browse, filter through, sort, upvote and comment on.
-
+* Discovery: Displays a map with markers indicating the location of each post. Users can switch between map view and grid view to browse posts. Posts can be viewed, liked, or commented on. A zoomed-in map highlights the post location or route alongside post details. Users can also edit or delete their posts from this page.
+* Login: Allows registered users to log in to access the website.
+* Register: Enables new users to create an account.
+* My Account: Shows the user’s profile and relevant account information. Users can edit their details here, while admins can access administrative controls.
+* Create Post: Lets users create a new post by entering details, selecting a point or route on the map, and adding images.
 
 ### Entity-Relationship (ER) Diagram
 
-![ER Diagram](./images/ERdiagram.png)
+![ER Diagram](./images/er_diagram.png)
 
 ## Advanced Feature Proposal 
 
