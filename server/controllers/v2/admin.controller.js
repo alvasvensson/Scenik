@@ -64,7 +64,7 @@ exports.adminDeleteTag = async (req, res) => {
 
 exports.deleteAllUsersByAdmin = async (req, res) => {
   try {
-    await User.deleteMany({});
+    await User.deleteMany({ isAdmin: false });
     await Post.deleteMany({});
     await Comment.deleteMany({});
     res.json({ message: 'All users (and posts) deleted successfully (admin)' });
